@@ -320,7 +320,7 @@
         <location filename="../qml/pages/PersonDetailPage.qml" line="421"/>
         <location filename="../qml/pages/PlaceDetailPage.qml" line="420"/>
         <location filename="../qml/pages/SearchResultsPage.qml" line="394"/>
-        <location filename="../qml/pages/TimelinePage.qml" line="519"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="520"/>
         <source>Moved to archive</source>
         <translation>Přesunuto do archivu</translation>
     </message>
@@ -332,7 +332,7 @@
         <location filename="../qml/pages/PersonDetailPage.qml" line="424"/>
         <location filename="../qml/pages/PlaceDetailPage.qml" line="423"/>
         <location filename="../qml/pages/SearchResultsPage.qml" line="397"/>
-        <location filename="../qml/pages/TimelinePage.qml" line="522"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="523"/>
         <source>Moved to locked folder</source>
         <translation>Přesunuto do uzamčené složky</translation>
     </message>
@@ -347,7 +347,7 @@
         <location filename="../qml/pages/PersonDetailPage.qml" line="341"/>
         <location filename="../qml/pages/PlaceDetailPage.qml" line="354"/>
         <location filename="../qml/pages/SearchResultsPage.qml" line="328"/>
-        <location filename="../qml/pages/TimelinePage.qml" line="413"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="414"/>
         <source>Downloading asset</source>
         <oldsource>Downloading asset...</oldsource>
         <translation>Položka se stahuje</translation>
@@ -363,7 +363,7 @@
         <location filename="../qml/pages/PersonDetailPage.qml" line="343"/>
         <location filename="../qml/pages/PlaceDetailPage.qml" line="356"/>
         <location filename="../qml/pages/SearchResultsPage.qml" line="330"/>
-        <location filename="../qml/pages/TimelinePage.qml" line="415"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="416"/>
         <source>Downloading %1 assets</source>
         <oldsource>Downloading %1 assets...</oldsource>
         <translation>Stahuje se %1 položek</translation>
@@ -378,7 +378,7 @@
         <location filename="../qml/pages/PersonDetailPage.qml" line="349"/>
         <location filename="../qml/pages/PlaceDetailPage.qml" line="362"/>
         <location filename="../qml/pages/SearchResultsPage.qml" line="336"/>
-        <location filename="../qml/pages/TimelinePage.qml" line="426"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="427"/>
         <location filename="../qml/pages/TrashPage.qml" line="214"/>
         <source>Deleting %1 assets</source>
         <translation>%1 položek bude vymazáno</translation>
@@ -393,7 +393,7 @@
         <location filename="../qml/pages/PersonDetailPage.qml" line="351"/>
         <location filename="../qml/pages/PlaceDetailPage.qml" line="364"/>
         <location filename="../qml/pages/SearchResultsPage.qml" line="338"/>
-        <location filename="../qml/pages/TimelinePage.qml" line="424"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="425"/>
         <location filename="../qml/pages/TrashPage.qml" line="216"/>
         <source>Deleting asset</source>
         <oldsource>Removing album</oldsource>
@@ -755,7 +755,7 @@
     <message id="notification.downloaded">
         <location filename="../qml/pages/AssetDetailPage.qml" line="635"/>
         <location filename="../qml/pages/StackDetailPage.qml" line="705"/>
-        <location filename="../qml/pages/TimelinePage.qml" line="492"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="493"/>
         <source>Downloaded to: %1</source>
         <translation>Staženo do: %1</translation>
     </message>
@@ -1494,639 +1494,674 @@
         <source>Large</source>
         <translation>Velké</translation>
     </message>
-    <message id="settingsPage.scrollToTopPosition">
+    <message id="settingsPage.showTimelineScrubber">
         <location filename="../qml/pages/SettingsPage.qml" line="218"/>
+        <source>Show timeline scrubber</source>
+        <translation>Zobrazit posuvník časové osy</translation>
+    </message>
+    <message id="settingsPage.showTimelineScrubberInfo">
+        <location filename="../qml/pages/SettingsPage.qml" line="220"/>
+        <source>Display a draggable handle on the right edge of the timeline for fast scrolling by month.</source>
+        <translation>Zobrazí a posuvník na pravém okraji časové osy, kterým je možné táhnout pro rychlý přesun po měsících.</translation>
+    </message>
+    <message id="settingsPage.timelineScrubberSize">
+        <location filename="../qml/pages/SettingsPage.qml" line="229"/>
+        <source>Timeline scrubber handle size</source>
+        <translation>Velikost posuvníku časové osy</translation>
+    </message>
+    <message id="settingsPage.timelineScrubberSizeInfo">
+        <location filename="../qml/pages/SettingsPage.qml" line="231"/>
+        <source>Controls size of the scrubber handle on Timeline page.</source>
+        <translation>Ovládá velikost posuvníku na časové ose.</translation>
+    </message>
+    <message id="settingsPage.timelineScrubberSizeSmall">
+        <location filename="../qml/pages/SettingsPage.qml" line="236"/>
+        <source>Small</source>
+        <translation>Malý</translation>
+    </message>
+    <message id="settingsPage.timelineScrubberSizeMedium">
+        <location filename="../qml/pages/SettingsPage.qml" line="238"/>
+        <source>Medium</source>
+        <translation>Střední</translation>
+    </message>
+    <message id="settingsPage.timelineScrubberSizeLarge">
+        <location filename="../qml/pages/SettingsPage.qml" line="240"/>
+        <source>Large</source>
+        <translation>Velký</translation>
+    </message>
+    <message id="settingsPage.scrollToTopPosition">
+        <location filename="../qml/pages/SettingsPage.qml" line="251"/>
         <source>Scroll to top button position</source>
         <translation>Pozice tlačítka pro vrácení na začátek</translation>
     </message>
     <message id="settingsPage.scrollToTopPositionInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="220"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="253"/>
         <source>Controls position of the scroll to top button on the pages which display assets in lists exceeding the viewport height.</source>
         <translation>Ovládá pozici tlačítka pro vrácení na začátek na stránkách které zobrazují položky v dlouhých seznamech jejichž velikost může být delší než výška displeje.</translation>
     </message>
     <message id="settingsPage.scrollToTopPositionLeft">
-        <location filename="../qml/pages/SettingsPage.qml" line="231"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="264"/>
         <source>Left</source>
         <translation>Vlevo</translation>
     </message>
     <message id="settingsPage.scrollToTopPositionCenter">
-        <location filename="../qml/pages/SettingsPage.qml" line="236"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="269"/>
         <source>Center</source>
         <translation>Uprostřed</translation>
     </message>
     <message id="settingsPage.scrollToTopPositionRight">
-        <location filename="../qml/pages/SettingsPage.qml" line="241"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="274"/>
         <source>Right</source>
         <translation>Vpravo</translation>
     </message>
     <message id="settingsPage.selectedCountPosition">
-        <location filename="../qml/pages/SettingsPage.qml" line="255"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="288"/>
         <source>Selected count button position</source>
         <translation>Pozice tlačítka počtu vybraných položek</translation>
     </message>
     <message id="settingsPage.selectedCountPositionInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="257"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="290"/>
         <source>Controls position of the button showing the number of selected assets. Tap it to clear the selection. It cannot share a position with scroll to top button.</source>
         <translation>Ovládá pozici tlačítka zobrazujícího počet vybraných položek. Klepnutím na tlačítko vymažete výběr. Tlačítko nemůže sdílet pozici s tlačítkem pro umístění na začátek.</translation>
     </message>
     <message id="settingsPage.selectedCountPositionTopLeft">
-        <location filename="../qml/pages/SettingsPage.qml" line="267"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="300"/>
         <source>Top left</source>
         <translation>Vlevo nahoře</translation>
     </message>
     <message id="settingsPage.selectedCountPositionTopRight">
-        <location filename="../qml/pages/SettingsPage.qml" line="271"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="304"/>
         <source>Top right</source>
         <translation>Vpravo nahoře</translation>
     </message>
     <message id="settingsPage.selectedCountPositionBottomLeft">
-        <location filename="../qml/pages/SettingsPage.qml" line="275"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="308"/>
         <source>Bottom left</source>
         <translation>Vlevo dole</translation>
     </message>
     <message id="settingsPage.selectedCountPositionBottomCenter">
-        <location filename="../qml/pages/SettingsPage.qml" line="280"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="313"/>
         <source>Bottom center</source>
         <translation>Vlevo uprostřed</translation>
     </message>
     <message id="settingsPage.selectedCountPositionBottomRight">
-        <location filename="../qml/pages/SettingsPage.qml" line="285"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="318"/>
         <source>Bottom right</source>
         <translation>Vpravo dole</translation>
     </message>
     <message id="settingsPage.language">
-        <location filename="../qml/pages/SettingsPage.qml" line="300"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="304"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="333"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="337"/>
         <source>Language</source>
         <translation>Jazyk</translation>
     </message>
     <message id="settingsPage.languageInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="306"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="339"/>
         <source>Application language. Automatic follows the system language. Changes will take effect after application restart.</source>
         <oldsource>Application language. Automatic follows the system language. Changes take effect immediately.</oldsource>
         <translation>Jazyk aplikace. Automatický používá jazyk systému. Změny se projeví po restartu aplikace.</translation>
     </message>
     <message id="settingsPage.languageAutomatic">
-        <location filename="../qml/pages/SettingsPage.qml" line="317"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="350"/>
         <source>Automatic (system)</source>
         <translation>Automatický (podle systému)</translation>
     </message>
     <message id="settingsPage.security">
-        <location filename="../qml/pages/SettingsPage.qml" line="336"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="369"/>
         <source>Security</source>
         <translation>Zabezpečení</translation>
     </message>
     <message id="settingsPage.clientCertificate">
-        <location filename="../qml/pages/SettingsPage.qml" line="341"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="374"/>
         <source>Client certificate</source>
         <translation>Klientský certifikát</translation>
     </message>
     <message id="settingsPage.clientCertificateNone">
-        <location filename="../qml/pages/SettingsPage.qml" line="344"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="377"/>
         <source>Not configured</source>
         <translation>Nenakonfigurován</translation>
     </message>
     <message id="settingsPage.clientCertificateExpired">
-        <location filename="../qml/pages/SettingsPage.qml" line="346"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="379"/>
         <source>Expired</source>
         <translation>Expirovaný</translation>
     </message>
     <message id="settingsPage.clientCertificateExpiringSoon">
-        <location filename="../qml/pages/SettingsPage.qml" line="348"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="381"/>
         <source>Expiring soon</source>
         <translation>Brzy expiruje</translation>
     </message>
     <message id="settingsPage.clientCertificateConfigured">
-        <location filename="../qml/pages/SettingsPage.qml" line="350"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="383"/>
         <source>Configured</source>
         <translation>Nakonfigurován</translation>
     </message>
     <message id="settingsPage.clientCertificateInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="353"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="386"/>
         <source>Import a client (mTLS) certificate for servers that require it. Changes take effect immediately.</source>
         <oldsource>Import a client (mTLS) certificate for servers that require it. Changes take effect after restarting the app.</oldsource>
         <translation>Importujte klientský (mTLS) certifikát pro server které jej vyžadují. Změna se projeví okamžitě.</translation>
     </message>
     <message id="settingsPage.cover">
-        <location filename="../qml/pages/SettingsPage.qml" line="400"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="433"/>
         <source>Cover</source>
         <translation>Karta</translation>
     </message>
     <message id="settingsPage.coverShowAssets">
-        <location filename="../qml/pages/SettingsPage.qml" line="405"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="438"/>
         <source>Show assets on cover</source>
         <translation>Zobrazit snímky na kartě</translation>
     </message>
     <message id="settingsPage.coverShowAssetsInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="407"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="440"/>
         <source>Display photos on the app cover instead of the default icon.</source>
         <translation>Zobrazit snímky na kartě aplikace namísto základní ikony.</translation>
     </message>
     <message id="settingsPage.coverSlideshow">
-        <location filename="../qml/pages/SettingsPage.qml" line="416"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="449"/>
         <source>Slideshow rotation</source>
         <translation>Rotace snímků</translation>
     </message>
     <message id="settingsPage.coverSlideshowInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="418"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="451"/>
         <source>Continuously rotate through images while the cover is visible. When off, the image changes only once when the app is minimized.</source>
         <translation>Dokud je karta viditelná rotovat mezi snímky. Pokud je toto nastavení vypnuto, snímek se změní pouze při minimalizaci aplikace.</translation>
     </message>
     <message id="settingsPage.downloads">
-        <location filename="../qml/pages/SettingsPage.qml" line="428"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="461"/>
         <source>Downloads</source>
         <translation>Stahování</translation>
     </message>
     <message id="settingsPage.downloadsFolder">
-        <location filename="../qml/pages/SettingsPage.qml" line="433"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="466"/>
         <source>Downloads folder</source>
         <translation>Složka pro stažené soubory</translation>
     </message>
     <message id="settingsPage.downloadsFolderInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="436"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="469"/>
         <source>Folder where downloaded photos and videos will be saved.</source>
         <translation>Složka do které budou uloženy vaše stažené fotky a videa.</translation>
     </message>
     <message id="settingsPage.backup">
-        <location filename="../qml/pages/SettingsPage.qml" line="444"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="477"/>
         <source>Backup</source>
         <translation>Zálohování</translation>
     </message>
     <message id="settingsPage.backupEnabled">
-        <location filename="../qml/pages/SettingsPage.qml" line="449"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="482"/>
         <source>Automatic backup</source>
         <translation>Automatické zálohování</translation>
     </message>
     <message id="settingsPage.backupEnabledInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="451"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="484"/>
         <source>Automatically back up photos and videos from selected folders to your Immich server.</source>
         <translation>Automaticky zálohovat fotky a videa z vybraných složek na váš Immich server.</translation>
     </message>
     <message id="settingsPage.backingUp">
-        <location filename="../qml/pages/SettingsPage.qml" line="483"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="516"/>
         <source>Backing up: %1</source>
         <translation>Zálohuje se: %1</translation>
     </message>
     <message id="settingsPage.backupActive">
-        <location filename="../qml/pages/SettingsPage.qml" line="487"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="520"/>
         <source>Backup active</source>
         <translation>Zálohování zapnuto</translation>
     </message>
     <message id="settingsPage.backupIdle">
-        <location filename="../qml/pages/SettingsPage.qml" line="490"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="523"/>
         <source>Backup idle</source>
         <translation>Zálohování neaktivní</translation>
     </message>
     <message id="settingsPage.backedUpCount">
-        <location filename="../qml/pages/SettingsPage.qml" line="525"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="558"/>
         <source>Backed up: %1</source>
         <translation>Zálohováno: %1</translation>
     </message>
     <message id="settingsPage.pendingCount">
-        <location filename="../qml/pages/SettingsPage.qml" line="532"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="565"/>
         <source>Pending: %1</source>
         <translation>Zbývající: %1</translation>
     </message>
     <message id="settingsPage.failedCount">
-        <location filename="../qml/pages/SettingsPage.qml" line="539"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="572"/>
         <source>Failed: %1</source>
         <translation>Chybných: %1</translation>
     </message>
     <message id="settingsPage.watchedFolders">
-        <location filename="../qml/pages/SettingsPage.qml" line="569"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="602"/>
         <source>Watched folders</source>
         <translation>Zálohované složky</translation>
     </message>
     <message id="settingsPage.foldersSelected">
-        <location filename="../qml/pages/SettingsPage.qml" line="576"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="609"/>
         <source>%1 folder(s) selected</source>
         <translation>Vybráno %1 složek</translation>
     </message>
     <message id="settingsPage.backupPhotosOnCellular">
-        <location filename="../qml/pages/SettingsPage.qml" line="587"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="620"/>
         <source>Back up photos on cellular</source>
         <translation>Zálohovat fotky přes mobilní data</translation>
     </message>
     <message id="settingsPage.backupPhotosOnCellularInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="589"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="622"/>
         <source>Allow photo backup when not connected to Wi-Fi.</source>
         <translation>Povolit zálohování fotek i pokud nejste připojení k síti Wi-Fi.</translation>
     </message>
     <message id="settingsPage.backupVideosOnCellular">
-        <location filename="../qml/pages/SettingsPage.qml" line="599"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="632"/>
         <source>Back up videos on cellular</source>
         <translation>Zálohovat videa přes mobilní data</translation>
     </message>
     <message id="settingsPage.backupVideosOnCellularInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="601"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="634"/>
         <source>Allow video backup when not connected to Wi-Fi.</source>
         <translation>Povolit zálohování videí i pokud nejste připojení k síti Wi-Fi.</translation>
     </message>
     <message id="settingsPage.backupOnlyWhileCharging">
-        <location filename="../qml/pages/SettingsPage.qml" line="611"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="644"/>
         <source>Only while charging</source>
         <translation>Pouze během nabíjení</translation>
     </message>
     <message id="settingsPage.backupOnlyWhileChargingInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="613"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="646"/>
         <source>Only run backup when the device is connected to a charger.</source>
         <translation>Zálohovat pouze pokud je zařízení připojené k nabíječce.</translation>
     </message>
     <message id="settingsPage.backupDeleteAfter">
-        <location filename="../qml/pages/SettingsPage.qml" line="623"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="656"/>
         <source>Delete after backup</source>
         <translation>Vymazat po zálohování</translation>
     </message>
     <message id="settingsPage.backupDeleteAfterInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="625"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="658"/>
         <source>Remove photos and videos from device after successful backup.</source>
         <translation>Odstranit fotky a videa ze zařízení po úspěšném zálohování.</translation>
     </message>
     <message id="settingsPage.backupAutoDisable">
-        <location filename="../qml/pages/SettingsPage.qml" line="635"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="668"/>
         <source>Auto-disable after backup</source>
         <translation>Automatické vypnutí po zálohování</translation>
     </message>
     <message id="settingsPage.backupAutoDisableInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="637"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="670"/>
         <source>Automatically turn off backup after all pending files have been uploaded.</source>
         <translation>Automaticky vypnout zálohování poté co jsou všechny zbývající soubory zazálohované.</translation>
     </message>
     <message id="settingsPage.backupShowStatusIcon">
-        <location filename="../qml/pages/SettingsPage.qml" line="659"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="692"/>
         <source>Show asset backup status icon</source>
         <translation>Zobrazit ikonu pro stav zálohy položky</translation>
     </message>
     <message id="settingsPage.backupShowStatusIconInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="661"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="694"/>
         <source>Show an icon on the timeline for backed-up assets.</source>
         <translation>Zobrazit ikonu na časové ose pro zálohované položky.</translation>
     </message>
     <message id="settingsPage.showDeviceMediaOnTimeline">
-        <location filename="../qml/pages/SettingsPage.qml" line="671"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="704"/>
         <source>Show device media on timeline</source>
         <translation>Zobrazit média ze zařízení na časové ose</translation>
     </message>
     <message id="settingsPage.showDeviceMediaOnTimelineInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="673"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="706"/>
         <source>Display photos and videos from watched folders that are not yet backed up in the timeline.</source>
         <translation>Zobrazit fotky a videa ze sledovaných složek které ještě nejsou zálohované na časové ose.</translation>
     </message>
     <message id="settingsPage.backupScanInterval">
-        <location filename="../qml/pages/SettingsPage.qml" line="684"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="717"/>
         <source>Backup interval</source>
         <oldsource>Scan interval</oldsource>
         <translation>Interval zálohy</translation>
     </message>
     <message id="settingsPage.backupScanIntervalInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="686"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="719"/>
         <source>How often to run a backup cycle. Shorter intervals may impact battery life. Selecting manual only will require triggering the backup manually by the button below.</source>
         <oldsource>How often to scan for new files. Shorter intervals may impact battery life.</oldsource>
         <translation>Jak často zálohovat nové soubory. Kratší intervaly mohou mít negativní vliv na baterii. Zvolení ručního spuštění vyžaduje zálohování pomocí tlačítka které se nachází níže.</translation>
     </message>
     <message id="settingsPage.backupScanIntervalManual">
-        <location filename="../qml/pages/SettingsPage.qml" line="698"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="731"/>
         <source>Manual only</source>
         <translation>Ruční spuštění</translation>
     </message>
     <message id="settingsPage.backupScanInterval30">
-        <location filename="../qml/pages/SettingsPage.qml" line="703"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="736"/>
         <source>30 minutes</source>
         <translation>30 minut</translation>
     </message>
     <message id="settingsPage.backupScanInterval60">
-        <location filename="../qml/pages/SettingsPage.qml" line="708"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="741"/>
         <source>1 hour</source>
         <translation>1 hodina</translation>
     </message>
     <message id="settingsPage.backupScanInterval240">
-        <location filename="../qml/pages/SettingsPage.qml" line="713"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="746"/>
         <source>4 hours</source>
         <translation>6 hodin {4 ?}</translation>
     </message>
     <message id="settingsPage.backupScanInterval480">
-        <location filename="../qml/pages/SettingsPage.qml" line="718"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="751"/>
         <source>8 hours</source>
         <translation>6 hodin {8 ?}</translation>
     </message>
     <message id="settingsPage.backupFromDate">
-        <location filename="../qml/pages/SettingsPage.qml" line="728"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="761"/>
         <source>Back up files from</source>
         <translation>Zálohovat od data</translation>
     </message>
     <message id="settingsPage.backupFromDateAll">
-        <location filename="../qml/pages/SettingsPage.qml" line="730"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="763"/>
         <source>All files (no limit)</source>
         <translation>Všechny (bez omezení)</translation>
     </message>
     <message id="settingsPage.backupFromDateInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="750"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="783"/>
         <source>Only back up files modified after this date. Long press to clear.</source>
         <translation>Zálohovat pouze soubory upravené po tomto datu. Dlouhým podržením vypnete.</translation>
     </message>
     <message id="settingsPage.cancelBackup">
-        <location filename="../qml/pages/SettingsPage.qml" line="761"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="794"/>
         <source>Cancel backup</source>
         <translation>Stornovat zálohování</translation>
     </message>
     <message id="settingsPage.scanNow">
-        <location filename="../qml/pages/SettingsPage.qml" line="763"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="796"/>
         <source>Backup now</source>
         <oldsource>Scan and backup now</oldsource>
         <translation>Zálohovat</translation>
     </message>
     <message id="notification.backupClearDbRemorse">
-        <location filename="../qml/pages/SettingsPage.qml" line="792"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="825"/>
         <source>Clearing backup database</source>
         <translation>Databáze záloh se maže</translation>
     </message>
     <message id="notification.loggingOut">
-        <location filename="../qml/pages/SettingsPage.qml" line="821"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="854"/>
         <source>Logging out</source>
         <translation>Odhlašuje se</translation>
     </message>
     <message id="settingsPage.catalog">
-        <location filename="../qml/pages/SettingsPage.qml" line="831"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="864"/>
         <source>Catalog Synchronization</source>
         <translation>Synchronizace katalogu</translation>
     </message>
     <message id="settingsPage.syncLastTime">
-        <location filename="../qml/pages/SettingsPage.qml" line="836"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="869"/>
         <source>Last synchronization</source>
         <translation>Poslední synchronizace</translation>
     </message>
     <message id="settingsPage.syncInProgress">
-        <location filename="../qml/pages/SettingsPage.qml" line="842"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="853"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="860"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="867"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="874"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="875"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="886"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="893"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="900"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="907"/>
         <source>Sync in progress...</source>
         <translation>Synchronizace probíhá...</translation>
     </message>
     <message id="settingsPage.notSynced">
-        <location filename="../qml/pages/SettingsPage.qml" line="845"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="878"/>
         <source>Not synced yet</source>
         <translation>Dosud nesynchronizováno</translation>
     </message>
     <message id="settingsPage.syncAssets">
-        <location filename="../qml/pages/SettingsPage.qml" line="851"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="884"/>
         <source>Assets</source>
         <translation>Položky</translation>
     </message>
     <message id="settingsPage.syncAlbums">
-        <location filename="../qml/pages/SettingsPage.qml" line="858"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="891"/>
         <source>Albums</source>
         <translation>Alba</translation>
     </message>
     <message id="settingsPage.syncPeople">
-        <location filename="../qml/pages/SettingsPage.qml" line="865"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="898"/>
         <source>People</source>
         <translation>Osoby</translation>
     </message>
     <message id="settingsPage.syncLocalFiles">
-        <location filename="../qml/pages/SettingsPage.qml" line="872"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="905"/>
         <source>Local files</source>
         <translation>Místní soubory</translation>
     </message>
     <message id="settingsPage.syncNow">
-        <location filename="../qml/pages/SettingsPage.qml" line="880"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="913"/>
         <source>Sync now</source>
         <translation>Synchronizovat</translation>
     </message>
     <message id="settingsPage.rebuildCatalog">
-        <location filename="../qml/pages/SettingsPage.qml" line="888"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="921"/>
         <source>Rebuild catalog</source>
         <translation>Obnovit katalog</translation>
     </message>
     <message id="notification.rebuildingCatalog">
-        <location filename="../qml/pages/SettingsPage.qml" line="893"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="926"/>
         <source>Rebuilding catalog</source>
         <translation>Obnovuje se katalog</translation>
     </message>
     <message id="settingsPage.clearImageCache">
-        <location filename="../qml/pages/SettingsPage.qml" line="1044"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1077"/>
         <source>Clear image cache</source>
         <translation>Vymazat mezipaměť obrázků</translation>
     </message>
     <message id="notification.clearingImageCache">
-        <location filename="../qml/pages/SettingsPage.qml" line="1048"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1081"/>
         <source>Clearing image cache</source>
         <translation>Maže se mezipaměť obrázků</translation>
     </message>
     <message id="notification.imageCacheCleared">
-        <location filename="../qml/pages/SettingsPage.qml" line="1051"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1084"/>
         <source>Image cache cleared</source>
         <translation>Mezipaměť obrázků vymazána</translation>
     </message>
     <message id="notification.serverSyncResult">
-        <location filename="../qml/pages/SettingsPage.qml" line="1084"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1117"/>
         <source>Verified: %1 already on server, %2 new to upload</source>
         <translation>Ověřeno: %1 již na serveru, %2 zbývajících</translation>
     </message>
     <message id="notification.dbCleared">
-        <location filename="../qml/pages/SettingsPage.qml" line="1088"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1121"/>
         <source>Backup database cleared</source>
         <translation>Databáze záloh byla vymazána</translation>
     </message>
     <message id="notification.mediaTypesFetchFailed">
-        <location filename="../qml/pages/SettingsPage.qml" line="1092"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1125"/>
         <source>Could not fetch supported media types from server - backup disabled</source>
         <oldsource>Could not fetch supported media types from server. Backup disabled.</oldsource>
         <translation>Nebylo možno získat podporované formáty medií ze serveru - zálohování bylo vypnuto</translation>
     </message>
     <message id="settingsPage.backupSkipVerification">
-        <location filename="../qml/pages/SettingsPage.qml" line="647"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="680"/>
         <source>Skip asset verification</source>
         <translation>Přeskočit ověření položek</translation>
     </message>
     <message id="settingsPage.lockedFolderPin">
-        <location filename="../qml/pages/SettingsPage.qml" line="359"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="392"/>
         <source>Locked folder PIN</source>
         <translation>PIN uzamčené složky</translation>
     </message>
     <message id="settingsPage.lockedFolderPinLoading">
-        <location filename="../qml/pages/SettingsPage.qml" line="362"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="395"/>
         <source>Loading...</source>
         <translation>Načítá se...</translation>
     </message>
     <message id="settingsPage.lockedFolderPinSet">
-        <location filename="../qml/pages/SettingsPage.qml" line="364"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="397"/>
         <source>Set</source>
         <translation>Nastaven</translation>
     </message>
     <message id="settingsPage.lockedFolderPinNotSet">
-        <location filename="../qml/pages/SettingsPage.qml" line="366"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="399"/>
         <source>Not set</source>
         <translation>Nenastaven</translation>
     </message>
     <message id="settingsPage.lockedFolderPinInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="369"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="402"/>
         <source>Create, change or reset the PIN code for your locked folder.</source>
         <translation>Vytvořte, upravte nebo obnovte PIN kód vaší uzamčené složky.</translation>
     </message>
     <message id="settingsPage.people">
-        <location filename="../qml/pages/SettingsPage.qml" line="375"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="408"/>
         <source>People</source>
         <translation>Osoby</translation>
     </message>
     <message id="settingsPage.clusterGroup">
-        <location filename="../qml/pages/SettingsPage.qml" line="382"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="415"/>
         <source>Cluster group</source>
         <translation>Skupina lidí</translation>
     </message>
     <message id="settingsPage.clusterGroupInvitation">
-        <location filename="../qml/pages/SettingsPage.qml" line="386"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="419"/>
         <source>1 invitation</source>
         <translation>1 pozvánka</translation>
     </message>
     <message id="settingsPage.clusterGroupInvitations">
-        <location filename="../qml/pages/SettingsPage.qml" line="389"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="422"/>
         <source>%1 invitations</source>
         <translation>%1 pozvánek</translation>
     </message>
     <message id="clusterGroupPage.clusterGroupInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="394"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="427"/>
         <source>People are recognized across the photos of everyone in the group.</source>
         <translation>Lidé budou rozpoznáni na fotografiích každého člena skupiny.</translation>
     </message>
     <message id="settingsPage.backupSkipVerificationInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="649"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="682"/>
         <source>Skip checking of assets against the server before uploading. Faster scanning, but duplicates are only detected by the server during upload.</source>
         <translation>Přeskočit ověření položek oproti serveru před nahráváním. Skenování je rychlejší, ale dupllikáty jsou odhaleny až na serveru během nahrávání.</translation>
     </message>
     <message id="settingsPage.backupRetryFailed">
-        <location filename="../qml/pages/SettingsPage.qml" line="777"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="810"/>
         <source>Retry failed</source>
         <translation>Znovu zkusit chybné</translation>
     </message>
     <message id="settingsPage.backupClearDb">
-        <location filename="../qml/pages/SettingsPage.qml" line="788"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="821"/>
         <source>Clear backup database</source>
         <translation>Vymazat databázi záloh</translation>
     </message>
     <message id="settingsPage.account">
-        <location filename="../qml/pages/SettingsPage.qml" line="800"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="833"/>
         <source>Account</source>
         <translation>Účet</translation>
     </message>
     <message id="settingsPage.server">
-        <location filename="../qml/pages/SettingsPage.qml" line="805"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="838"/>
         <source>Server</source>
         <translation>Server</translation>
     </message>
     <message id="settingsPage.email">
-        <location filename="../qml/pages/SettingsPage.qml" line="811"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="844"/>
         <source>Email</source>
         <translation>Email</translation>
     </message>
     <message id="settingsPage.logout">
-        <location filename="../qml/pages/SettingsPage.qml" line="818"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="851"/>
         <source>Logout</source>
         <translation>Odhlásit se</translation>
     </message>
     <message id="settingsPage.serverStatistics">
-        <location filename="../qml/pages/SettingsPage.qml" line="901"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="934"/>
         <source>Server Statistics</source>
         <translation>Statistiky serveru</translation>
     </message>
     <message id="settingsPage.serverStatisticsNotAvailable">
-        <location filename="../qml/pages/SettingsPage.qml" line="909"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="942"/>
         <source>Server statistics are not available at the moment.</source>
         <translation>Statistiky serveru momentálně nejsou dostupné.</translation>
     </message>
     <message id="settingsPage.totalPhotos">
-        <location filename="../qml/pages/SettingsPage.qml" line="919"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="952"/>
         <source>Total photos</source>
         <translation>Celkový počet fotek</translation>
     </message>
     <message id="settingsPage.totalPhotosLoading">
-        <location filename="../qml/pages/SettingsPage.qml" line="921"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="954"/>
         <source>Loading...</source>
         <translation>Načítá se...</translation>
     </message>
     <message id="settingsPage.totalVideos">
-        <location filename="../qml/pages/SettingsPage.qml" line="927"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="960"/>
         <source>Total videos</source>
         <translation>Celkový počet videí</translation>
     </message>
     <message id="settingsPage.totalVideosLoading">
-        <location filename="../qml/pages/SettingsPage.qml" line="929"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="962"/>
         <source>Loading...</source>
         <translation>Načítá se...</translation>
     </message>
     <message id="settingsPage.storageUsed">
-        <location filename="../qml/pages/SettingsPage.qml" line="935"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="968"/>
         <source>Storage used</source>
         <translation>Obsazené místo</translation>
     </message>
     <message id="settingsPage.storageUsedLoading">
-        <location filename="../qml/pages/SettingsPage.qml" line="937"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="970"/>
         <source>Loading...</source>
         <translation>Načítá se...</translation>
     </message>
     <message id="settingsPage.totalAssets">
-        <location filename="../qml/pages/SettingsPage.qml" line="943"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="976"/>
         <source>Total assets</source>
         <translation>Celkový počet položek</translation>
     </message>
     <message id="settingsPage.totalAssetsLoading">
-        <location filename="../qml/pages/SettingsPage.qml" line="945"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="978"/>
         <source>Loading...</source>
         <translation>Načítá se...</translation>
     </message>
     <message id="settingsPage.refreshStatistics">
-        <location filename="../qml/pages/SettingsPage.qml" line="951"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="984"/>
         <source>Refresh statistics</source>
         <translation>Obnovit statistiky</translation>
     </message>
     <message id="settingsPage.aboutServer">
-        <location filename="../qml/pages/SettingsPage.qml" line="962"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="995"/>
         <source>About Server</source>
         <translation>O serveru</translation>
     </message>
     <message id="settingsPage.aboutServerNotAvailable">
-        <location filename="../qml/pages/SettingsPage.qml" line="970"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1003"/>
         <source>Server version info is not available at the moment.</source>
         <translation>Informace o verzi serveru momentálně není dostupná.</translation>
     </message>
     <message id="settingsPage.serverVersion">
-        <location filename="../qml/pages/SettingsPage.qml" line="991"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1024"/>
         <source>Server version</source>
         <translation>Verze serveru</translation>
     </message>
     <message id="settingsPage.serverVersionLoading">
-        <location filename="../qml/pages/SettingsPage.qml" line="993"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1026"/>
         <source>Loading...</source>
         <translation>Načítá se...</translation>
     </message>
     <message id="settingsPage.aboutApplication">
-        <location filename="../qml/pages/SettingsPage.qml" line="999"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1032"/>
         <source>About Application</source>
         <translation>O aplikaci</translation>
     </message>
     <message id="settingsPage.version">
-        <location filename="../qml/pages/SettingsPage.qml" line="1004"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1037"/>
         <source>Version</source>
         <translation>Verze</translation>
     </message>
     <message id="settingsPage.sourceCode">
-        <location filename="../qml/pages/SettingsPage.qml" line="1016"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1049"/>
         <source>Source code</source>
         <translation>Zdrojový kód</translation>
     </message>
     <message id="settingsPage.translations">
-        <location filename="../qml/pages/SettingsPage.qml" line="1029"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1062"/>
         <source>Translations</source>
         <translation>Překlady</translation>
     </message>
     <message id="settingsPage.viewLogs">
-        <location filename="../qml/pages/SettingsPage.qml" line="1037"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1070"/>
         <source>View application logs</source>
         <translation>Zobrazit logy aplikace</translation>
     </message>
     <message id="settingsPage.applicationInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="1064"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1097"/>
         <source>Harbour Immich - A native Immich client for Sailfish OS</source>
         <translation>Harbour Immich - Nativní Immich klient pro Sailfish OS</translation>
     </message>
@@ -2439,7 +2474,7 @@
         <translation>Storno</translation>
     </message>
     <message id="timelinePage.syncing">
-        <location filename="../qml/pages/TimelinePage.qml" line="314"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="315"/>
         <source>Synchronizing timeline...</source>
         <oldsource>Syncing library…</oldsource>
         <translation>Synchronizuje se časová osa...</translation>
@@ -2455,54 +2490,54 @@
         <translation>Časová osa</translation>
     </message>
     <message id="timelinePage.loading">
-        <location filename="../qml/pages/TimelinePage.qml" line="316"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="317"/>
         <source>Loading timeline...</source>
         <translation>Načítá se časová osa...</translation>
     </message>
     <message id="timelinePage.noFavoritesLabel">
-        <location filename="../qml/pages/TimelinePage.qml" line="331"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="332"/>
         <source>No favorites yet</source>
         <translation>Žádné oblíbené</translation>
     </message>
     <message id="timelinePage.noAssetsLabel">
-        <location filename="../qml/pages/TimelinePage.qml" line="333"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="334"/>
         <source>No assets yet</source>
         <translation>Žádné položky</translation>
     </message>
     <message id="timelinePage.noFavoritesInfo">
-        <location filename="../qml/pages/TimelinePage.qml" line="336"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="337"/>
         <source>Long-press an asset and add it to favorites to see it here</source>
         <translation>Dlouhým podržením položky ji lze přidat mezi oblíbené</translation>
     </message>
     <message id="timelinePage.noAssetsInfo">
-        <location filename="../qml/pages/TimelinePage.qml" line="338"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="339"/>
         <source>Upload or import assets in Immich to start building your timeline</source>
         <translation>Nahrajte nebo naimportujte položky na Immich abyste začali tvořit vaši časovou osu</translation>
     </message>
     <message id="notification.uploadingFiles">
         <location filename="../qml/pages/DeviceFolderPage.qml" line="44"/>
-        <location filename="../qml/pages/TimelinePage.qml" line="402"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="403"/>
         <source>Uploading %1 files</source>
         <oldsource>Uploading %1 files...</oldsource>
         <translation>Nahrává se %1 souborů</translation>
     </message>
     <message id="notification.addedToAlbum">
-        <location filename="../qml/pages/TimelinePage.qml" line="497"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="498"/>
         <source>Added asset(s) to album</source>
         <translation>Přidáno do alba</translation>
     </message>
     <message id="notification.createdAlbum">
-        <location filename="../qml/pages/TimelinePage.qml" line="505"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="506"/>
         <source>Created album: %1</source>
         <translation>Vytvořeno album: %1</translation>
     </message>
     <message id="notification.stackCreated">
-        <location filename="../qml/pages/TimelinePage.qml" line="510"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="511"/>
         <source>Stack created</source>
         <translation>Seskupení vytvořeno</translation>
     </message>
     <message id="notification.stackDeleted">
-        <location filename="../qml/pages/TimelinePage.qml" line="514"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="515"/>
         <source>Stack removed</source>
         <translation>Seskupení odstraněno</translation>
     </message>
@@ -3915,7 +3950,7 @@
         <location filename="../qml/pages/AssetDetailPage.qml" line="541"/>
         <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="343"/>
         <location filename="../qml/pages/DeviceFolderPage.qml" line="42"/>
-        <location filename="../qml/pages/TimelinePage.qml" line="400"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="401"/>
         <source>Uploading file</source>
         <oldsource>Uploading file...</oldsource>
         <translation>Nahrává se soubor</translation>

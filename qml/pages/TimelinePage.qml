@@ -170,10 +170,11 @@ Page {
             bottom: grid.bottom
             topMargin: grid.headerHeight
         }
-        width: Theme.iconSizeSmall
-        visible: bucketCount > 5 && timelineModel.selectedCount === 0
+        width: handleSize
+        visible: settingsManager.showTimelineScrubber && bucketCount > 5 && timelineModel.selectedCount === 0
         z: 10
 
+        property real handleSize: [Theme.iconSizeSmall, Theme.iconSizeSmallPlus, Theme.iconSizeMedium][settingsManager.timelineScrubberSize] || Theme.iconSizeSmall
         property real scrollFraction: {
             var r = grid.visibleArea.heightRatio
             if (r <= 0 || r >= 1) return 0
@@ -216,7 +217,7 @@ Page {
 
         Rectangle {
             id: scrubHandle
-            width: Theme.iconSizeSmall
+            width: timelineScrubber.handleSize
             height: width
             radius: width / 2
             anchors.right: parent.right

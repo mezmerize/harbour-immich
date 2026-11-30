@@ -213,6 +213,39 @@ Page {
                 }
             }
 
+            TextSwitch {
+                //% "Show timeline scrubber"
+                text: qsTrId("settingsPage.showTimelineScrubber")
+                //% "Display a draggable handle on the right edge of the timeline for fast scrolling by month."
+                description: qsTrId("settingsPage.showTimelineScrubberInfo")
+                checked: settingsManager.showTimelineScrubber
+                onCheckedChanged: {
+                    settingsManager.showTimelineScrubber = checked
+                }
+            }
+
+            ComboBox {
+                //% "Timeline scrubber handle size"
+                label: qsTrId("settingsPage.timelineScrubberSize")
+                //% "Controls size of the scrubber handle on Timeline page."
+                description: qsTrId("settingsPage.timelineScrubberSizeInfo")
+                currentIndex: settingsManager.timelineScrubberSize
+                enabled: settingsManager.showTimelineScrubber
+                menu: ContextMenu {
+                    //% "Small"
+                    MenuItem { text: qsTrId("settingsPage.timelineScrubberSizeSmall") }
+                    //% "Medium"
+                    MenuItem { text: qsTrId("settingsPage.timelineScrubberSizeMedium") }
+                    //% "Large"
+                    MenuItem { text: qsTrId("settingsPage.timelineScrubberSizeLarge") }
+                }
+                onCurrentIndexChanged: {
+                    if (currentIndex !== settingsManager.timelineScrubberSize) {
+                        settingsManager.timelineScrubberSize = currentIndex
+                    }
+                }
+            }
+
             ComboBox {
                 //% "Scroll to top button position"
                 label: qsTrId("settingsPage.scrollToTopPosition")

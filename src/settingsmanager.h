@@ -12,6 +12,8 @@ class SettingsManager : public QObject
     Q_PROPERTY(int assetsPerRow READ assetsPerRow WRITE setAssetsPerRow NOTIFY assetsPerRowChanged)
     Q_PROPERTY(int memoriesThumbnailSize READ memoriesThumbnailSize WRITE setMemoriesThumbnailSize NOTIFY memoriesThumbnailSizeChanged)
     Q_PROPERTY(bool showMemoriesBar READ showMemoriesBar WRITE setShowMemoriesBar NOTIFY showMemoriesBarChanged)
+    Q_PROPERTY(bool showTimelineScrubber READ showTimelineScrubber WRITE setShowTimelineScrubber NOTIFY showTimelineScrubberChanged)
+    Q_PROPERTY(int timelineScrubberSize READ timelineScrubberSize WRITE setTimelineScrubberSize NOTIFY timelineScrubberSizeChanged)
     Q_PROPERTY(bool motionPhotosEnabled READ motionPhotosEnabled WRITE setMotionPhotosEnabled NOTIFY motionPhotosEnabledChanged)
     Q_PROPERTY(bool videoAutoPlay READ videoAutoPlay WRITE setVideoAutoPlay NOTIFY videoAutoPlayChanged)
     Q_PROPERTY(bool videoAutoPlayWifiOnly READ videoAutoPlayWifiOnly WRITE setVideoAutoPlayWifiOnly NOTIFY videoAutoPlayWifiOnlyChanged)
@@ -49,6 +51,12 @@ public:
 
     bool showMemoriesBar() const;
     void setShowMemoriesBar(bool show);
+
+    bool showTimelineScrubber() const;
+    void setShowTimelineScrubber(bool show);
+
+    int timelineScrubberSize() const;
+    void setTimelineScrubberSize(int size);
 
     bool motionPhotosEnabled() const;
     void setMotionPhotosEnabled(bool enabled);
@@ -138,6 +146,8 @@ signals:
     void assetsPerRowChanged();
     void memoriesThumbnailSizeChanged();
     void showMemoriesBarChanged();
+    void showTimelineScrubberChanged();
+    void timelineScrubberSizeChanged();
     void motionPhotosEnabledChanged();
     void videoAutoPlayChanged();
     void videoAutoPlayWifiOnlyChanged();

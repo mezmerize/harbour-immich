@@ -65,6 +65,32 @@ void SettingsManager::setShowMemoriesBar(bool show)
     }
 }
 
+bool SettingsManager::showTimelineScrubber() const
+{
+    return m_settings.value("showTimelineScrubber", true).toBool();
+}
+
+void SettingsManager::setShowTimelineScrubber(bool show)
+{
+    if (showTimelineScrubber() != show) {
+        m_settings.setValue("showTimelineScrubber", show);
+        emit showTimelineScrubberChanged();
+    }
+}
+
+int SettingsManager::timelineScrubberSize() const
+{
+    return m_settings.value("timelineScrubberSize", 0).toInt();
+}
+
+void SettingsManager::setTimelineScrubberSize(int size)
+{
+    if (timelineScrubberSize() != size) {
+        m_settings.setValue("timelineScrubberSize", size);
+        emit timelineScrubberSizeChanged();
+    }
+}
+
 bool SettingsManager::motionPhotosEnabled() const
 {
     return m_settings.value("motionPhotosEnabled", true).toBool();
