@@ -341,6 +341,7 @@ Page {
             })
         }
         onMoveToArchive: immichApi.changeAssetVisibility(page.selectedAssets, "archive")
+        onClearSelection: page.clearSelection()
     }
 
     RemorsePopup {
@@ -356,7 +357,7 @@ Page {
     SelectedCountButton {
         selectedCount: page.selectedAssets.length
         actionBarHeight: selectionActionBar.visible ? selectionActionBar.contentHeight : 0
-        forceHidden: selectionActionBar.activeMenuType !== ""
+        forceHidden: (selectionActionBar.landscape && selectionActionBar.shown) || selectionActionBar.activeMenuType !== ""
         onClearSelection: page.clearSelection()
     }
 

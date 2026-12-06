@@ -127,15 +127,6 @@ Page {
         }
     }
 
-    function getButtonCount() {
-        if (isLocal) return 2
-        var motion = motionAvailable ? 1 : 0
-        if (isLockedAsset || (isOwnedByOther && !partnerShowInTimeline)) return 3 + motion
-        if (isOwnedByOther && partnerShowInTimeline) return 4 + motion
-        if (albumId) return 6 + motion
-        return 5 + motion
-    }
-
     backNavigation: false
     backgroundColor: "transparent"
 
@@ -413,7 +404,7 @@ Page {
                 left: parent.left
                 right: parent.right
             }
-            height: actionRow.height + Theme.paddingMedium * 2
+            height: actionRow.height
             color: Theme.rgba("black", 0.6)
             visible: opacity > 0
             opacity: (controlsShown && !zoomed && !draggingVertical) ? 1.0 : 0.0
@@ -432,17 +423,19 @@ Page {
                 }
             }
 
-            Row {
+            ActionButtonRow {
                 id: actionRow
                 anchors.centerIn: parent
                 width: parent.width
 
-                property int buttonCount: page.getButtonCount()
-
-                IconButton {
-                    width: parent.width / actionRow.buttonCount
-                    icon.source: isFavorite ? "image://theme/icon-m-favorite-selected" : "image://theme/icon-m-favorite"
-                    icon.color: Theme.lightPrimaryColor
+                ActionBarButton {
+                    iconSource: isFavorite ? "image://theme/icon-m-favorite-selected" : "image://theme/icon-m-favorite"
+                    color: Theme.lightPrimaryColor
+                    text: isFavorite
+                        //% "Unfavorite"
+                        ? qsTrId("actionBar.unfavorite")
+                        //% "Favorite"
+                        : qsTrId("actionBar.favorite")
                     visible: !isOwnedByOther && !page.isLocal
                     onClicked: {
                         hapticFeedback.play()
@@ -450,10 +443,11 @@ Page {
                     }
                 }
 
-                IconButton {
-                    width: parent.width / actionRow.buttonCount
-                    icon.source: "image://theme/icon-m-cloud-download"
-                    icon.color: Theme.lightPrimaryColor
+                ActionBarButton {
+                    iconSource: "image://theme/icon-m-cloud-download"
+                    color: Theme.lightPrimaryColor
+                    //% "Download"
+                    text: qsTrId("actionBar.download")
                     visible: !page.isLocal
                     onClicked: {
                         hapticFeedback.play()
@@ -463,10 +457,11 @@ Page {
                     }
                 }
 
-                IconButton {
-                    width: parent.width / actionRow.buttonCount
-                    icon.source: "image://theme/icon-m-share"
-                    icon.color: Theme.lightPrimaryColor
+                ActionBarButton {
+                    iconSource: "image://theme/icon-m-share"
+                    color: Theme.lightPrimaryColor
+                    //% "Share"
+                    text: qsTrId("actionBar.share")
                     visible: !isLockedAsset && !page.isLocal
                     onClicked: {
                         pageStack.push(Qt.resolvedUrl("SharePage.qml"), {
@@ -476,10 +471,11 @@ Page {
                     }
                 }
 
-                IconButton {
-                    width: parent.width / actionRow.buttonCount
-                    icon.source: "image://theme/icon-m-search"
-                    icon.color: Theme.lightPrimaryColor
+                ActionBarButton {
+                    iconSource: "image://theme/icon-m-search"
+                    color: Theme.lightPrimaryColor
+                    //% "Similar"
+                    text: qsTrId("actionBar.similar")
                     visible: !page.isLocal
                     onClicked: {
                         pageStack.push(Qt.resolvedUrl("SearchResultsPage.qml"), {
@@ -488,10 +484,12 @@ Page {
                     }
                 }
 
-                IconButton {
-                    width: parent.width / actionRow.buttonCount
-                    icon.source: "image://theme/icon-m-video"
-                    icon.color: page.motionPlaying ? Theme.highlightColor : Theme.lightPrimaryColor
+                ActionBarButton {
+                    iconSource: "image://theme/icon-m-video"
+                    color: Theme.lightPrimaryColor
+                    active: page.motionPlaying
+                    //% "Motion"
+                    text: qsTrId("actionBar.motion")
                     visible: page.motionAvailable && !page.isLocal
                     onClicked: {
                         if (!page.motionPlaying) {
@@ -502,10 +500,11 @@ Page {
                     }
                 }
 
-                IconButton {
-                    width: parent.width / actionRow.buttonCount
-                    icon.source: "image://theme/icon-m-whereami"
-                    icon.color: Theme.lightPrimaryColor
+                ActionBarButton {
+                    iconSource: "image://theme/icon-m-whereami"
+                    color: Theme.lightPrimaryColor
+                    //% "Timeline"
+                    text: qsTrId("actionBar.timeline")
                     visible: ((!isLockedAsset && !isOwnedByOther) || (isOwnedByOther && partnerShowInTimeline)) && !page.isLocal
                     onClicked: {
                         pageStack.pop(pageStack.find(function(p) {
@@ -515,11 +514,12 @@ Page {
                     }
                 }
 
-                IconButton {
-                    width: parent.width / actionRow.buttonCount
+                ActionBarButton {
+                    iconSource: "image://theme/icon-m-delete"
+                    color: Theme.lightPrimaryColor
+                    //% "Remove"
+                    text: qsTrId("actionBar.removeFromAlbum")
                     visible: albumId !== "" && !page.isLocal
-                    icon.source: "image://theme/icon-m-delete"
-                    icon.color: Theme.lightPrimaryColor
                     onClicked: {
                         hapticFeedback.play()
                         //% "Removing from album"
@@ -529,10 +529,11 @@ Page {
                     }
                 }
 
-                IconButton {
-                    width: parent.width / actionRow.buttonCount
-                    icon.source: "image://theme/icon-m-cloud-upload"
-                    icon.color: Theme.lightPrimaryColor
+                ActionBarButton {
+                    iconSource: "image://theme/icon-m-cloud-upload"
+                    color: Theme.lightPrimaryColor
+                    //% "Upload"
+                    text: qsTrId("actionBar.upload")
                     visible: page.isLocal
                     onClicked: {
                         hapticFeedback.play()
@@ -542,10 +543,11 @@ Page {
                     }
                 }
 
-                IconButton {
-                    width: parent.width / actionRow.buttonCount
-                    icon.source: "image://theme/icon-m-delete"
-                    icon.color: Theme.lightPrimaryColor
+                ActionBarButton {
+                    iconSource: "image://theme/icon-m-delete"
+                    color: Theme.lightPrimaryColor
+                    //% "Delete"
+                    text: qsTrId("actionBar.delete")
                     visible: page.isLocal
                     onClicked: {
                         hapticFeedback.play()

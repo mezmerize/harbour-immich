@@ -223,6 +223,7 @@ Page {
                 //% "Downloading %1 assets"
                 : qsTrId("notification.downloadingAssets").arg(ids.length))
         }
+        onClearSelection: partnerModel.clearSelection()
     }
 
     RemorsePopup {
@@ -238,7 +239,7 @@ Page {
     SelectedCountButton {
         selectedCount: partnerModel.selectedCount
         actionBarHeight: selectionActionBar.visible ? selectionActionBar.contentHeight : 0
-        forceHidden: selectionActionBar.activeMenuType !== ""
+        forceHidden: (selectionActionBar.landscape && selectionActionBar.shown) || selectionActionBar.activeMenuType !== ""
         onClearSelection: partnerModel.clearSelection()
     }
 

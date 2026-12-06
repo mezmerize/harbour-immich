@@ -497,17 +497,19 @@ Page {
                 }
 
                 // Action bar
-                Row {
+                ActionButtonRow {
                     id: actionRow
                     width: parent.width
 
-                    property int buttonCount: 6 + (page.motionAvailable ? 1 : 0)
-
                     // Favorite
-                    IconButton {
-                        width: parent.width / actionRow.buttonCount
-                        icon.source: isFavorite ? "image://theme/icon-m-favorite-selected" : "image://theme/icon-m-favorite"
-                        icon.color: Theme.lightPrimaryColor
+                    ActionBarButton {
+                        iconSource: isFavorite ? "image://theme/icon-m-favorite-selected" : "image://theme/icon-m-favorite"
+                        color: Theme.lightPrimaryColor
+                        text: isFavorite
+                            //% "Unfavorite"
+                            ? qsTrId("actionBar.unfavorite")
+                            //% "Favorite"
+                            : qsTrId("actionBar.favorite")
                         onClicked: {
                             hapticFeedback.play()
                             immichApi.toggleFavorite([primaryAssetId], !isFavorite)
@@ -515,10 +517,11 @@ Page {
                     }
 
                     // Download
-                    IconButton {
-                        width: parent.width / actionRow.buttonCount
-                        icon.source: "image://theme/icon-m-cloud-download"
-                        icon.color: Theme.lightPrimaryColor
+                    ActionBarButton {
+                        iconSource: "image://theme/icon-m-cloud-download"
+                        color: Theme.lightPrimaryColor
+                        //% "Download"
+                        text: qsTrId("actionBar.download")
                         onClicked: {
                             hapticFeedback.play()
                             var asset = getCurrentAsset()
@@ -531,10 +534,11 @@ Page {
                     }
 
                     // Share
-                    IconButton {
-                        width: parent.width / actionRow.buttonCount
-                        icon.source: "image://theme/icon-m-share"
-                        icon.color: Theme.lightPrimaryColor
+                    ActionBarButton {
+                        iconSource: "image://theme/icon-m-share"
+                        color: Theme.lightPrimaryColor
+                        //% "Share"
+                        text: qsTrId("actionBar.share")
                         onClicked: {
                             var asset = getCurrentAsset()
                             if (asset) {
@@ -547,10 +551,11 @@ Page {
                     }
 
                     // Search similar
-                    IconButton {
-                        width: parent.width / actionRow.buttonCount
-                        icon.source: "image://theme/icon-m-search"
-                        icon.color: Theme.lightPrimaryColor
+                    ActionBarButton {
+                        iconSource: "image://theme/icon-m-search"
+                        color: Theme.lightPrimaryColor
+                        //% "Similar"
+                        text: qsTrId("actionBar.similar")
                         onClicked: {
                             var asset = getCurrentAsset()
                             if (asset) {
@@ -562,10 +567,12 @@ Page {
                     }
 
                     // Motion photo play
-                    IconButton {
-                        width: parent.width / actionRow.buttonCount
-                        icon.source: "image://theme/icon-m-video"
-                        icon.color: page.motionPlaying ? Theme.highlightColor : Theme.lightPrimaryColor
+                    ActionBarButton {
+                        iconSource: "image://theme/icon-m-video"
+                        color: Theme.lightPrimaryColor
+                        active: page.motionPlaying
+                        //% "Motion"
+                        text: qsTrId("actionBar.motion")
                         visible: page.motionAvailable
                         onClicked: {
                             if (!page.motionPlaying) {
@@ -577,10 +584,11 @@ Page {
                     }
 
                     // Show in timeline
-                    IconButton {
-                        width: parent.width / actionRow.buttonCount
-                        icon.source: "image://theme/icon-m-whereami"
-                        icon.color: Theme.lightPrimaryColor
+                    ActionBarButton {
+                        iconSource: "image://theme/icon-m-whereami"
+                        color: Theme.lightPrimaryColor
+                        //% "Timeline"
+                        text: qsTrId("actionBar.timeline")
                         onClicked: {
                             var asset = getCurrentAsset()
                             if (asset) {
@@ -593,10 +601,11 @@ Page {
                     }
 
                     // Unstack
-                    IconButton {
-                        width: parent.width / actionRow.buttonCount
-                        icon.source: "image://theme/icon-m-levels"
-                        icon.color: Theme.lightPrimaryColor
+                    ActionBarButton {
+                        iconSource: "image://theme/icon-m-levels"
+                        color: Theme.lightPrimaryColor
+                        //% "Unstack"
+                        text: qsTrId("actionBar.unstack")
                         onClicked: {
                             hapticFeedback.play()
                             //% "Unstacking"
@@ -605,12 +614,6 @@ Page {
                             })
                         }
                     }
-                }
-
-                // Bottom spacing
-                Item {
-                    width: 1
-                    height: Theme.paddingMedium
                 }
             }
         }

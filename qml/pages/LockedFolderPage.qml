@@ -352,6 +352,7 @@ Page {
             immichApi.changeAssetVisibility(lockedModel.getSelectedAssetIds(), "timeline")
             lockedModel.clearSelection()
         }
+        onClearSelection: lockedModel.clearSelection()
     }
 
     RemorsePopup {
@@ -367,7 +368,7 @@ Page {
     SelectedCountButton {
         selectedCount: lockedModel.selectedCount
         actionBarHeight: selectionActionBar.visible ? selectionActionBar.contentHeight : 0
-        forceHidden: !page.authenticated || selectionActionBar.activeMenuType !== ""
+        forceHidden: (selectionActionBar.landscape && selectionActionBar.shown) || !page.authenticated || selectionActionBar.activeMenuType !== ""
         onClearSelection: lockedModel.clearSelection()
     }
 

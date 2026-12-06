@@ -306,7 +306,7 @@ Page {
                 left: parent.left
                 right: parent.right
             }
-            height: actionRow.height + Theme.paddingMedium * 2
+            height: actionRow.height
             color: Theme.rgba("black", 0.6)
             visible: opacity > 0
             opacity: (controlsShown && !zoomed && !draggingVertical) ? 1.0 : 0.0
@@ -325,15 +325,16 @@ Page {
                 }
             }
 
-            Row {
+            ActionButtonRow {
                 id: actionRow
                 anchors.centerIn: parent
                 width: parent.width
 
-                IconButton {
-                    width: parent.width / 3
-                    icon.source: "image://theme/icon-m-cloud-upload"
-                    icon.color: Theme.lightPrimaryColor
+                ActionBarButton {
+                    iconSource: "image://theme/icon-m-cloud-upload"
+                    color: Theme.lightPrimaryColor
+                    //% "Upload"
+                    text: qsTrId("actionBar.upload")
                     enabled: !page.currentBackedUp
                     opacity: enabled ? 1.0 : 0.4
                     onClicked: {
@@ -344,10 +345,11 @@ Page {
                     }
                 }
 
-                IconButton {
-                    width: parent.width / 3
-                    icon.source: "image://theme/icon-m-delete"
-                    icon.color: Theme.lightPrimaryColor
+                ActionBarButton {
+                    iconSource: "image://theme/icon-m-delete"
+                    color: Theme.lightPrimaryColor
+                    //% "Delete"
+                    text: qsTrId("actionBar.delete")
                     onClicked: {
                         hapticFeedback.play()
                         var path = page.currentPath
@@ -355,18 +357,6 @@ Page {
                         deleteRemorse.execute(qsTrId("notification.deletingFile"), function() {
                             if (page.model) page.model.removeLocalFiles([path])
                             pageStack.pop()
-                        })
-                    }
-                }
-
-                IconButton {
-                    width: parent.width / 3
-                    icon.source: "image://theme/icon-m-about"
-                    icon.color: Theme.lightPrimaryColor
-                    onClicked: {
-                        pageStack.push(Qt.resolvedUrl("DeviceAssetInfoPage.qml"), {
-                            filePath: page.currentPath,
-                            backedUp: page.currentBackedUp
                         })
                     }
                 }

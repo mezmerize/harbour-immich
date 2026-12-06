@@ -380,6 +380,7 @@ Page {
             immichApi.changeAssetVisibility(albumModel.getSelectedAssetIds(), "locked")
             albumModel.clearSelection()
         }
+        onClearSelection: albumModel.clearSelection()
     }
 
     RemorsePopup {
@@ -395,7 +396,7 @@ Page {
     SelectedCountButton {
         selectedCount: albumModel.selectedCount
         actionBarHeight: selectionActionBar.visible ? selectionActionBar.contentHeight : 0
-        forceHidden: selectionActionBar.activeMenuType !== ""
+        forceHidden: (selectionActionBar.landscape && selectionActionBar.shown) || selectionActionBar.activeMenuType !== ""
         onClearSelection: albumModel.clearSelection()
     }
 

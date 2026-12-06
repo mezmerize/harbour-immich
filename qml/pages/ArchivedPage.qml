@@ -238,6 +238,7 @@ Page {
         onRemoveFromArchive: {
             immichApi.changeAssetVisibility(archiveModel.getSelectedAssetIds(), "timeline")
         }
+        onClearSelection: archiveModel.clearSelection()
     }
 
     RemorsePopup {
@@ -253,7 +254,7 @@ Page {
     SelectedCountButton {
         selectedCount: archiveModel.selectedCount
         actionBarHeight: selectionActionBar.visible ? selectionActionBar.contentHeight : 0
-        forceHidden: selectionActionBar.activeMenuType !== ""
+        forceHidden: (selectionActionBar.landscape && selectionActionBar.shown) || selectionActionBar.activeMenuType !== ""
         onClearSelection: archiveModel.clearSelection()
     }
 

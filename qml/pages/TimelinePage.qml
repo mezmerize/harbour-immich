@@ -446,6 +446,7 @@ Page {
             immichApi.changeAssetVisibility(selectedIds, "locked")
             timelineModel.clearSelection()
         }
+        onClearSelection: timelineModel.clearSelection()
     }
 
     ScrollToTopButton {
@@ -457,7 +458,7 @@ Page {
     SelectedCountButton {
         selectedCount: timelineModel.selectedCount
         actionBarHeight: selectionActionBar.shown ? selectionActionBar.contentHeight : 0
-        forceHidden: selectionActionBar.activeMenuType !== ""
+        forceHidden: (selectionActionBar.landscape && selectionActionBar.shown) || selectionActionBar.activeMenuType !== ""
         onClearSelection: timelineModel.clearSelection()
     }
 

@@ -218,6 +218,7 @@ Page {
                 trashModel.clearSelection()
             })
         }
+        onClearSelection: trashModel.clearSelection()
     }
 
     RemorsePopup {
@@ -232,7 +233,7 @@ Page {
     SelectedCountButton {
         selectedCount: trashModel.selectedCount
         actionBarHeight: selectionActionBar.visible ? selectionActionBar.contentHeight : 0
-        forceHidden: selectionActionBar.activeMenuType !== ""
+        forceHidden: (selectionActionBar.landscape && selectionActionBar.shown) || selectionActionBar.activeMenuType !== ""
         onClearSelection: trashModel.clearSelection()
     }
 

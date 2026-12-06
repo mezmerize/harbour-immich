@@ -342,11 +342,13 @@ Page {
                 folderModel.removeLocalFiles(paths)
             })
         }
+        onClearSelection: folderModel.clearSelection()
     }
 
     SelectedCountButton {
         selectedCount: folderModel.selectedCount
         actionBarHeight: selectionActionBar.visible ? selectionActionBar.height : 0
+        forceHidden: selectionActionBar.landscape && selectionActionBar.shown
         onClearSelection: folderModel.clearSelection()
     }
 

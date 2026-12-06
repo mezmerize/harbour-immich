@@ -329,6 +329,7 @@ Page {
             immichApi.changeAssetVisibility(selectedIds, "locked")
             sharedLinkModel.clearSelection()
         }
+        onClearSelection: sharedLinkModel.clearSelection()
     }
 
     RemorsePopup {
@@ -344,7 +345,7 @@ Page {
     SelectedCountButton {
         selectedCount: sharedLinkModel.selectedCount
         actionBarHeight: selectionActionBar.visible ? selectionActionBar.contentHeight : 0
-        forceHidden: selectionActionBar.activeMenuType !== ""
+        forceHidden: (selectionActionBar.landscape && selectionActionBar.shown) || selectionActionBar.activeMenuType !== ""
         onClearSelection: sharedLinkModel.clearSelection()
     }
 

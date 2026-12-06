@@ -13,7 +13,8 @@ Item {
         Behavior on y { NumberAnimation { duration: 200; easing.type: Easing.OutQuad } }
     }
 
-    property real contentHeight: Theme.itemSizeLarge
+    readonly property bool landscape: width > Screen.width
+    property real contentHeight: buttonRow.height
     property int selectedCount: 0
     property bool shown: selectedCount > 0
     property bool hasAnyFavorites: false
@@ -32,6 +33,181 @@ Item {
     property bool selectionHasRemote: true
     property bool selectionLocalOnly: selectionHasLocal && !selectionHasRemote
 
+    property var actions: buildActions()
+    property var barActions: landscape ? actions : portraitBarActions()
+    property var menuActions: {
+        var result = []
+        if (activeMenuType === "") return result
+        for (var i = 0; i < actions.length; i++) {
+            if (actions[i].menu === activeMenuType) result.push(actions[i])
+        }
+        return result
+    }
+
+    function makeAction(id, menu) {
+        switch (id) {
+        case "favorite":
+            if (allAreFavorites) {
+                //% "Unfavorite"
+                return { id: id, icon: "image://theme/icon-m-favorite-selected", label: qsTrId("actionBar.unfavorite"), menu: menu }
+            }
+            //% "Favorite"
+            return { id: id, icon: "image://theme/icon-m-favorite", label: qsTrId("actionBar.favorite"), menu: menu }
+        case "share":
+            //% "Share"
+            return { id: id, icon: "image://theme/icon-m-share", label: qsTrId("actionBar.share"), menu: menu }
+        case "addToAlbum":
+            //% "Album"
+            return { id: id, icon: "image://theme/icon-m-add", label: qsTrId("actionBar.album"), menu: menu }
+        case "upload":
+            //% "Upload"
+            return { id: id, icon: "image://theme/icon-m-cloud-upload", label: qsTrId("actionBar.uploadAction"), menu: menu }
+        case "stack":
+            //% "Stack"
+            return { id: id, icon: "image://theme/icon-m-levels", label: qsTrId("actionBar.stack"), menu: menu }
+        case "moveToArchive":
+            //% "Archive"
+            return { id: id, icon: "image://theme/icon-m-file-archive-folder", label: qsTrId("actionBar.archive"), menu: menu }
+        case "removeFromArchive":
+            //% "Unarchive"
+            return { id: id, icon: "image://theme/icon-m-file-archive-folder", label: qsTrId("actionBar.unarchive"), menu: menu }
+        case "moveToLockedFolder":
+            //% "Lock"
+            return { id: id, icon: "image://theme/icon-m-device-lock", label: qsTrId("actionBar.lock"), menu: menu }
+        case "removeFromLockedFolder":
+            //% "Unlock"
+            return { id: id, icon: "image://theme/icon-m-device-lock", label: qsTrId("actionBar.unlock"), menu: menu }
+        case "download":
+            //% "Download"
+            return { id: id, icon: "image://theme/icon-m-cloud-download", label: qsTrId("actionBar.download"), menu: menu }
+        case "delete":
+            //% "Delete"
+            return { id: id, icon: "image://theme/icon-m-delete", label: qsTrId("actionBar.delete"), menu: menu }
+        case "restore":
+            //% "Restore"
+            return { id: id, icon: "image://theme/icon-m-backup", label: qsTrId("actionBar.restore"), menu: menu }
+        }
+        return { id: id, icon: "", label: "", menu: menu }
+    }
+
+    function buildActions() {
+        var actions = []
+        if (isTrashPage) {
+            actions.push(makeAction("restore", ""))
+            actions.push(makeAction("delete", ""))
+        } else if (isLockedFolderPage) {
+            actions.push(makeAction("download", ""))
+            actions.push(makeAction("delete", ""))
+            actions.push(makeAction("removeFromLockedFolder", ""))
+        } else if (hasSelectedOtherOwner) {
+            actions.push(makeAction("share", ""))
+            actions.push(makeAction("addToAlbum", ""))
+            actions.push(makeAction("download", "more"))
+        } else if (selectionLocalOnly) {
+            actions.push(makeAction("upload", ""))
+            actions.push(makeAction("delete", ""))
+        } else {
+            actions.push(makeAction("favorite", ""))
+            actions.push(makeAction("share", ""))
+            actions.push(makeAction("addToAlbum", "add"))
+            if (selectionHasLocal) {
+                actions.push(makeAction("upload", "add"))
+            }
+            if (canStack) {
+                actions.push(makeAction("stack", "add"))
+            }
+            if (showArchive && !isArchivePage) {
+                actions.push(makeAction("moveToArchive", "add"))
+            }
+            if (isArchivePage) {
+                actions.push(makeAction("removeFromArchive", "more"))
+            }
+            if (showArchive) {
+                actions.push(makeAction("moveToLockedFolder", "add"))
+            }
+            actions.push(makeAction("download", "more"))
+            actions.push(makeAction("delete", "more"))
+        }
+        return actions
+    }
+
+    function portraitBarActions() {
+        var result = []
+        var hasAdd = false
+        var hasMore = false
+        for (var i = 0; i < actions.length; i++) {
+            if (actions[i].menu === "") {
+                result.push(actions[i])
+            } else if (actions[i].menu === "add") {
+                hasAdd = true
+            } else if (actions[i].menu === "more") {
+                hasMore = true
+            }
+        }
+        if (hasAdd) {
+            //% "Add"
+            result.push({ id: "", icon: "image://theme/icon-m-add", label: qsTrId("actionBar.add"), menu: "add", opener: true })
+        }
+        if (hasMore) {
+            //% "More"
+            result.push({ id: "", icon: "image://theme/icon-m-other", label: qsTrId("actionBar.more"), menu: "more", opener: true })
+        }
+        return result
+    }
+
+    function triggerAction(id) {
+        switch (id) {
+        case "favorite":
+            if (allAreFavorites) {
+                removeFromFavorites()
+            } else {
+                addToFavorites()
+            }
+            break
+        case "share":
+            share()
+            break
+        case "addToAlbum":
+            addToAlbum()
+            break
+        case "upload":
+            upload()
+            break
+        case "stack":
+            stackSelected()
+            break
+        case "moveToArchive":
+            moveToArchive()
+            break
+        case "removeFromArchive":
+            removeFromArchive()
+            break
+        case "moveToLockedFolder":
+            moveToLockedFolder()
+            break
+        case "removeFromLockedFolder":
+            removeFromLockedFolder()
+            break
+        case "download":
+            download()
+            break
+        case "delete":
+            deleteSelected()
+            break
+        case "restore":
+            restoreFromTrash()
+            break
+        }
+    }
+
+    function showContextMenu(menuType) {
+        if (activeMenuType === menuType) {
+            activeMenuType = ""
+        } else {
+            activeMenuType = menuType
+        }
+    }
+
     signal addToFavorites()
     signal removeFromFavorites()
     signal share()
@@ -45,18 +221,13 @@ Item {
     signal moveToLockedFolder()
     signal removeFromLockedFolder()
     signal restoreFromTrash()
-
-    function showContextMenu(menuType) {
-        if (activeMenuType === menuType) {
-            activeMenuType = ""
-        } else {
-            activeMenuType = menuType
-        }
-    }
+    signal clearSelection()
 
     onShownChanged: {
         if (!shown) activeMenuType = ""
     }
+
+    onLandscapeChanged: activeMenuType = ""
 
     ThemeEffect {
         id: actionFeedback
@@ -96,220 +267,84 @@ Item {
         }
     }
 
-    // Buttons - trash folder mode
-    Row {
+    Item {
+        id: buttonBar
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
         height: contentHeight
-        anchors.leftMargin: Theme.horizontalPageMargin
-        anchors.rightMargin: Theme.horizontalPageMargin
         z: 3
-        visible: isTrashPage
 
-        IconButton {
-            width: parent.width / 2
-            height: parent.height
-            icon.source: "image://theme/icon-m-backup"
+        BackgroundItem {
+            id: countButton
+            anchors.left: parent.left
+            anchors.leftMargin: Theme.horizontalPageMargin
+            anchors.verticalCenter: parent.verticalCenter
+            height: Theme.itemSizeExtraSmall
+            width: countRow.width + 2 * Theme.paddingLarge
+            visible: landscape
 
-            onClicked: {
-                actionFeedback.play()
-                restoreFromTrash()
+            Rectangle {
+                anchors.fill: parent
+                radius: height / 2
+                color: Theme.rgba(Theme.highlightDimmerColor, 0.9)
+                border.width: 1
+                border.color: Theme.rgba(Theme.highlightColor, 0.4)
             }
-        }
 
-        IconButton {
-            width: parent.width / 2
-            height: parent.height
-            icon.source: "image://theme/icon-m-delete"
+            Row {
+                id: countRow
+                anchors.centerIn: parent
+                spacing: Theme.paddingMedium
 
-            onClicked: {
-                actionFeedback.play()
-                deleteSelected()
-            }
-        }
-    }
+                Label {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: actionBar.selectedCount
+                    color: Theme.highlightColor
+                    font.pixelSize: Theme.fontSizeMedium
+                }
 
-    // Buttons - locked folder mode
-    Row {
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.right: parent.right
-        height: contentHeight
-        anchors.leftMargin: Theme.horizontalPageMargin
-        anchors.rightMargin: Theme.horizontalPageMargin
-        z: 3
-        visible: isLockedFolderPage
-
-        IconButton {
-            width: parent.width / 3
-            height: parent.height
-            icon.source: "image://theme/icon-m-cloud-download"
-
-            onClicked: {
-                actionFeedback.play()
-                download()
-            }
-        }
-
-        IconButton {
-            width: parent.width / 3
-            height: parent.height
-            icon.source: "image://theme/icon-m-delete"
-
-            onClicked: {
-                actionFeedback.play()
-                deleteSelected()
-            }
-        }
-
-        IconButton {
-            width: parent.width / 3
-            height: parent.height
-            icon.source: "image://theme/icon-m-device-lock"
-
-            onClicked: {
-                actionFeedback.play()
-                removeFromLockedFolder()
-            }
-        }
-    }
-
-    // Buttons - different owner mode
-    Row {
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.right: parent.right
-        height: contentHeight
-        anchors.leftMargin: Theme.horizontalPageMargin
-        anchors.rightMargin: Theme.horizontalPageMargin
-        z: 3
-        visible: hasSelectedOtherOwner
-
-        IconButton {
-            width: parent.width / 3
-            height: parent.height
-            icon.source: "image://theme/icon-m-share"
-
-            onClicked: {
-                actionFeedback.play()
-                share()
-            }
-        }
-
-        IconButton {
-            width: parent.width / 3
-            height: parent.height
-            icon.source: "image://theme/icon-m-add"
-
-            onClicked: {
-                actionFeedback.play()
-                addToAlbum()
-            }
-        }
-
-        IconButton {
-            width: parent.width / 3
-            height: parent.height
-            icon.source: "image://theme/icon-m-other?" + (activeMenuType === "more" ? Theme.highlightColor : Theme.primaryColor)
-
-            onClicked: {
-                actionFeedback.play()
-                showContextMenu("more")
-            }
-        }
-    }
-
-    // Buttons - local files mode
-    Row {
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.right: parent.right
-        height: contentHeight
-        anchors.leftMargin: Theme.horizontalPageMargin
-        anchors.rightMargin: Theme.horizontalPageMargin
-        z: 3
-        visible: !isTrashPage && !isLockedFolderPage && !hasSelectedOtherOwner && selectionLocalOnly
-
-        IconButton {
-            width: parent.width / 2
-            height: parent.height
-            icon.source: "image://theme/icon-m-cloud-upload"
-
-            onClicked: {
-                actionFeedback.play()
-                upload()
-            }
-        }
-
-        IconButton {
-            width: parent.width / 2
-            height: parent.height
-            icon.source: "image://theme/icon-m-delete"
-
-            onClicked: {
-                actionFeedback.play()
-                deleteSelected()
-            }
-        }
-    }
-
-    // Buttons - normal mode
-    Row {
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.right: parent.right
-        height: contentHeight
-        anchors.leftMargin: Theme.horizontalPageMargin
-        anchors.rightMargin: Theme.horizontalPageMargin
-        z: 3
-        visible: !isTrashPage && !isLockedFolderPage && !hasSelectedOtherOwner && !selectionLocalOnly
-
-        IconButton {
-            width: parent.width / 4
-            height: parent.height
-            icon.source: allAreFavorites ? "image://theme/icon-m-favorite-selected" : "image://theme/icon-m-favorite"
-
-            onClicked: {
-                actionFeedback.play()
-                if (allAreFavorites) {
-                    removeFromFavorites()
-                } else {
-                    addToFavorites()
+                Icon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    source: "image://theme/icon-m-dismiss"
+                    width: Theme.iconSizeSmall
+                    height: Theme.iconSizeSmall
+                    color: Theme.highlightColor
                 }
             }
-        }
-
-        IconButton {
-            width: parent.width / 4
-            height: parent.height
-            icon.source: "image://theme/icon-m-share"
 
             onClicked: {
                 actionFeedback.play()
-                share()
+                clearSelection()
             }
         }
 
-        IconButton {
-            width: parent.width / 4
-            height: parent.height
-            icon.source: "image://theme/icon-m-add?" + (activeMenuType === "add" ? Theme.highlightColor : Theme.primaryColor)
+        ActionButtonRow {
+            id: buttonRow
+            landscape: actionBar.landscape
+            anchors.left: landscape ? countButton.right : parent.left
+            anchors.leftMargin: landscape ? Theme.paddingLarge : Theme.horizontalPageMargin
+            anchors.right: parent.right
+            anchors.rightMargin: Theme.horizontalPageMargin
+            anchors.verticalCenter: buttonBar.verticalCenter
 
-            onClicked: {
-                actionFeedback.play()
-                showContextMenu("add")
-            }
-        }
+            Repeater {
+                model: actionBar.barActions
 
-        IconButton {
-            width: parent.width / 4
-            height: parent.height
-            icon.source: "image://theme/icon-m-other?" + (activeMenuType === "more" ? Theme.highlightColor : Theme.primaryColor)
+                ActionBarButton {
+                    iconSource: modelData.icon
+                    text: modelData.label
+                    active: modelData.opener === true && activeMenuType === modelData.menu
 
-            onClicked: {
-                actionFeedback.play()
-                showContextMenu("more")
+                    onClicked: {
+                        actionFeedback.play()
+                        if (modelData.opener) {
+                            showContextMenu(modelData.menu)
+                        } else {
+                            actionBar.triggerAction(modelData.id)
+                        }
+                    }
+                }
             }
         }
     }
@@ -334,174 +369,24 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
 
-            BackgroundItem {
-                width: parent.width
-                height: Theme.itemSizeSmall
-                visible: activeMenuType === "add" && selectionHasLocal
-                highlightedColor: Theme.rgba(Theme.highlightBackgroundColor, Theme.highlightBackgroundOpacity)
+            Repeater {
+                model: actionBar.menuActions
 
-                Label {
-                    anchors.centerIn: parent
-                    //% "Upload to server"
-                    text: qsTrId("selectionActionBar.upload")
-                    color: parent.highlighted ? Theme.highlightColor : Theme.primaryColor
-                }
+                BackgroundItem {
+                    width: parent.width
+                    height: Theme.itemSizeSmall
+                    highlightedColor: Theme.rgba(Theme.highlightBackgroundColor, Theme.highlightBackgroundOpacity)
 
-                onClicked: {
-                    activeMenuType = ""
-                    upload()
-                }
-            }
+                    Label {
+                        anchors.centerIn: parent
+                        text: modelData.label
+                        color: parent.highlighted ? Theme.highlightColor : Theme.primaryColor
+                    }
 
-            BackgroundItem {
-                width: parent.width
-                height: Theme.itemSizeSmall
-                visible: activeMenuType === "add" && showArchive && !isArchivePage && !hasSelectedOtherOwner
-                highlightedColor: Theme.rgba(Theme.highlightBackgroundColor, Theme.highlightBackgroundOpacity)
-
-                Label {
-                    anchors.centerIn: parent
-                    //% "Move to archive"
-                    text: qsTrId("selectionActionBar.moveToArchive")
-                    color: parent.highlighted ? Theme.highlightColor : Theme.primaryColor
-                }
-
-                onClicked: {
-                    activeMenuType = ""
-                    moveToArchive()
-                }
-            }
-
-            BackgroundItem {
-                width: parent.width
-                height: Theme.itemSizeSmall
-                visible: activeMenuType === "add" && !isLockedFolderPage && showArchive && !hasSelectedOtherOwner
-                highlightedColor: Theme.rgba(Theme.highlightBackgroundColor, Theme.highlightBackgroundOpacity)
-
-                Label {
-                    anchors.centerIn: parent
-                    //% "Move to locked folder"
-                    text: qsTrId("selectionActionBar.moveToLockedFolder")
-                    color: parent.highlighted ? Theme.highlightColor : Theme.primaryColor
-                }
-
-                onClicked: {
-                    activeMenuType = ""
-                    moveToLockedFolder()
-                }
-            }
-
-            BackgroundItem {
-                width: parent.width
-                height: Theme.itemSizeSmall
-                visible: activeMenuType === "add"
-                highlightedColor: Theme.rgba(Theme.highlightBackgroundColor, Theme.highlightBackgroundOpacity)
-
-                Label {
-                    anchors.centerIn: parent
-                    //% "Add to album"
-                    text: qsTrId("selectionActionBar.addToAlbum")
-                    color: parent.highlighted ? Theme.highlightColor : Theme.primaryColor
-                }
-
-                onClicked: {
-                    activeMenuType = ""
-                    addToAlbum()
-                }
-            }
-
-            BackgroundItem {
-                width: parent.width
-                height: Theme.itemSizeSmall
-                visible: activeMenuType === "add" && canStack
-                highlightedColor: Theme.rgba(Theme.highlightBackgroundColor, Theme.highlightBackgroundOpacity)
-
-                Label {
-                    anchors.centerIn: parent
-                    //% "Stack"
-                    text: qsTrId("selectionActionBar.stack")
-                    color: parent.highlighted ? Theme.highlightColor : Theme.primaryColor
-                }
-
-                onClicked: {
-                    activeMenuType = ""
-                    stackSelected()
-                }
-            }
-
-            BackgroundItem {
-                width: parent.width
-                height: Theme.itemSizeSmall
-                visible: activeMenuType === "more" && isArchivePage && !hasSelectedOtherOwner
-                highlightedColor: Theme.rgba(Theme.highlightBackgroundColor, Theme.highlightBackgroundOpacity)
-
-                Label {
-                    anchors.centerIn: parent
-                    //% "Remove from archive"
-                    text: qsTrId("selectionActionBar.removeFromArchive")
-                    color: parent.highlighted ? Theme.highlightColor : Theme.primaryColor
-                }
-
-                onClicked: {
-                    activeMenuType = ""
-                    removeFromArchive()
-                }
-            }
-
-            BackgroundItem {
-                width: parent.width
-                height: Theme.itemSizeSmall
-                visible: activeMenuType === "more" && isLockedFolderPage && !hasSelectedOtherOwner
-                highlightedColor: Theme.rgba(Theme.highlightBackgroundColor, Theme.highlightBackgroundOpacity)
-
-                Label {
-                    anchors.centerIn: parent
-                    //% "Remove from locked folder"
-                    text: qsTrId("selectionActionBar.removeFromLockedFolder")
-                    color: parent.highlighted ? Theme.highlightColor : Theme.primaryColor
-                }
-
-                onClicked: {
-                    activeMenuType = ""
-                    removeFromLockedFolder()
-                }
-            }
-
-            BackgroundItem {
-                width: parent.width
-                height: Theme.itemSizeSmall
-                visible: activeMenuType === "more"
-                highlightedColor: Theme.rgba(Theme.highlightBackgroundColor, Theme.highlightBackgroundOpacity)
-
-                Label {
-                    anchors.centerIn: parent
-                    //% "Download"
-                    text: qsTrId("selectionActionBar.download")
-                    color: parent.highlighted ? Theme.highlightColor : Theme.primaryColor
-                }
-
-                onClicked: {
-                    activeMenuType = ""
-                    download()
-                }
-            }
-
-            BackgroundItem {
-                width: parent.width
-                height: Theme.itemSizeSmall
-                visible: activeMenuType === "more" && !hasSelectedOtherOwner
-                highlightedColor: Theme.rgba(Theme.highlightBackgroundColor, Theme.highlightBackgroundOpacity)
-
-                Label {
-                    anchors.centerIn: parent
-                    //% "Delete"
-                    text: qsTrId("selectionActionBar.delete")
-                    color: parent.highlighted ? Theme.highlightColor : Theme.primaryColor
-                }
-
-                onClicked: {
-                    activeMenuType = ""
-                    deleteSelected()
+                    onClicked: {
+                        activeMenuType = ""
+                        actionBar.triggerAction(modelData.id)
+                    }
                 }
             }
         }
