@@ -487,6 +487,19 @@ void SettingsManager::setLanguage(const QString &language)
     }
 }
 
+QString SettingsManager::actionBarLabels() const
+{
+    return m_settings.value("actionBarLabels", "enabled").toString();
+}
+
+void SettingsManager::setActionBarLabels(const QString &mode)
+{
+    if (actionBarLabels() != mode) {
+        m_settings.setValue("actionBarLabels", mode);
+        emit actionBarLabelsChanged();
+    }
+}
+
 QVariantList SettingsManager::availableLanguages() const
 {
     QVariantList result;

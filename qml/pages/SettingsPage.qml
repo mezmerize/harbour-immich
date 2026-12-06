@@ -328,6 +328,44 @@ Page {
                 }
             }
 
+            ComboBox {
+                //% "Action bar labels"
+                label: qsTrId("settingsPage.actionBarLabels")
+                //% "Controls when to show text labels under action bar icons."
+                description: qsTrId("settingsPage.actionBarLabelsInfo")
+                currentIndex: {
+                    var mode = settingsManager.actionBarLabels
+                    var values = ["enabled", "disabled", "portrait", "landscape"]
+                    var idx = values.indexOf(mode)
+                    return idx >= 0 ? idx : 0
+                }
+                menu: ContextMenu {
+                    //% "Always show"
+                    MenuItem {
+                        text: qsTrId("settingsPage.actionBarLabelsEnabled")
+                    }
+                    //% "Never show"
+                    MenuItem {
+                        text: qsTrId("settingsPage.actionBarLabelsDisabled")
+                    }
+                    //% "Portrait only"
+                    MenuItem {
+                        text: qsTrId("settingsPage.actionBarLabelsPortrait")
+                    }
+                    //% "Landscape only"
+                    MenuItem {
+                        text: qsTrId("settingsPage.actionBarLabelsLandscape")
+                    }
+                }
+                onCurrentIndexChanged: {
+                    var values = ["enabled", "disabled", "portrait", "landscape"]
+                    var mode = values[currentIndex]
+                    if (mode !== settingsManager.actionBarLabels) {
+                        settingsManager.actionBarLabels = mode
+                    }
+                }
+            }
+
             SectionHeader {
                 //% "Language"
                 text: qsTrId("settingsPage.language")

@@ -36,6 +36,7 @@ class SettingsManager : public QObject
     Q_PROPERTY(QString downloadFolder READ downloadFolder WRITE setDownloadFolder NOTIFY downloadFolderChanged)
     Q_PROPERTY(QStringList customBrowseFolders READ customBrowseFolders WRITE setCustomBrowseFolders NOTIFY customBrowseFoldersChanged)
     Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged)
+    Q_PROPERTY(QString actionBarLabels READ actionBarLabels WRITE setActionBarLabels NOTIFY actionBarLabelsChanged)
 
 public:
     explicit SettingsManager(QObject *parent = nullptr);
@@ -141,6 +142,9 @@ public:
     void setLanguage(const QString &language);
     Q_INVOKABLE QVariantList availableLanguages() const;
 
+    QString actionBarLabels() const;
+    void setActionBarLabels(const QString &mode);
+
 signals:
     void detailQualityChanged();
     void assetsPerRowChanged();
@@ -170,6 +174,7 @@ signals:
     void downloadFolderChanged();
     void customBrowseFoldersChanged();
     void languageChanged();
+    void actionBarLabelsChanged();
 
 private:
     QSettings m_settings;

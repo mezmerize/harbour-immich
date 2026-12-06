@@ -8,6 +8,7 @@ BackgroundItem {
     property string text
     property color color: Theme.primaryColor
     property bool active: false
+    property bool showLabel: parent && parent.showLabels !== undefined ? parent.showLabels : true
     readonly property color effectiveColor: (highlighted || active) ? Theme.highlightColor : color
 
     width: parent && parent.buttonWidth !== undefined ? parent.buttonWidth : implicitWidth
@@ -21,8 +22,8 @@ BackgroundItem {
         Icon {
             id: icon
             anchors.horizontalCenter: parent.horizontalCenter
-            width: Theme.iconSizeSmallPlus
-            height: Theme.iconSizeSmallPlus
+            width: button.showLabel ? Theme.iconSizeSmallPlus : Theme.iconSizeMedium
+            height: button.showLabel ? Theme.iconSizeSmallPlus : Theme.iconSizeMedium
             color: button.effectiveColor
         }
 
@@ -35,6 +36,7 @@ BackgroundItem {
             maximumLineCount: 2
             elide: Text.ElideRight
             color: button.effectiveColor
+            visible: button.showLabel
         }
     }
 }
