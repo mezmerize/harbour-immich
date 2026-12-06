@@ -17,10 +17,8 @@ Item {
 
     Row {
         id: filterRow
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.leftMargin: Theme.horizontalPageMargin
-        anchors.rightMargin: Theme.horizontalPageMargin
+        width: Math.min(filterBar.width, Screen.width) - 2 * Theme.horizontalPageMargin
+        anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
         spacing: Theme.paddingSmall
 

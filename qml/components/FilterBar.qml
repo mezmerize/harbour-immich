@@ -12,6 +12,7 @@ Item {
         //% "Created"
         { id: "created", label: qsTrId("filterBar.created"), icon: "image://theme/icon-m-clock" }
     ]
+    property real maxRowWidth: Screen.width
     property string activeFilter: filterModel[0].id
     property string sortOrder: "desc" // desc, asc
     property bool favoritesButtonVisible: true
@@ -25,10 +26,8 @@ Item {
 
     Row {
         id: filterRow
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.leftMargin: Theme.horizontalPageMargin
-        anchors.rightMargin: Theme.horizontalPageMargin
+        width: Math.min(filterBar.width, filterBar.maxRowWidth) - 2 * Theme.horizontalPageMargin
+        anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
         spacing: Theme.paddingSmall
 

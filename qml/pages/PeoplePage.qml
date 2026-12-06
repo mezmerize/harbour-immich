@@ -64,29 +64,36 @@ Page {
                 title: qsTrId("peoplePage.people")
             }
 
-            FilterBar {
-                width: parent.width
-                activeFilter: peopleModel.activeFilter
-                sortOrder: peopleModel.sortAscending ? "asc" : "desc"
-                showFavorites: peopleModel.showFavorites
-                filterModel: [
-                    //% "Name"
-                    { id: "name", label: qsTrId("filterBar.name"), icon: "image://theme/icon-m-people" },
-                    //% "Updated"
-                    { id: "updatedAt", label: qsTrId("filterBar.updated"), icon: "image://theme/icon-m-time" }
-                ]
-                onFilterActivated: peopleModel.activeFilter = filter
-                onFilterFavorites: peopleModel.showFavorites = showFavorites
-                onSortOrderToggled: peopleModel.sortAscending = (order === "asc")
-            }
+            Grid {
+                width: peopleGrid.width
+                columns: page.isLandscape ? 2 : 1
+                verticalItemAlignment: Grid.AlignVCenter
 
-            SearchField {
-                width: parent.width
-                //% "Filter by name..."
-                placeholderText: qsTrId("peoplePage.filter")
-                onTextChanged: peopleModel.filterText = text
-                EnterKey.iconSource: "image://theme/icon-m-enter-close"
-                EnterKey.onClicked: focus = false
+                FilterBar {
+                    width: page.isLandscape ? peopleGrid.width / 2 : peopleGrid.width
+                    maxRowWidth: width
+                    activeFilter: peopleModel.activeFilter
+                    sortOrder: peopleModel.sortAscending ? "asc" : "desc"
+                    showFavorites: peopleModel.showFavorites
+                    filterModel: [
+                        //% "Name"
+                        { id: "name", label: qsTrId("filterBar.name"), icon: "image://theme/icon-m-people" },
+                        //% "Updated"
+                        { id: "updatedAt", label: qsTrId("filterBar.updated"), icon: "image://theme/icon-m-time" }
+                    ]
+                    onFilterActivated: peopleModel.activeFilter = filter
+                    onFilterFavorites: peopleModel.showFavorites = showFavorites
+                    onSortOrderToggled: peopleModel.sortAscending = (order === "asc")
+                }
+
+                SearchField {
+                    width: page.isLandscape ? peopleGrid.width / 2 : peopleGrid.width
+                    //% "Filter by name..."
+                    placeholderText: qsTrId("peoplePage.filter")
+                    onTextChanged: peopleModel.filterText = text
+                    EnterKey.iconSource: "image://theme/icon-m-enter-close"
+                    EnterKey.onClicked: focus = false
+                }
             }
 
             Item {

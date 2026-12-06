@@ -14,6 +14,7 @@ Item {
         //% "My albums"
         { id: "mine", label: qsTrId("albumsPage.filterMyAlbums"), icon: "image://theme/icon-m-person" }
     ]
+    property real maxRowWidth: Screen.width
     property string activeFilter: filterModel[0].id
     property real filterButtonWidth: (filterRow.width - Theme.paddingSmall - Theme.paddingMedium) / filterModel.length
 
@@ -26,10 +27,8 @@ Item {
 
     Row {
         id: filterRow
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.leftMargin: Theme.horizontalPageMargin
-        anchors.rightMargin: Theme.horizontalPageMargin
+        width: Math.min(filterBar.width, filterBar.maxRowWidth) - 2 * Theme.horizontalPageMargin
+        anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
         spacing: Theme.paddingSmall
 

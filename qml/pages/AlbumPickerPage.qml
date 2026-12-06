@@ -118,26 +118,32 @@ Dialog {
                 text: qsTrId("albumPickerPage.existingAlbums")
             }
 
-            // Album type filter row
-            AlbumFilterBar {
+            Grid {
                 width: albumGrid.width
-                activeFilter: albumPickerDialog.activeFilter
-                onFilterActivated: {
-                    if (albumPickerDialog.activeFilter !== filter) {
-                        albumPickerDialog.activeFilter = filter
-                        albumPickerDialog.applyFilter()
+                columns: albumPickerDialog.isLandscape ? 2 : 1
+                verticalItemAlignment: Grid.AlignVCenter
+
+                AlbumFilterBar {
+                    width: albumPickerDialog.isLandscape ? albumGrid.width / 2 : albumGrid.width
+                    maxRowWidth: width
+                    activeFilter: albumPickerDialog.activeFilter
+                    onFilterActivated: {
+                        if (albumPickerDialog.activeFilter !== filter) {
+                            albumPickerDialog.activeFilter = filter
+                            albumPickerDialog.applyFilter()
+                        }
                     }
                 }
-            }
 
-            SearchField {
-                id: albumFilterField
-                width: albumGrid.width
-                //% "Filter albums..."
-                placeholderText: qsTrId("albumPickerPage.filter")
-                onTextChanged: albumPickerDialog.filterText = text.toLowerCase()
-                EnterKey.iconSource: "image://theme/icon-m-enter-close"
-                EnterKey.onClicked: focus = false
+                SearchField {
+                    id: albumFilterField
+                    width: albumPickerDialog.isLandscape ? albumGrid.width / 2 : albumGrid.width
+                    //% "Filter albums..."
+                    placeholderText: qsTrId("albumPickerPage.filter")
+                    onTextChanged: albumPickerDialog.filterText = text.toLowerCase()
+                    EnterKey.iconSource: "image://theme/icon-m-enter-close"
+                    EnterKey.onClicked: focus = false
+                }
             }
         }
 

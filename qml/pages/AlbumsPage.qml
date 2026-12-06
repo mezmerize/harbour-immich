@@ -107,106 +107,112 @@ Page {
                 title: qsTrId("albumsPage.albums")
             }
 
-
-            AlbumFilterBar {
+            Grid {
                 width: albumGrid.width
-                activeFilter: page.activeFilter
-                onFilterActivated: page.setActiveFilter(filter)
-            }
+                columns: page.isLandscape ? 2 : 1
+                verticalItemAlignment: Grid.AlignVCenter
 
-            // Sort row
-            Item {
-                width: albumGrid.width
-                height: Theme.itemSizeExtraSmall
-
-                BackgroundItem {
-                    id: sortOrderButton
-                    anchors.right: page.sharedSubsetVisible ? sharedWithMeButton.left : parent.right
-                    anchors.rightMargin: page.sharedSubsetVisible ? Theme.paddingSmall : Theme.horizontalPageMargin
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Theme.itemSizeSmall
-                    height: Theme.itemSizeExtraSmall
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: height / 2
-                        color: sortOrderButton.down ? Theme.rgba(Theme.highlightBackgroundColor, 0.4) : "transparent"
-
-                        Behavior on color {
-                            ColorAnimation { duration: 100 }
-                        }
-                    }
-
-                    Icon {
-                        anchors.centerIn: parent
-                        source: albumModel.sortAscending ? "image://theme/icon-m-up" : "image://theme/icon-m-down"
-                        width: Theme.iconSizeSmall
-                        height: Theme.iconSizeSmall
-                    }
-
-                    onClicked: albumModel.sortAscending = !albumModel.sortAscending
+                AlbumFilterBar {
+                    width: page.isLandscape ? albumGrid.width / 2 : albumGrid.width
+                    maxRowWidth: width
+                    activeFilter: page.activeFilter
+                    onFilterActivated: page.setActiveFilter(filter)
                 }
 
-                BackgroundItem {
-                    id: sharedWithMeButton
-                    anchors.right: parent.right
-                    anchors.rightMargin: Theme.horizontalPageMargin
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: visible ? Theme.itemSizeSmall : 0
+                // Sort row
+                Item {
+                    width: page.isLandscape ? albumGrid.width / 2 : albumGrid.width
                     height: Theme.itemSizeExtraSmall
-                    visible: page.sharedSubsetVisible
 
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: height / 2
-                        color: page.activeFilter === "sharedWithMe" ? Theme.rgba(Theme.highlightBackgroundColor, 0.4) : "transparent"
-                        border.width: page.activeFilter === "sharedWithMe" ? 1 : 0
-                        border.color: Theme.highlightColor
-                    }
+                    BackgroundItem {
+                        id: sortOrderButton
+                        anchors.right: page.sharedSubsetVisible ? sharedWithMeButton.left : parent.right
+                        anchors.rightMargin: page.sharedSubsetVisible ? Theme.paddingSmall : Theme.horizontalPageMargin
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Theme.itemSizeSmall
+                        height: Theme.itemSizeExtraSmall
 
-                    Icon {
-                        anchors.centerIn: parent
-                        source: "image://theme/icon-m-message"
-                        width: Theme.iconSizeSmall
-                        height: Theme.iconSizeSmall
-                        color: page.activeFilter === "sharedWithMe" ? Theme.highlightColor : Theme.primaryColor
-                    }
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: height / 2
+                            color: sortOrderButton.down ? Theme.rgba(Theme.highlightBackgroundColor, 0.4) : "transparent"
 
-                    onClicked: page.toggleSharedWithMeFilter()
-                }
-
-                ComboBox {
-                    id: sortCombo
-                    anchors.left: parent.left
-                    anchors.right: sortOrderButton.left
-                    anchors.verticalCenter: parent.verticalCenter
-                    //% "Sort by"
-                    label: qsTrId("albumsPage.sortBy")
-                    currentIndex: {
-                        for (var i = 0; i < page.sortOptions.length; i++) {
-                            if (page.sortOptions[i].field === albumModel.sortField) return i
+                            Behavior on color {
+                                ColorAnimation { duration: 100 }
+                            }
                         }
-                        return 0
+
+                        Icon {
+                            anchors.centerIn: parent
+                            source: albumModel.sortAscending ? "image://theme/icon-m-up" : "image://theme/icon-m-down"
+                            width: Theme.iconSizeSmall
+                            height: Theme.iconSizeSmall
+                        }
+
+                        onClicked: albumModel.sortAscending = !albumModel.sortAscending
                     }
 
-                    menu: ContextMenu {
-                        //% "Most recent photo"
-                        MenuItem { text: qsTrId("albumsPage.sortEndDate") }
-                        //% "Oldest photo"
-                        MenuItem { text: qsTrId("albumsPage.sortStartDate") }
-                        //% "Album title"
-                        MenuItem { text: qsTrId("albumsPage.sortAlbumName") }
-                        //% "Number of assets"
-                        MenuItem { text: qsTrId("albumsPage.sortAssetCount") }
-                        //% "Last modified"
-                        MenuItem { text: qsTrId("albumsPage.sortUpdatedAt") }
-                        //% "Created date"
-                        MenuItem { text: qsTrId("albumsPage.sortCreatedAt") }
+                    BackgroundItem {
+                        id: sharedWithMeButton
+                        anchors.right: parent.right
+                        anchors.rightMargin: Theme.horizontalPageMargin
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: visible ? Theme.itemSizeSmall : 0
+                        height: Theme.itemSizeExtraSmall
+                        visible: page.sharedSubsetVisible
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: height / 2
+                            color: page.activeFilter === "sharedWithMe" ? Theme.rgba(Theme.highlightBackgroundColor, 0.4) : "transparent"
+                            border.width: page.activeFilter === "sharedWithMe" ? 1 : 0
+                            border.color: Theme.highlightColor
+                        }
+
+                        Icon {
+                            anchors.centerIn: parent
+                            source: "image://theme/icon-m-message"
+                            width: Theme.iconSizeSmall
+                            height: Theme.iconSizeSmall
+                            color: page.activeFilter === "sharedWithMe" ? Theme.highlightColor : Theme.primaryColor
+                        }
+
+                        onClicked: page.toggleSharedWithMeFilter()
                     }
 
-                    onCurrentIndexChanged: {
-                        if (currentIndex >= 0 && currentIndex < page.sortOptions.length) {
-                            albumModel.sortField = page.sortOptions[currentIndex].field
+                    ComboBox {
+                        id: sortCombo
+                        anchors.left: parent.left
+                        anchors.right: sortOrderButton.left
+                        anchors.verticalCenter: parent.verticalCenter
+                        //% "Sort by"
+                        label: qsTrId("albumsPage.sortBy")
+                        currentIndex: {
+                            for (var i = 0; i < page.sortOptions.length; i++) {
+                                if (page.sortOptions[i].field === albumModel.sortField) return i
+                            }
+                            return 0
+                        }
+
+                        menu: ContextMenu {
+                            //% "Most recent photo"
+                            MenuItem { text: qsTrId("albumsPage.sortEndDate") }
+                            //% "Oldest photo"
+                            MenuItem { text: qsTrId("albumsPage.sortStartDate") }
+                            //% "Album title"
+                            MenuItem { text: qsTrId("albumsPage.sortAlbumName") }
+                            //% "Number of assets"
+                            MenuItem { text: qsTrId("albumsPage.sortAssetCount") }
+                            //% "Last modified"
+                            MenuItem { text: qsTrId("albumsPage.sortUpdatedAt") }
+                            //% "Created date"
+                            MenuItem { text: qsTrId("albumsPage.sortCreatedAt") }
+                        }
+
+                        onCurrentIndexChanged: {
+                            if (currentIndex >= 0 && currentIndex < page.sortOptions.length) {
+                                albumModel.sortField = page.sortOptions[currentIndex].field
+                            }
                         }
                     }
                 }
