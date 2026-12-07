@@ -384,8 +384,10 @@ Item {
                     }
 
                     onClicked: {
+                        var id = modelData.id
+                        actionFeedback.play()
+                        actionBar.triggerAction(id)
                         activeMenuType = ""
-                        actionBar.triggerAction(modelData.id)
                     }
                 }
             }
