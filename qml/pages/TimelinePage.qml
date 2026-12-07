@@ -168,7 +168,8 @@ Page {
             right: parent.right
             top: grid.top
             bottom: grid.bottom
-            topMargin: grid.headerHeight
+            topMargin: Theme.paddingLarge
+            bottomMargin: Theme.paddingLarge
         }
         width: handleSize
         visible: settingsManager.showTimelineScrubber && bucketCount > 5 && timelineModel.selectedCount === 0
