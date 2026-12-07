@@ -118,51 +118,6 @@
         <source>No matches found</source>
         <translation>Ingen treff</translation>
     </message>
-    <message id="selectionActionBar.stack">
-        <location filename="../qml/components/SelectionActionBar.qml" line="422"/>
-        <source>Stack</source>
-        <translation>Stabel</translation>
-    </message>
-    <message id="selectionActionBar.addToAlbum">
-        <location filename="../qml/components/SelectionActionBar.qml" line="403"/>
-        <source>Add to album</source>
-        <translation>Legg til album</translation>
-    </message>
-    <message id="selectionActionBar.upload">
-        <location filename="../qml/components/SelectionActionBar.qml" line="346"/>
-        <source>Upload to server</source>
-        <translation>Last opp til server</translation>
-    </message>
-    <message id="selectionActionBar.moveToArchive">
-        <location filename="../qml/components/SelectionActionBar.qml" line="365"/>
-        <source>Move to archive</source>
-        <translation>Flytt til arkiv</translation>
-    </message>
-    <message id="selectionActionBar.moveToLockedFolder">
-        <location filename="../qml/components/SelectionActionBar.qml" line="384"/>
-        <source>Move to locked folder</source>
-        <translation>Flytt til låst mappe</translation>
-    </message>
-    <message id="selectionActionBar.removeFromArchive">
-        <location filename="../qml/components/SelectionActionBar.qml" line="441"/>
-        <source>Remove from archive</source>
-        <translation>Fjern fra arkiv</translation>
-    </message>
-    <message id="selectionActionBar.removeFromLockedFolder">
-        <location filename="../qml/components/SelectionActionBar.qml" line="460"/>
-        <source>Remove from locked folder</source>
-        <translation>Fjern fra låst mappe</translation>
-    </message>
-    <message id="selectionActionBar.download">
-        <location filename="../qml/components/SelectionActionBar.qml" line="479"/>
-        <source>Download</source>
-        <translation>Last ned</translation>
-    </message>
-    <message id="selectionActionBar.delete">
-        <location filename="../qml/components/SelectionActionBar.qml" line="498"/>
-        <source>Delete</source>
-        <translation>Slett</translation>
-    </message>
     <message id="coverPage.yearAgo">
         <location filename="../qml/cover/CoverPage.qml" line="170"/>
         <source>A year ago</source>
@@ -270,35 +225,35 @@
     </message>
     <message id="notification.addedAssetToFavorites">
         <location filename="../qml/components/TimelineHelper.js" line="29"/>
-        <location filename="../qml/pages/AssetDetailPage.qml" line="627"/>
-        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="442"/>
-        <location filename="../qml/pages/PlaceDetailPage.qml" line="409"/>
-        <location filename="../qml/pages/SearchResultsPage.qml" line="383"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="629"/>
+        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="443"/>
+        <location filename="../qml/pages/PlaceDetailPage.qml" line="410"/>
+        <location filename="../qml/pages/SearchResultsPage.qml" line="384"/>
         <source>Added asset to favorites</source>
         <translation>Lagt til i favoritter</translation>
     </message>
     <message id="notification.addedAssetsToFavorites">
         <location filename="../qml/components/TimelineHelper.js" line="31"/>
-        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="444"/>
-        <location filename="../qml/pages/PlaceDetailPage.qml" line="411"/>
-        <location filename="../qml/pages/SearchResultsPage.qml" line="385"/>
+        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="445"/>
+        <location filename="../qml/pages/PlaceDetailPage.qml" line="412"/>
+        <location filename="../qml/pages/SearchResultsPage.qml" line="386"/>
         <source>Added %1 assets to favorites</source>
         <translation>La %1 mediefiler til Favoritter</translation>
     </message>
     <message id="notification.removedAssetFromFavorites">
         <location filename="../qml/components/TimelineHelper.js" line="35"/>
-        <location filename="../qml/pages/AssetDetailPage.qml" line="629"/>
-        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="446"/>
-        <location filename="../qml/pages/PlaceDetailPage.qml" line="413"/>
-        <location filename="../qml/pages/SearchResultsPage.qml" line="387"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="631"/>
+        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="447"/>
+        <location filename="../qml/pages/PlaceDetailPage.qml" line="414"/>
+        <location filename="../qml/pages/SearchResultsPage.qml" line="388"/>
         <source>Removed asset from favorites</source>
         <translation>Fjernet mediefil fra Favoritter</translation>
     </message>
     <message id="notification.removedAssetsFromFavorites">
         <location filename="../qml/components/TimelineHelper.js" line="37"/>
-        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="448"/>
-        <location filename="../qml/pages/PlaceDetailPage.qml" line="415"/>
-        <location filename="../qml/pages/SearchResultsPage.qml" line="389"/>
+        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="449"/>
+        <location filename="../qml/pages/PlaceDetailPage.qml" line="416"/>
+        <location filename="../qml/pages/SearchResultsPage.qml" line="390"/>
         <source>Removed %1 assets from favorites</source>
         <translation>Fjernet %1 mediefiler fra Favoritter</translation>
     </message>
@@ -314,25 +269,25 @@
     </message>
     <message id="notification.movedToArchive">
         <location filename="../qml/pages/AlbumDetailPage.qml" line="313"/>
-        <location filename="../qml/pages/FavoritesPage.qml" line="272"/>
-        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="453"/>
-        <location filename="../qml/pages/LockedFolderPage.qml" line="426"/>
-        <location filename="../qml/pages/PersonDetailPage.qml" line="421"/>
-        <location filename="../qml/pages/PlaceDetailPage.qml" line="420"/>
-        <location filename="../qml/pages/SearchResultsPage.qml" line="394"/>
-        <location filename="../qml/pages/TimelinePage.qml" line="520"/>
+        <location filename="../qml/pages/FavoritesPage.qml" line="273"/>
+        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="454"/>
+        <location filename="../qml/pages/LockedFolderPage.qml" line="427"/>
+        <location filename="../qml/pages/PersonDetailPage.qml" line="422"/>
+        <location filename="../qml/pages/PlaceDetailPage.qml" line="421"/>
+        <location filename="../qml/pages/SearchResultsPage.qml" line="395"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="522"/>
         <source>Moved to archive</source>
         <translation>Flyttet til arkiv</translation>
     </message>
     <message id="notification.movedToLockedFolder">
         <location filename="../qml/pages/AlbumDetailPage.qml" line="316"/>
-        <location filename="../qml/pages/ArchivedPage.qml" line="282"/>
-        <location filename="../qml/pages/FavoritesPage.qml" line="275"/>
-        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="456"/>
-        <location filename="../qml/pages/PersonDetailPage.qml" line="424"/>
-        <location filename="../qml/pages/PlaceDetailPage.qml" line="423"/>
-        <location filename="../qml/pages/SearchResultsPage.qml" line="397"/>
-        <location filename="../qml/pages/TimelinePage.qml" line="523"/>
+        <location filename="../qml/pages/ArchivedPage.qml" line="283"/>
+        <location filename="../qml/pages/FavoritesPage.qml" line="276"/>
+        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="457"/>
+        <location filename="../qml/pages/PersonDetailPage.qml" line="425"/>
+        <location filename="../qml/pages/PlaceDetailPage.qml" line="424"/>
+        <location filename="../qml/pages/SearchResultsPage.qml" line="398"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="525"/>
         <source>Moved to locked folder</source>
         <translation>Flyttet til låst mappe</translation>
     </message>
@@ -347,7 +302,7 @@
         <location filename="../qml/pages/PersonDetailPage.qml" line="341"/>
         <location filename="../qml/pages/PlaceDetailPage.qml" line="354"/>
         <location filename="../qml/pages/SearchResultsPage.qml" line="328"/>
-        <location filename="../qml/pages/TimelinePage.qml" line="414"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="415"/>
         <source>Downloading asset</source>
         <oldsource>Downloading asset...</oldsource>
         <translation>Laster ned mediefil</translation>
@@ -363,7 +318,7 @@
         <location filename="../qml/pages/PersonDetailPage.qml" line="343"/>
         <location filename="../qml/pages/PlaceDetailPage.qml" line="356"/>
         <location filename="../qml/pages/SearchResultsPage.qml" line="330"/>
-        <location filename="../qml/pages/TimelinePage.qml" line="416"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="417"/>
         <source>Downloading %1 assets</source>
         <oldsource>Downloading %1 assets...</oldsource>
         <translation>Laster ned %1 mediefiler</translation>
@@ -378,7 +333,7 @@
         <location filename="../qml/pages/PersonDetailPage.qml" line="349"/>
         <location filename="../qml/pages/PlaceDetailPage.qml" line="362"/>
         <location filename="../qml/pages/SearchResultsPage.qml" line="336"/>
-        <location filename="../qml/pages/TimelinePage.qml" line="427"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="428"/>
         <location filename="../qml/pages/TrashPage.qml" line="214"/>
         <source>Deleting %1 assets</source>
         <translation>Sletter %1 mediefiler</translation>
@@ -393,7 +348,7 @@
         <location filename="../qml/pages/PersonDetailPage.qml" line="351"/>
         <location filename="../qml/pages/PlaceDetailPage.qml" line="364"/>
         <location filename="../qml/pages/SearchResultsPage.qml" line="338"/>
-        <location filename="../qml/pages/TimelinePage.qml" line="425"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="426"/>
         <location filename="../qml/pages/TrashPage.qml" line="216"/>
         <source>Deleting asset</source>
         <oldsource>Removing album</oldsource>
@@ -536,60 +491,60 @@
         <translation>Eksisterende album</translation>
     </message>
     <message id="albumPickerPage.filter">
-        <location filename="../qml/pages/AlbumPickerPage.qml" line="137"/>
+        <location filename="../qml/pages/AlbumPickerPage.qml" line="142"/>
         <source>Filter albums...</source>
         <translation>Filtrer album...</translation>
     </message>
     <message id="albumPickerPage.asset">
-        <location filename="../qml/pages/AlbumPickerPage.qml" line="221"/>
+        <location filename="../qml/pages/AlbumPickerPage.qml" line="227"/>
         <source>1 asset</source>
         <translation>1 mediefil</translation>
     </message>
     <message id="albumPickerPage.assets">
-        <location filename="../qml/pages/AlbumPickerPage.qml" line="223"/>
+        <location filename="../qml/pages/AlbumPickerPage.qml" line="229"/>
         <source>%1 assets</source>
         <oldsource>%1 asset(s)</oldsource>
         <translation>%1 mediefiler</translation>
     </message>
     <message id="albumPickerPage.sharedBy">
-        <location filename="../qml/pages/AlbumPickerPage.qml" line="225"/>
+        <location filename="../qml/pages/AlbumPickerPage.qml" line="231"/>
         <source>Shared by %1</source>
         <translation>Delt av %1</translation>
     </message>
     <message id="albumPickerPage.noAlbumsMatch">
-        <location filename="../qml/pages/AlbumPickerPage.qml" line="255"/>
+        <location filename="../qml/pages/AlbumPickerPage.qml" line="261"/>
         <source>No albums match filter</source>
         <oldsource>No albums match filterNo albums match filter</oldsource>
         <translation>Ingen album funnet</translation>
     </message>
     <message id="albumPickerPage.noAlbums">
-        <location filename="../qml/pages/AlbumPickerPage.qml" line="257"/>
+        <location filename="../qml/pages/AlbumPickerPage.qml" line="263"/>
         <source>No albums yet</source>
         <translation>Ingen album</translation>
     </message>
     <message id="albumsPage.sortAlbumName">
-        <location filename="../qml/pages/AlbumsPage.qml" line="198"/>
+        <location filename="../qml/pages/AlbumsPage.qml" line="203"/>
         <source>Album title</source>
         <oldsource>Album name</oldsource>
         <translation>Navn på album</translation>
     </message>
     <message id="albumsPage.sortAssetCount">
-        <location filename="../qml/pages/AlbumsPage.qml" line="200"/>
+        <location filename="../qml/pages/AlbumsPage.qml" line="205"/>
         <source>Number of assets</source>
         <translation>Antall mediefiler</translation>
     </message>
     <message id="albumsPage.sortUpdatedAt">
-        <location filename="../qml/pages/AlbumsPage.qml" line="202"/>
+        <location filename="../qml/pages/AlbumsPage.qml" line="207"/>
         <source>Last modified</source>
         <translation>Sist endret</translation>
     </message>
     <message id="albumsPage.sortCreatedAt">
-        <location filename="../qml/pages/AlbumsPage.qml" line="204"/>
+        <location filename="../qml/pages/AlbumsPage.qml" line="209"/>
         <source>Created date</source>
         <translation>Opprettelsesdato</translation>
     </message>
     <message id="albumsPage.sortEndDate">
-        <location filename="../qml/pages/AlbumsPage.qml" line="194"/>
+        <location filename="../qml/pages/AlbumsPage.qml" line="199"/>
         <source>Most recent photo</source>
         <oldsource>Most recent</oldsource>
         <translation>Nyeste</translation>
@@ -626,7 +581,7 @@
         <translation>Tidslinje</translation>
     </message>
     <message id="albumsPage.sortStartDate">
-        <location filename="../qml/pages/AlbumsPage.qml" line="196"/>
+        <location filename="../qml/pages/AlbumsPage.qml" line="201"/>
         <source>Oldest photo</source>
         <oldsource>Oldest</oldsource>
         <translation>Eldste</translation>
@@ -637,12 +592,12 @@
         <translation>Album</translation>
     </message>
     <message id="albumsPage.sortBy">
-        <location filename="../qml/pages/AlbumsPage.qml" line="184"/>
+        <location filename="../qml/pages/AlbumsPage.qml" line="189"/>
         <source>Sort by</source>
         <translation>Sorter etter</translation>
     </message>
     <message id="albumsPage.filter">
-        <location filename="../qml/pages/AlbumsPage.qml" line="219"/>
+        <location filename="../qml/pages/AlbumsPage.qml" line="225"/>
         <source>Filter albums...</source>
         <translation>Filtrer album...</translation>
     </message>
@@ -662,100 +617,132 @@
         <translation>Mine album</translation>
     </message>
     <message id="albumsPage.asset">
-        <location filename="../qml/pages/AlbumsPage.qml" line="294"/>
+        <location filename="../qml/pages/AlbumsPage.qml" line="300"/>
         <source>1 asset</source>
         <translation>1 mediefil</translation>
     </message>
     <message id="albumsPage.assets">
-        <location filename="../qml/pages/AlbumsPage.qml" line="296"/>
+        <location filename="../qml/pages/AlbumsPage.qml" line="302"/>
         <source>%1 assets</source>
         <oldsource>%1 asset(s)</oldsource>
         <translation>%1 mediefiler</translation>
     </message>
     <message id="albumsPage.sharedBy">
-        <location filename="../qml/pages/AlbumsPage.qml" line="298"/>
+        <location filename="../qml/pages/AlbumsPage.qml" line="304"/>
         <source>Shared by %1</source>
         <translation>Delt av %1</translation>
     </message>
     <message id="albumsPage.loading">
-        <location filename="../qml/pages/AlbumsPage.qml" line="324"/>
+        <location filename="../qml/pages/AlbumsPage.qml" line="330"/>
         <source>Loading albums...</source>
         <translation>Laster album…</translation>
     </message>
     <message id="albumsPage.noAlbums">
-        <location filename="../qml/pages/AlbumsPage.qml" line="334"/>
+        <location filename="../qml/pages/AlbumsPage.qml" line="340"/>
         <source>No albums</source>
         <translation>Ingen album</translation>
     </message>
     <message id="albumsPage.noSharedAlbums">
-        <location filename="../qml/pages/AlbumsPage.qml" line="336"/>
+        <location filename="../qml/pages/AlbumsPage.qml" line="342"/>
         <source>No shared albums</source>
         <translation>Ingen delte album</translation>
     </message>
     <message id="albumsPage.noSharedWithMeAlbums">
-        <location filename="../qml/pages/AlbumsPage.qml" line="338"/>
+        <location filename="../qml/pages/AlbumsPage.qml" line="344"/>
         <source>No albums shared with you</source>
         <translation>Ingen album delt med deg</translation>
     </message>
     <message id="albumsPage.noMyAlbums">
-        <location filename="../qml/pages/AlbumsPage.qml" line="340"/>
+        <location filename="../qml/pages/AlbumsPage.qml" line="346"/>
         <source>No personal albums</source>
         <translation>Du har ingen personlige album</translation>
     </message>
     <message id="albumsPage.noAllAlbumsHint">
-        <location filename="../qml/pages/AlbumsPage.qml" line="343"/>
+        <location filename="../qml/pages/AlbumsPage.qml" line="349"/>
         <source>Pull down to refresh or create albums in Immich</source>
         <translation>Dra ned for å oppdatere eller opprette album i Immich</translation>
     </message>
     <message id="albumsPage.noSharedAlbumsHint">
-        <location filename="../qml/pages/AlbumsPage.qml" line="345"/>
+        <location filename="../qml/pages/AlbumsPage.qml" line="351"/>
         <source>Shared albums will appear here</source>
         <oldsource>Albums shared with you will appear here</oldsource>
         <translation>Delte album vil vises her</translation>
     </message>
     <message id="albumsPage.noSharedWithMeAlbumsHint">
-        <location filename="../qml/pages/AlbumsPage.qml" line="347"/>
+        <location filename="../qml/pages/AlbumsPage.qml" line="353"/>
         <source>Albums shared with you will appear here</source>
         <translation>Album delt med deg vil vises her</translation>
     </message>
     <message id="albumsPage.noMyAlbumsHint">
-        <location filename="../qml/pages/AlbumsPage.qml" line="349"/>
+        <location filename="../qml/pages/AlbumsPage.qml" line="355"/>
         <source>Create an album in Immich to see it here</source>
         <translation>Opprett et album i Immich for å se det her</translation>
     </message>
     <message id="assetDetailPage.releaseToClose">
-        <location filename="../qml/pages/AssetDetailPage.qml" line="158"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="149"/>
         <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="103"/>
         <source>Release to close</source>
         <translation>Slipp for å lukke</translation>
     </message>
     <message id="assetDetailPage.dragToClose">
-        <location filename="../qml/pages/AssetDetailPage.qml" line="160"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="151"/>
         <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="105"/>
         <source>Drag to close</source>
         <translation>Sveip for å lukke</translation>
     </message>
     <message id="assetDetailPage.failed">
-        <location filename="../qml/pages/AssetDetailPage.qml" line="250"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="241"/>
         <source>Failed to load image</source>
         <translation>Kunne ikke laste inn bilde</translation>
     </message>
     <message id="notification.downloading">
-        <location filename="../qml/pages/AssetDetailPage.qml" line="462"/>
-        <location filename="../qml/pages/StackDetailPage.qml" line="528"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="456"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="531"/>
         <source>Downloading</source>
         <oldsource>Downloading...</oldsource>
         <translation>Laster ned</translation>
+    </message>
+    <message id="actionBar.similar">
+        <location filename="../qml/pages/AssetDetailPage.qml" line="478"/>
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="562"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="558"/>
+        <source>Similar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="actionBar.motion">
+        <location filename="../qml/pages/AssetDetailPage.qml" line="492"/>
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="579"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="575"/>
+        <source>Motion</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="actionBar.timeline">
+        <location filename="../qml/pages/AssetDetailPage.qml" line="507"/>
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="595"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="591"/>
+        <source>Timeline</source>
+        <translation type="unfinished">Tidslinje</translation>
+    </message>
+    <message id="actionBar.removeFromAlbum">
+        <location filename="../qml/pages/AssetDetailPage.qml" line="521"/>
+        <source>Remove</source>
+        <translation type="unfinished">Fjern</translation>
     </message>
     <message id="notification.removingFromAlbum">
         <location filename="../qml/pages/AssetDetailPage.qml" line="526"/>
         <source>Removing from album</source>
         <translation>Fjerner fra album</translation>
     </message>
+    <message id="actionBar.upload">
+        <location filename="../qml/pages/AssetDetailPage.qml" line="536"/>
+        <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="337"/>
+        <source>Upload</source>
+        <translation type="unfinished">Last opp</translation>
+    </message>
     <message id="notification.downloaded">
-        <location filename="../qml/pages/AssetDetailPage.qml" line="635"/>
-        <location filename="../qml/pages/StackDetailPage.qml" line="705"/>
-        <location filename="../qml/pages/TimelinePage.qml" line="493"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="637"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="708"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="495"/>
         <source>Downloaded to: %1</source>
         <translation>Lastet ned til: %1</translation>
     </message>
@@ -989,8 +976,18 @@
         <source>%1 years old</source>
         <translation>%1 år gammel</translation>
     </message>
+    <message id="actionBar.pause">
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="537"/>
+        <source>Pause</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="actionBar.play">
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="539"/>
+        <source>Play</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message id="notification.motionPhotoFailed">
-        <location filename="../qml/pages/AssetDetailPage.qml" line="342"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="333"/>
         <location filename="../qml/pages/MemoryDetailPage.qml" line="345"/>
         <location filename="../qml/pages/StackDetailPage.qml" line="314"/>
         <source>Failed to play motion photo</source>
@@ -1348,12 +1345,12 @@
         <translation>Ingen mediefiler</translation>
     </message>
     <message id="notification.addedToFavorites">
-        <location filename="../qml/pages/StackDetailPage.qml" line="696"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="699"/>
         <source>Added to favorites</source>
         <translation>Lagt til Favoritter</translation>
     </message>
     <message id="notification.removedFromFavorites">
-        <location filename="../qml/pages/StackDetailPage.qml" line="698"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="701"/>
         <source>Removed from favorites</source>
         <translation>Fjernet fra Favoritter</translation>
     </message>
@@ -1497,37 +1494,37 @@
     <message id="settingsPage.showTimelineScrubber">
         <location filename="../qml/pages/SettingsPage.qml" line="218"/>
         <source>Show timeline scrubber</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis hurtigspoling på tidslinjen</translation>
     </message>
     <message id="settingsPage.showTimelineScrubberInfo">
         <location filename="../qml/pages/SettingsPage.qml" line="220"/>
         <source>Display a draggable handle on the right edge of the timeline for fast scrolling by month.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vis drabar rulleknapp på høyre kant av tidslinjen for rask månedsvis blading.</translation>
     </message>
     <message id="settingsPage.timelineScrubberSize">
         <location filename="../qml/pages/SettingsPage.qml" line="229"/>
         <source>Timeline scrubber handle size</source>
-        <translation type="unfinished"></translation>
+        <translation>Håndtaksstørrelse for hurtigspoling</translation>
     </message>
     <message id="settingsPage.timelineScrubberSizeInfo">
         <location filename="../qml/pages/SettingsPage.qml" line="231"/>
         <source>Controls size of the scrubber handle on Timeline page.</source>
-        <translation type="unfinished"></translation>
+        <translation>Styrer størrelsen på håndtaket for hurtigspoling på tidslinjesiden.</translation>
     </message>
     <message id="settingsPage.timelineScrubberSizeSmall">
         <location filename="../qml/pages/SettingsPage.qml" line="236"/>
         <source>Small</source>
-        <translation type="unfinished">Liten</translation>
+        <translation>Liten</translation>
     </message>
     <message id="settingsPage.timelineScrubberSizeMedium">
         <location filename="../qml/pages/SettingsPage.qml" line="238"/>
         <source>Medium</source>
-        <translation type="unfinished">Medium</translation>
+        <translation>Medium</translation>
     </message>
     <message id="settingsPage.timelineScrubberSizeLarge">
         <location filename="../qml/pages/SettingsPage.qml" line="240"/>
         <source>Large</source>
-        <translation type="unfinished">Stort</translation>
+        <translation>Stort</translation>
     </message>
     <message id="settingsPage.scrollToTopPosition">
         <location filename="../qml/pages/SettingsPage.qml" line="251"/>
@@ -1589,579 +1586,609 @@
         <source>Bottom right</source>
         <translation>Nederst til høyre</translation>
     </message>
-    <message id="settingsPage.language">
+    <message id="settingsPage.actionBarLabels">
         <location filename="../qml/pages/SettingsPage.qml" line="333"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="337"/>
+        <source>Action bar labels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="settingsPage.actionBarLabelsInfo">
+        <location filename="../qml/pages/SettingsPage.qml" line="335"/>
+        <source>Controls when to show text labels under action bar icons.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="settingsPage.actionBarLabelsEnabled">
+        <location filename="../qml/pages/SettingsPage.qml" line="345"/>
+        <source>Always show</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="settingsPage.actionBarLabelsDisabled">
+        <location filename="../qml/pages/SettingsPage.qml" line="349"/>
+        <source>Never show</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="settingsPage.actionBarLabelsPortrait">
+        <location filename="../qml/pages/SettingsPage.qml" line="353"/>
+        <source>Portrait only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="settingsPage.actionBarLabelsLandscape">
+        <location filename="../qml/pages/SettingsPage.qml" line="357"/>
+        <source>Landscape only</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="settingsPage.language">
+        <location filename="../qml/pages/SettingsPage.qml" line="371"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="375"/>
         <source>Language</source>
         <translation>Språk</translation>
     </message>
     <message id="settingsPage.languageInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="339"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="377"/>
         <source>Application language. Automatic follows the system language. Changes will take effect after application restart.</source>
         <oldsource>Application language. Automatic follows the system language. Changes take effect immediately.</oldsource>
         <translation>Appens språk. Følger systemets språk automatisk. Endringer trer i kraft etter omstart av appen.</translation>
     </message>
     <message id="settingsPage.languageAutomatic">
-        <location filename="../qml/pages/SettingsPage.qml" line="350"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="388"/>
         <source>Automatic (system)</source>
         <translation>Automatisk (system)</translation>
     </message>
     <message id="settingsPage.security">
-        <location filename="../qml/pages/SettingsPage.qml" line="369"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="407"/>
         <source>Security</source>
         <translation>Sikkerhet</translation>
     </message>
     <message id="settingsPage.clientCertificate">
-        <location filename="../qml/pages/SettingsPage.qml" line="374"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="412"/>
         <source>Client certificate</source>
         <translation>Klientsertifikat</translation>
     </message>
     <message id="settingsPage.clientCertificateNone">
-        <location filename="../qml/pages/SettingsPage.qml" line="377"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="415"/>
         <source>Not configured</source>
         <translation>Ikke konfigurert</translation>
     </message>
     <message id="settingsPage.clientCertificateExpired">
-        <location filename="../qml/pages/SettingsPage.qml" line="379"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="417"/>
         <source>Expired</source>
         <translation>Utløpt</translation>
     </message>
     <message id="settingsPage.clientCertificateExpiringSoon">
-        <location filename="../qml/pages/SettingsPage.qml" line="381"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="419"/>
         <source>Expiring soon</source>
         <translation>Utløper snart</translation>
     </message>
     <message id="settingsPage.clientCertificateConfigured">
-        <location filename="../qml/pages/SettingsPage.qml" line="383"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="421"/>
         <source>Configured</source>
         <translation>Konfigurert</translation>
     </message>
     <message id="settingsPage.clientCertificateInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="386"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="424"/>
         <source>Import a client (mTLS) certificate for servers that require it. Changes take effect immediately.</source>
         <oldsource>Import a client (mTLS) certificate for servers that require it. Changes take effect after restarting the app.</oldsource>
         <translation>Importer et klient-mTLS-sertifikat for servere som krever det. Endringer trer i kraft umiddelbart.</translation>
     </message>
     <message id="settingsPage.lockedFolderPin">
-        <location filename="../qml/pages/SettingsPage.qml" line="392"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="430"/>
         <source>Locked folder PIN</source>
         <translation>PIN-kode for låst mappe</translation>
     </message>
     <message id="settingsPage.lockedFolderPinLoading">
-        <location filename="../qml/pages/SettingsPage.qml" line="395"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="433"/>
         <source>Loading...</source>
         <translation>Laster inn…</translation>
     </message>
     <message id="settingsPage.lockedFolderPinSet">
-        <location filename="../qml/pages/SettingsPage.qml" line="397"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="435"/>
         <source>Set</source>
         <translation>Sett</translation>
     </message>
     <message id="settingsPage.lockedFolderPinNotSet">
-        <location filename="../qml/pages/SettingsPage.qml" line="399"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="437"/>
         <source>Not set</source>
         <translation>Ikke satt</translation>
     </message>
     <message id="settingsPage.lockedFolderPinInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="402"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="440"/>
         <source>Create, change or reset the PIN code for your locked folder.</source>
         <translation>Opprett, endre eller nullstill PIN-koden for den låste mappen.</translation>
     </message>
     <message id="settingsPage.people">
-        <location filename="../qml/pages/SettingsPage.qml" line="408"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="446"/>
         <source>People</source>
         <translation>Personer</translation>
     </message>
     <message id="settingsPage.clusterGroup">
-        <location filename="../qml/pages/SettingsPage.qml" line="415"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="453"/>
         <source>Cluster group</source>
         <translation>Klustergruppe</translation>
     </message>
     <message id="settingsPage.clusterGroupInvitation">
-        <location filename="../qml/pages/SettingsPage.qml" line="419"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="457"/>
         <source>1 invitation</source>
         <translation>1 invitasjon</translation>
     </message>
     <message id="settingsPage.clusterGroupInvitations">
-        <location filename="../qml/pages/SettingsPage.qml" line="422"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="460"/>
         <source>%1 invitations</source>
         <translation>%1 invitasjoner</translation>
     </message>
     <message id="clusterGroupPage.clusterGroupInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="427"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="465"/>
         <source>People are recognized across the photos of everyone in the group.</source>
         <translation>Personer gjenkjennes på tvers av bildene til alle i gruppen.</translation>
     </message>
     <message id="settingsPage.cover">
-        <location filename="../qml/pages/SettingsPage.qml" line="433"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="471"/>
         <source>Cover</source>
         <translation>Forsidebilde</translation>
     </message>
     <message id="settingsPage.coverShowAssets">
-        <location filename="../qml/pages/SettingsPage.qml" line="438"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="476"/>
         <source>Show assets on cover</source>
         <translation>Vis antall mediefiler i forsidebildet</translation>
     </message>
     <message id="settingsPage.coverShowAssetsInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="440"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="478"/>
         <source>Display photos on the app cover instead of the default icon.</source>
         <translation>Vis bilder i applikasjonens forsidebilde i stedet for standardikonet.</translation>
     </message>
     <message id="settingsPage.coverSlideshow">
-        <location filename="../qml/pages/SettingsPage.qml" line="449"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="487"/>
         <source>Slideshow rotation</source>
         <translation>Rotasjon for lysbildefremvisning</translation>
     </message>
     <message id="settingsPage.coverSlideshowInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="451"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="489"/>
         <source>Continuously rotate through images while the cover is visible. When off, the image changes only once when the app is minimized.</source>
         <translation>Roter bildene kontinuerlig mens forsidebildet er synlig. Når det er slått av, endres bildet bare én gang når appen minimeres.</translation>
     </message>
     <message id="settingsPage.downloads">
-        <location filename="../qml/pages/SettingsPage.qml" line="461"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="499"/>
         <source>Downloads</source>
         <translation>Nedlastinger</translation>
     </message>
     <message id="settingsPage.downloadsFolder">
-        <location filename="../qml/pages/SettingsPage.qml" line="466"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="504"/>
         <source>Downloads folder</source>
         <translation>Nedlastingsmappe</translation>
     </message>
     <message id="settingsPage.downloadsFolderInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="469"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="507"/>
         <source>Folder where downloaded photos and videos will be saved.</source>
         <translation>Mappe hvor nedlastede bilder og videoer blir lagret.</translation>
     </message>
     <message id="settingsPage.backup">
-        <location filename="../qml/pages/SettingsPage.qml" line="477"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="515"/>
         <source>Backup</source>
         <translation>Sikkerhetskopi</translation>
     </message>
     <message id="settingsPage.backupEnabled">
-        <location filename="../qml/pages/SettingsPage.qml" line="482"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="520"/>
         <source>Automatic backup</source>
         <translation>Automatisk sikkerhetskopiering</translation>
     </message>
     <message id="settingsPage.backupEnabledInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="484"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="522"/>
         <source>Automatically back up photos and videos from selected folders to your Immich server.</source>
         <translation>Sikkerhetskopier bilder og videoer fra valgte mapper automatisk til din Immich-server.</translation>
     </message>
     <message id="settingsPage.backingUp">
-        <location filename="../qml/pages/SettingsPage.qml" line="516"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="554"/>
         <source>Backing up: %1</source>
         <translation>Sikkerhetskopierer: %1</translation>
     </message>
     <message id="settingsPage.backupActive">
-        <location filename="../qml/pages/SettingsPage.qml" line="520"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="558"/>
         <source>Backup active</source>
         <translation>Sikkerhetskopiering aktiv</translation>
     </message>
     <message id="settingsPage.backupIdle">
-        <location filename="../qml/pages/SettingsPage.qml" line="523"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="561"/>
         <source>Backup idle</source>
         <translation>Sikkerhetskopiering inaktiv</translation>
     </message>
     <message id="settingsPage.backedUpCount">
-        <location filename="../qml/pages/SettingsPage.qml" line="558"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="596"/>
         <source>Backed up: %1</source>
         <translation>Sikkerhetskopiert: %1</translation>
     </message>
     <message id="settingsPage.pendingCount">
-        <location filename="../qml/pages/SettingsPage.qml" line="565"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="603"/>
         <source>Pending: %1</source>
         <translation>Venter: %1</translation>
     </message>
     <message id="settingsPage.failedCount">
-        <location filename="../qml/pages/SettingsPage.qml" line="572"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="610"/>
         <source>Failed: %1</source>
         <translation>Feilet: %1</translation>
     </message>
     <message id="settingsPage.watchedFolders">
-        <location filename="../qml/pages/SettingsPage.qml" line="602"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="640"/>
         <source>Watched folders</source>
         <translation>Overvåkede mapper</translation>
     </message>
     <message id="settingsPage.foldersSelected">
-        <location filename="../qml/pages/SettingsPage.qml" line="609"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="647"/>
         <source>%1 folder(s) selected</source>
         <translation>%1 mappe(r) valgt</translation>
     </message>
     <message id="settingsPage.backupPhotosOnCellular">
-        <location filename="../qml/pages/SettingsPage.qml" line="620"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="658"/>
         <source>Back up photos on cellular</source>
         <translation>Sikkerhetskopier bilder over mobilnett</translation>
     </message>
     <message id="settingsPage.backupPhotosOnCellularInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="622"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="660"/>
         <source>Allow photo backup when not connected to Wi-Fi.</source>
         <translation>Tillat sikkerhetskopiering av bilder når du ikke er koblet til Wi-Fi.</translation>
     </message>
     <message id="settingsPage.backupVideosOnCellular">
-        <location filename="../qml/pages/SettingsPage.qml" line="632"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="670"/>
         <source>Back up videos on cellular</source>
         <translation>Sikkerhetskopier videoer over mobilnett</translation>
     </message>
     <message id="settingsPage.backupVideosOnCellularInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="634"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="672"/>
         <source>Allow video backup when not connected to Wi-Fi.</source>
         <translation>Tillat sikkerhetskopiering av videoer når du ikke er koblet til Wi-Fi.</translation>
     </message>
     <message id="settingsPage.backupOnlyWhileCharging">
-        <location filename="../qml/pages/SettingsPage.qml" line="644"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="682"/>
         <source>Only while charging</source>
         <translation>Bare under lading</translation>
     </message>
     <message id="settingsPage.backupOnlyWhileChargingInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="646"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="684"/>
         <source>Only run backup when the device is connected to a charger.</source>
         <translation>Sikkerhetskopier kun når enheten er koblet til en lader.</translation>
     </message>
     <message id="settingsPage.backupDeleteAfter">
-        <location filename="../qml/pages/SettingsPage.qml" line="656"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="694"/>
         <source>Delete after backup</source>
         <translation>Slett etter sikkerhetskopiering</translation>
     </message>
     <message id="settingsPage.backupDeleteAfterInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="658"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="696"/>
         <source>Remove photos and videos from device after successful backup.</source>
         <translation>Slett bilder og videoer fra enheten når de er sikkerhetskopiert.</translation>
     </message>
     <message id="settingsPage.backupAutoDisable">
-        <location filename="../qml/pages/SettingsPage.qml" line="668"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="706"/>
         <source>Auto-disable after backup</source>
         <translation>Deaktiver automatisk etter sikkerhetskopiering</translation>
     </message>
     <message id="settingsPage.backupAutoDisableInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="670"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="708"/>
         <source>Automatically turn off backup after all pending files have been uploaded.</source>
         <translation>Slå av sikkerhetskopiering automatisk når alle ventende filer er lastet opp.</translation>
     </message>
     <message id="settingsPage.backupShowStatusIcon">
-        <location filename="../qml/pages/SettingsPage.qml" line="692"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="730"/>
         <source>Show asset backup status icon</source>
         <translation>Vis ikon for sikkerhetskopistatus</translation>
     </message>
     <message id="settingsPage.backupShowStatusIconInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="694"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="732"/>
         <source>Show an icon on the timeline for backed-up assets.</source>
         <translation>Vis ikon på tidslinjen for sikkerhetskopierte mediefiler.</translation>
     </message>
     <message id="settingsPage.showDeviceMediaOnTimeline">
-        <location filename="../qml/pages/SettingsPage.qml" line="704"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="742"/>
         <source>Show device media on timeline</source>
         <translation>Vis mediefiler fra enheten på tidslinjen</translation>
     </message>
     <message id="settingsPage.showDeviceMediaOnTimelineInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="706"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="744"/>
         <source>Display photos and videos from watched folders that are not yet backed up in the timeline.</source>
         <translation>Vis bilder og videoer fra overvåkede mapper som ennå ikke er sikkerhetskopiert i tidslinjen.</translation>
     </message>
     <message id="settingsPage.backupScanInterval">
-        <location filename="../qml/pages/SettingsPage.qml" line="717"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="755"/>
         <source>Backup interval</source>
         <oldsource>Scan interval</oldsource>
         <translation>Backupintervall</translation>
     </message>
     <message id="settingsPage.backupScanIntervalInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="719"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="757"/>
         <source>How often to run a backup cycle. Shorter intervals may impact battery life. Selecting manual only will require triggering the backup manually by the button below.</source>
         <oldsource>How often to scan for new files. Shorter intervals may impact battery life.</oldsource>
         <translation>Hvor ofte backup skal kjøres. Kortere intervaller kan påvirke batteritiden. Hvis du velger &quot;Kun manuelt&quot;, må backup startes manuelt med knappen nedenfor.</translation>
     </message>
     <message id="settingsPage.backupScanIntervalManual">
-        <location filename="../qml/pages/SettingsPage.qml" line="731"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="769"/>
         <source>Manual only</source>
         <translation>Kun manuelt</translation>
     </message>
     <message id="settingsPage.backupScanInterval30">
-        <location filename="../qml/pages/SettingsPage.qml" line="736"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="774"/>
         <source>30 minutes</source>
         <translation>30 minutter</translation>
     </message>
     <message id="settingsPage.backupScanInterval60">
-        <location filename="../qml/pages/SettingsPage.qml" line="741"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="779"/>
         <source>1 hour</source>
         <translation>1 time</translation>
     </message>
     <message id="settingsPage.backupScanInterval240">
-        <location filename="../qml/pages/SettingsPage.qml" line="746"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="784"/>
         <source>4 hours</source>
         <translation>6 timer {4 ?}</translation>
     </message>
     <message id="settingsPage.backupScanInterval480">
-        <location filename="../qml/pages/SettingsPage.qml" line="751"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="789"/>
         <source>8 hours</source>
         <translation>6 timer {8 ?}</translation>
     </message>
     <message id="settingsPage.backupFromDate">
-        <location filename="../qml/pages/SettingsPage.qml" line="761"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="799"/>
         <source>Back up files from</source>
         <translation>Sikkerhetskopier filer fra</translation>
     </message>
     <message id="settingsPage.backupFromDateAll">
-        <location filename="../qml/pages/SettingsPage.qml" line="763"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="801"/>
         <source>All files (no limit)</source>
         <translation>Alle filer (ingen begrensning)</translation>
     </message>
     <message id="settingsPage.backupFromDateInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="783"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="821"/>
         <source>Only back up files modified after this date. Long press to clear.</source>
         <translation>Sikkerhetskopier kun filer som er endret etter denne datoen. Hold inne for å nullstille.</translation>
     </message>
     <message id="settingsPage.cancelBackup">
-        <location filename="../qml/pages/SettingsPage.qml" line="794"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="832"/>
         <source>Cancel backup</source>
         <translation>Avbryt backup</translation>
     </message>
     <message id="settingsPage.scanNow">
-        <location filename="../qml/pages/SettingsPage.qml" line="796"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="834"/>
         <source>Backup now</source>
         <oldsource>Scan and backup now</oldsource>
         <translation>Kjør backup nå</translation>
     </message>
     <message id="notification.backupClearDbRemorse">
-        <location filename="../qml/pages/SettingsPage.qml" line="825"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="863"/>
         <source>Clearing backup database</source>
         <translation>Nullstiller sikkerhetskopidatabasen</translation>
     </message>
     <message id="notification.loggingOut">
-        <location filename="../qml/pages/SettingsPage.qml" line="854"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="892"/>
         <source>Logging out</source>
         <translation>Logger ut</translation>
     </message>
     <message id="settingsPage.catalog">
-        <location filename="../qml/pages/SettingsPage.qml" line="864"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="902"/>
         <source>Catalog Synchronization</source>
         <translation>Katalogsynkronisering</translation>
     </message>
     <message id="settingsPage.syncLastTime">
-        <location filename="../qml/pages/SettingsPage.qml" line="869"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="907"/>
         <source>Last synchronization</source>
         <translation>Siste synkronisering</translation>
     </message>
     <message id="settingsPage.syncInProgress">
-        <location filename="../qml/pages/SettingsPage.qml" line="875"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="886"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="893"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="900"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="907"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="913"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="924"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="931"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="938"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="945"/>
         <source>Sync in progress...</source>
         <translation>Synkronisering pågår…</translation>
     </message>
     <message id="settingsPage.notSynced">
-        <location filename="../qml/pages/SettingsPage.qml" line="878"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="916"/>
         <source>Not synced yet</source>
         <translation>Ikke synkronisert ennå</translation>
     </message>
     <message id="settingsPage.syncAssets">
-        <location filename="../qml/pages/SettingsPage.qml" line="884"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="922"/>
         <source>Assets</source>
         <translation>Mediefiler</translation>
     </message>
     <message id="settingsPage.syncAlbums">
-        <location filename="../qml/pages/SettingsPage.qml" line="891"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="929"/>
         <source>Albums</source>
         <translation>Album</translation>
     </message>
     <message id="settingsPage.syncPeople">
-        <location filename="../qml/pages/SettingsPage.qml" line="898"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="936"/>
         <source>People</source>
         <translation>Personer</translation>
     </message>
     <message id="settingsPage.syncLocalFiles">
-        <location filename="../qml/pages/SettingsPage.qml" line="905"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="943"/>
         <source>Local files</source>
         <translation>Lokale filer</translation>
     </message>
     <message id="settingsPage.syncNow">
-        <location filename="../qml/pages/SettingsPage.qml" line="913"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="951"/>
         <source>Sync now</source>
         <translation>Synkroniser nå</translation>
     </message>
     <message id="settingsPage.rebuildCatalog">
-        <location filename="../qml/pages/SettingsPage.qml" line="921"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="959"/>
         <source>Rebuild catalog</source>
         <translation>Bygg katalog på nytt</translation>
     </message>
     <message id="notification.rebuildingCatalog">
-        <location filename="../qml/pages/SettingsPage.qml" line="926"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="964"/>
         <source>Rebuilding catalog</source>
         <translation>Bygger katalog på nytt</translation>
     </message>
     <message id="settingsPage.clearImageCache">
-        <location filename="../qml/pages/SettingsPage.qml" line="1077"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1115"/>
         <source>Clear image cache</source>
         <translation>Tøm bildebuffer</translation>
     </message>
     <message id="notification.clearingImageCache">
-        <location filename="../qml/pages/SettingsPage.qml" line="1081"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1119"/>
         <source>Clearing image cache</source>
         <translation>Tømmer bildebuffer</translation>
     </message>
     <message id="notification.imageCacheCleared">
-        <location filename="../qml/pages/SettingsPage.qml" line="1084"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1122"/>
         <source>Image cache cleared</source>
         <translation>Bildebuffer tømt</translation>
     </message>
     <message id="notification.serverSyncResult">
-        <location filename="../qml/pages/SettingsPage.qml" line="1117"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1155"/>
         <source>Verified: %1 already on server, %2 new to upload</source>
         <translation>Verifisert: %1 finnes allerede på serveren, %2 nye skal lastes opp</translation>
     </message>
     <message id="notification.dbCleared">
-        <location filename="../qml/pages/SettingsPage.qml" line="1121"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1159"/>
         <source>Backup database cleared</source>
         <translation>Sikkerhetskopidatabasen er tømt</translation>
     </message>
     <message id="notification.mediaTypesFetchFailed">
-        <location filename="../qml/pages/SettingsPage.qml" line="1125"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1163"/>
         <source>Could not fetch supported media types from server - backup disabled</source>
         <oldsource>Could not fetch supported media types from server. Backup disabled.</oldsource>
         <translation>Kunne ikke hente støttede medietyper fra serveren - sikkerhetskopiering er deaktivert</translation>
     </message>
     <message id="settingsPage.backupSkipVerification">
-        <location filename="../qml/pages/SettingsPage.qml" line="680"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="718"/>
         <source>Skip asset verification</source>
         <translation>Hopp over filverifisering</translation>
     </message>
     <message id="settingsPage.backupSkipVerificationInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="682"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="720"/>
         <source>Skip checking of assets against the server before uploading. Faster scanning, but duplicates are only detected by the server during upload.</source>
         <translation>Hopp over sjekk av filer mot serveren før opplasting. Dette gir raskere skanning, men duplikater oppdages først av serveren under selve opplastingen.</translation>
     </message>
     <message id="settingsPage.backupRetryFailed">
-        <location filename="../qml/pages/SettingsPage.qml" line="810"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="848"/>
         <source>Retry failed</source>
         <translation>Nytt forsøk feilet</translation>
     </message>
     <message id="settingsPage.backupClearDb">
-        <location filename="../qml/pages/SettingsPage.qml" line="821"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="859"/>
         <source>Clear backup database</source>
         <translation>Nullstill sikkerhetskopidatabasen</translation>
     </message>
     <message id="settingsPage.account">
-        <location filename="../qml/pages/SettingsPage.qml" line="833"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="871"/>
         <source>Account</source>
         <translation>Konto</translation>
     </message>
     <message id="settingsPage.server">
-        <location filename="../qml/pages/SettingsPage.qml" line="838"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="876"/>
         <source>Server</source>
         <translation>Server</translation>
     </message>
     <message id="settingsPage.email">
-        <location filename="../qml/pages/SettingsPage.qml" line="844"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="882"/>
         <source>Email</source>
         <translation>E-post</translation>
     </message>
     <message id="settingsPage.logout">
-        <location filename="../qml/pages/SettingsPage.qml" line="851"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="889"/>
         <source>Logout</source>
         <translation>Logg ut</translation>
     </message>
     <message id="settingsPage.serverStatistics">
-        <location filename="../qml/pages/SettingsPage.qml" line="934"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="972"/>
         <source>Server Statistics</source>
         <translation>Serverstatistikk</translation>
     </message>
     <message id="settingsPage.serverStatisticsNotAvailable">
-        <location filename="../qml/pages/SettingsPage.qml" line="942"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="980"/>
         <source>Server statistics are not available at the moment.</source>
         <translation>Serverstatistikk er ikke tilgjengelig for øyeblikket.</translation>
     </message>
     <message id="settingsPage.totalPhotos">
-        <location filename="../qml/pages/SettingsPage.qml" line="952"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="990"/>
         <source>Total photos</source>
         <translation>Totalt antall bilder</translation>
     </message>
     <message id="settingsPage.totalPhotosLoading">
-        <location filename="../qml/pages/SettingsPage.qml" line="954"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="992"/>
         <source>Loading...</source>
         <translation>Laster...</translation>
     </message>
     <message id="settingsPage.totalVideos">
-        <location filename="../qml/pages/SettingsPage.qml" line="960"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="998"/>
         <source>Total videos</source>
         <translation>Totalt antall videoer</translation>
     </message>
     <message id="settingsPage.totalVideosLoading">
-        <location filename="../qml/pages/SettingsPage.qml" line="962"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1000"/>
         <source>Loading...</source>
         <translation>Laster...</translation>
     </message>
     <message id="settingsPage.storageUsed">
-        <location filename="../qml/pages/SettingsPage.qml" line="968"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1006"/>
         <source>Storage used</source>
         <translation>Lagringsplass brukt</translation>
     </message>
     <message id="settingsPage.storageUsedLoading">
-        <location filename="../qml/pages/SettingsPage.qml" line="970"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1008"/>
         <source>Loading...</source>
         <translation>Laster...</translation>
     </message>
     <message id="settingsPage.totalAssets">
-        <location filename="../qml/pages/SettingsPage.qml" line="976"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1014"/>
         <source>Total assets</source>
         <translation>Totalt antall mediefiler</translation>
     </message>
     <message id="settingsPage.totalAssetsLoading">
-        <location filename="../qml/pages/SettingsPage.qml" line="978"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1016"/>
         <source>Loading...</source>
         <translation>Laster...</translation>
     </message>
     <message id="settingsPage.refreshStatistics">
-        <location filename="../qml/pages/SettingsPage.qml" line="984"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1022"/>
         <source>Refresh statistics</source>
         <translation>Oppdater statistikk</translation>
     </message>
     <message id="settingsPage.aboutServer">
-        <location filename="../qml/pages/SettingsPage.qml" line="995"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1033"/>
         <source>About Server</source>
         <translation>Om server</translation>
     </message>
     <message id="settingsPage.aboutServerNotAvailable">
-        <location filename="../qml/pages/SettingsPage.qml" line="1003"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1041"/>
         <source>Server version info is not available at the moment.</source>
         <translation>Informasjon om serverversjon er ikke tilgjengelig for øyeblikket.</translation>
     </message>
     <message id="settingsPage.serverVersion">
-        <location filename="../qml/pages/SettingsPage.qml" line="1024"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1062"/>
         <source>Server version</source>
         <translation>Server-versjon</translation>
     </message>
     <message id="settingsPage.serverVersionLoading">
-        <location filename="../qml/pages/SettingsPage.qml" line="1026"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1064"/>
         <source>Loading...</source>
         <translation>Laster...</translation>
     </message>
     <message id="settingsPage.aboutApplication">
-        <location filename="../qml/pages/SettingsPage.qml" line="1032"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1070"/>
         <source>About Application</source>
         <translation>Om applikasjon</translation>
     </message>
     <message id="settingsPage.version">
-        <location filename="../qml/pages/SettingsPage.qml" line="1037"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1075"/>
         <source>Version</source>
         <translation>Versjon</translation>
     </message>
     <message id="settingsPage.sourceCode">
-        <location filename="../qml/pages/SettingsPage.qml" line="1049"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1087"/>
         <source>Source code</source>
         <translation>Kildekode</translation>
     </message>
     <message id="settingsPage.translations">
-        <location filename="../qml/pages/SettingsPage.qml" line="1062"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1100"/>
         <source>Translations</source>
         <translation>Oversettelser</translation>
     </message>
     <message id="settingsPage.viewLogs">
-        <location filename="../qml/pages/SettingsPage.qml" line="1070"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1108"/>
         <source>View application logs</source>
         <translation>Vis applikasjonslogger</translation>
     </message>
     <message id="settingsPage.applicationInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="1097"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1135"/>
         <source>Harbour Immich - A native Immich client for Sailfish OS</source>
         <translation>Harbour Immich – En Immich-klient for Sailfish OS</translation>
     </message>
@@ -2474,7 +2501,7 @@
         <translation>Avbryt</translation>
     </message>
     <message id="timelinePage.syncing">
-        <location filename="../qml/pages/TimelinePage.qml" line="315"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="316"/>
         <source>Synchronizing timeline...</source>
         <oldsource>Syncing library…</oldsource>
         <translation>Synkroniserer tidslinje...</translation>
@@ -2490,54 +2517,54 @@
         <translation>Tidslinje</translation>
     </message>
     <message id="timelinePage.loading">
-        <location filename="../qml/pages/TimelinePage.qml" line="317"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="318"/>
         <source>Loading timeline...</source>
         <translation>Laster tidslinje...</translation>
     </message>
     <message id="timelinePage.noFavoritesLabel">
-        <location filename="../qml/pages/TimelinePage.qml" line="332"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="333"/>
         <source>No favorites yet</source>
         <translation>Ingen favoritter</translation>
     </message>
     <message id="timelinePage.noAssetsLabel">
-        <location filename="../qml/pages/TimelinePage.qml" line="334"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="335"/>
         <source>No assets yet</source>
         <translation>Ingen mediefiler ennå</translation>
     </message>
     <message id="timelinePage.noFavoritesInfo">
-        <location filename="../qml/pages/TimelinePage.qml" line="337"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="338"/>
         <source>Long-press an asset and add it to favorites to see it here</source>
         <translation>Hold inne et mediefil og legg det til i Favoritter for å se det her</translation>
     </message>
     <message id="timelinePage.noAssetsInfo">
-        <location filename="../qml/pages/TimelinePage.qml" line="339"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="340"/>
         <source>Upload or import assets in Immich to start building your timeline</source>
         <translation>Last opp eller importer mediefiler i Immich for å starte tidslinjen din</translation>
     </message>
     <message id="notification.uploadingFiles">
         <location filename="../qml/pages/DeviceFolderPage.qml" line="44"/>
-        <location filename="../qml/pages/TimelinePage.qml" line="403"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="404"/>
         <source>Uploading %1 files</source>
         <oldsource>Uploading %1 files...</oldsource>
         <translation>Laster opp %1 filer</translation>
     </message>
     <message id="notification.addedToAlbum">
-        <location filename="../qml/pages/TimelinePage.qml" line="498"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="500"/>
         <source>Added asset(s) to album</source>
         <translation>La til mediefil(er) til album</translation>
     </message>
     <message id="notification.createdAlbum">
-        <location filename="../qml/pages/TimelinePage.qml" line="506"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="508"/>
         <source>Created album: %1</source>
         <translation>Opprettet album: %1</translation>
     </message>
     <message id="notification.stackCreated">
-        <location filename="../qml/pages/TimelinePage.qml" line="511"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="513"/>
         <source>Stack created</source>
         <translation>Stabel opprettet</translation>
     </message>
     <message id="notification.stackDeleted">
-        <location filename="../qml/pages/TimelinePage.qml" line="515"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="517"/>
         <source>Stack removed</source>
         <translation>Stabel fjernet</translation>
     </message>
@@ -2743,8 +2770,13 @@
         <source>Drag to close</source>
         <translation>Sveip for å lukke</translation>
     </message>
+    <message id="actionBar.unstack">
+        <location filename="../qml/pages/StackDetailPage.qml" line="608"/>
+        <source>Unstack</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message id="notification.unstacking">
-        <location filename="../qml/pages/StackDetailPage.qml" line="603"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="612"/>
         <source>Unstacking</source>
         <translation>Spre stabel</translation>
     </message>
@@ -2821,7 +2853,7 @@
         <translation>Arkiver bilder og videoer for å skjule dem fra visningen din</translation>
     </message>
     <message id="notification.removedFromArchive">
-        <location filename="../qml/pages/ArchivedPage.qml" line="279"/>
+        <location filename="../qml/pages/ArchivedPage.qml" line="280"/>
         <source>Removed from archive</source>
         <translation>Fjernet fra arkiv</translation>
     </message>
@@ -2939,17 +2971,17 @@
         <translation>Kastede bilder og videoer vil vises her</translation>
     </message>
     <message id="notification.restored">
-        <location filename="../qml/pages/TrashPage.qml" line="253"/>
+        <location filename="../qml/pages/TrashPage.qml" line="254"/>
         <source>Restored from trash</source>
         <translation>Gjenopprettet fra søppelbøtten</translation>
     </message>
     <message id="notification.emptied">
-        <location filename="../qml/pages/TrashPage.qml" line="258"/>
+        <location filename="../qml/pages/TrashPage.qml" line="259"/>
         <source>Trash emptied</source>
         <translation>Søppelbøtten er tømt</translation>
     </message>
     <message id="notification.allRestored">
-        <location filename="../qml/pages/TrashPage.qml" line="262"/>
+        <location filename="../qml/pages/TrashPage.qml" line="263"/>
         <source>All items restored</source>
         <translation>Alle objekter er gjenopprettet</translation>
     </message>
@@ -3043,18 +3075,18 @@
         <translation>Bilder og videoer i den låste mappen er skjult, og vises ikke når du blar gjennom eller søker i biblioteket ditt</translation>
     </message>
     <message id="notification.invalidPin">
-        <location filename="../qml/pages/LockedFolderPage.qml" line="399"/>
+        <location filename="../qml/pages/LockedFolderPage.qml" line="400"/>
         <source>Invalid PIN</source>
         <translation>Ugyldig PIN</translation>
     </message>
     <message id="notification.pinCreated">
-        <location filename="../qml/pages/LockedFolderPage.qml" line="410"/>
+        <location filename="../qml/pages/LockedFolderPage.qml" line="411"/>
         <location filename="../qml/pages/PinCodePage.qml" line="279"/>
         <source>PIN created successfully</source>
         <translation>PIN-kode opprettet</translation>
     </message>
     <message id="notification.removedFromLockedFolder">
-        <location filename="../qml/pages/LockedFolderPage.qml" line="423"/>
+        <location filename="../qml/pages/LockedFolderPage.qml" line="424"/>
         <source>Removed from locked folder</source>
         <translation>Fjernet fra den låste mappen</translation>
     </message>
@@ -3146,58 +3178,58 @@
         <translation>Personer</translation>
     </message>
     <message id="peoplePage.filter">
-        <location filename="../qml/pages/PeoplePage.qml" line="86"/>
+        <location filename="../qml/pages/PeoplePage.qml" line="92"/>
         <source>Filter by name...</source>
         <translation>Filtrer etter navn...</translation>
     </message>
     <message id="filterBar.name">
-        <location filename="../qml/pages/PeoplePage.qml" line="74"/>
+        <location filename="../qml/pages/PeoplePage.qml" line="80"/>
         <source>Name</source>
         <translation>Navn</translation>
     </message>
     <message id="filterBar.updated">
-        <location filename="../qml/pages/PeoplePage.qml" line="76"/>
+        <location filename="../qml/pages/PeoplePage.qml" line="82"/>
         <source>Updated</source>
         <translation>Oppdatert</translation>
     </message>
     <message id="peoplePage.unknown">
-        <location filename="../qml/pages/PeoplePage.qml" line="160"/>
+        <location filename="../qml/pages/PeoplePage.qml" line="167"/>
         <source>Unknown</source>
         <translation>Ukjent</translation>
     </message>
     <message id="peoplePage.removeFromFavorites">
-        <location filename="../qml/pages/PeoplePage.qml" line="187"/>
+        <location filename="../qml/pages/PeoplePage.qml" line="194"/>
         <source>Remove from favorites</source>
         <translation>Fjern fra favoritter</translation>
     </message>
     <message id="peoplePage.addToFavorites">
-        <location filename="../qml/pages/PeoplePage.qml" line="189"/>
+        <location filename="../qml/pages/PeoplePage.qml" line="196"/>
         <source>Add to favorites</source>
         <translation>Legg til favoritter</translation>
     </message>
     <message id="peoplePage.unhidePerson">
-        <location filename="../qml/pages/PeoplePage.qml" line="196"/>
+        <location filename="../qml/pages/PeoplePage.qml" line="203"/>
         <source>Show person</source>
         <translation>Vis person</translation>
     </message>
     <message id="peoplePage.hidePerson">
-        <location filename="../qml/pages/PeoplePage.qml" line="198"/>
+        <location filename="../qml/pages/PeoplePage.qml" line="205"/>
         <source>Hide person</source>
         <translation>Skjul person</translation>
     </message>
     <message id="peoplePage.manageAccess">
-        <location filename="../qml/pages/PeoplePage.qml" line="204"/>
+        <location filename="../qml/pages/PeoplePage.qml" line="211"/>
         <location filename="../qml/pages/PersonDetailPage.qml" line="67"/>
         <source>Manage access</source>
         <translation>Administrer tilgang</translation>
     </message>
     <message id="peoplePage.loading">
-        <location filename="../qml/pages/PeoplePage.qml" line="224"/>
+        <location filename="../qml/pages/PeoplePage.qml" line="231"/>
         <source>Loading people...</source>
         <translation>Laster personer...</translation>
     </message>
     <message id="peoplePage.noPeople">
-        <location filename="../qml/pages/PeoplePage.qml" line="232"/>
+        <location filename="../qml/pages/PeoplePage.qml" line="239"/>
         <source>No people found</source>
         <translation>Ingen personer funnet</translation>
     </message>
@@ -3308,7 +3340,7 @@
         <translation>Bare bilder fra partnere og delte album vises</translation>
     </message>
     <message id="notification.personUpdated">
-        <location filename="../qml/pages/PersonDetailPage.qml" line="416"/>
+        <location filename="../qml/pages/PersonDetailPage.qml" line="417"/>
         <source>Person updated</source>
         <translation>Person oppdatert</translation>
     </message>
@@ -3328,13 +3360,13 @@
         <translation>Opprettet</translation>
     </message>
     <message id="filterBar.upcoming">
-        <location filename="../qml/components/MemoriesFilterBar.qml" line="55"/>
+        <location filename="../qml/components/MemoriesFilterBar.qml" line="53"/>
         <source>Upcoming</source>
         <translation>Kommende</translation>
     </message>
     <message id="filterBar.favorites">
-        <location filename="../qml/components/FilterBar.qml" line="106"/>
-        <location filename="../qml/components/MemoriesFilterBar.qml" line="93"/>
+        <location filename="../qml/components/FilterBar.qml" line="105"/>
+        <location filename="../qml/components/MemoriesFilterBar.qml" line="91"/>
         <source>Favorites</source>
         <translation>Favoritter</translation>
     </message>
@@ -3946,30 +3978,30 @@
         <translation>Kunne ikke laste inn bilde</translation>
     </message>
     <message id="notification.uploadingFile">
-        <location filename="../qml/pages/AssetDetailPage.qml" line="541"/>
-        <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="343"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="542"/>
+        <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="344"/>
         <location filename="../qml/pages/DeviceFolderPage.qml" line="42"/>
-        <location filename="../qml/pages/TimelinePage.qml" line="401"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="402"/>
         <source>Uploading file</source>
         <oldsource>Uploading file...</oldsource>
         <translation>Laster opp fil</translation>
     </message>
     <message id="notification.deletingFile">
-        <location filename="../qml/pages/AssetDetailPage.qml" line="554"/>
-        <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="355"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="556"/>
+        <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="357"/>
         <location filename="../qml/pages/DeviceFolderPage.qml" line="339"/>
         <source>Deleting file from device</source>
         <translation>Sletter fil fra enheten</translation>
     </message>
     <message id="notification.uploadedFile">
-        <location filename="../qml/pages/AssetDetailPage.qml" line="646"/>
-        <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="400"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="648"/>
+        <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="390"/>
         <source>Uploaded</source>
         <translation>Lastet opp</translation>
     </message>
     <message id="notification.uploadFileFailed">
-        <location filename="../qml/pages/AssetDetailPage.qml" line="652"/>
-        <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="406"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="654"/>
+        <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="396"/>
         <source>Upload failed</source>
         <translation>Opplasting feilet</translation>
     </message>
@@ -4067,17 +4099,17 @@
         <translation>Sletter %1 filer fra enheten</translation>
     </message>
     <message id="notification.removedFile">
-        <location filename="../qml/pages/DeviceFolderPage.qml" line="375"/>
+        <location filename="../qml/pages/DeviceFolderPage.qml" line="377"/>
         <source>Removed file from device</source>
         <translation>Fjernet fil fra enheten</translation>
     </message>
     <message id="notification.removedFiles">
-        <location filename="../qml/pages/DeviceFolderPage.qml" line="377"/>
+        <location filename="../qml/pages/DeviceFolderPage.qml" line="379"/>
         <source>Removed %1 files from device</source>
         <translation>Fjernet %1 filer fra enheten</translation>
     </message>
     <message id="notification.checkFailed">
-        <location filename="../qml/pages/DeviceFolderPage.qml" line="370"/>
+        <location filename="../qml/pages/DeviceFolderPage.qml" line="372"/>
         <source>Server check failed</source>
         <translation>Serversjekk mislyktes</translation>
     </message>
@@ -4509,6 +4541,93 @@
         <location filename="../qml/pages/PinCodePage.qml" line="287"/>
         <source>PIN reset</source>
         <translation>Nullstilling av PIN-kode</translation>
+    </message>
+    <message id="actionBar.unfavorite">
+        <location filename="../qml/components/SelectionActionBar.qml" line="52"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="436"/>
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="549"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="510"/>
+        <source>Unfavorite</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="actionBar.favorite">
+        <location filename="../qml/components/SelectionActionBar.qml" line="55"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="438"/>
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="551"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="512"/>
+        <source>Favorite</source>
+        <translation type="unfinished">Favoritt</translation>
+    </message>
+    <message id="actionBar.share">
+        <location filename="../qml/components/SelectionActionBar.qml" line="58"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="464"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="541"/>
+        <source>Share</source>
+        <translation type="unfinished">Del</translation>
+    </message>
+    <message id="actionBar.album">
+        <location filename="../qml/components/SelectionActionBar.qml" line="61"/>
+        <source>Album</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="actionBar.uploadAction">
+        <location filename="../qml/components/SelectionActionBar.qml" line="64"/>
+        <source>Upload</source>
+        <translation type="unfinished">Last opp</translation>
+    </message>
+    <message id="actionBar.stack">
+        <location filename="../qml/components/SelectionActionBar.qml" line="67"/>
+        <source>Stack</source>
+        <translation type="unfinished">Stabel</translation>
+    </message>
+    <message id="actionBar.archive">
+        <location filename="../qml/components/SelectionActionBar.qml" line="70"/>
+        <source>Archive</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="actionBar.unarchive">
+        <location filename="../qml/components/SelectionActionBar.qml" line="73"/>
+        <source>Unarchive</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="actionBar.lock">
+        <location filename="../qml/components/SelectionActionBar.qml" line="76"/>
+        <source>Lock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="actionBar.unlock">
+        <location filename="../qml/components/SelectionActionBar.qml" line="79"/>
+        <source>Unlock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="actionBar.download">
+        <location filename="../qml/components/SelectionActionBar.qml" line="82"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="450"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="524"/>
+        <source>Download</source>
+        <translation type="unfinished">Last ned</translation>
+    </message>
+    <message id="actionBar.delete">
+        <location filename="../qml/components/SelectionActionBar.qml" line="85"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="550"/>
+        <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="352"/>
+        <source>Delete</source>
+        <translation type="unfinished">Slett</translation>
+    </message>
+    <message id="actionBar.restore">
+        <location filename="../qml/components/SelectionActionBar.qml" line="88"/>
+        <source>Restore</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="actionBar.add">
+        <location filename="../qml/components/SelectionActionBar.qml" line="149"/>
+        <source>Add</source>
+        <translation type="unfinished">Legg til</translation>
+    </message>
+    <message id="actionBar.more">
+        <location filename="../qml/components/SelectionActionBar.qml" line="153"/>
+        <source>More</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 </TS>
