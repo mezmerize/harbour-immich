@@ -465,7 +465,11 @@ Page {
                 // Thumbnail strip
                 SilicaListView {
                     id: thumbnailStrip
-                    width: parent.width
+
+                    readonly property real fullContentWidth: count > 0 ? count * Theme.itemSizeMedium + (count - 1) * spacing + leftMargin + rightMargin : 0
+
+                    width: Math.min(parent.width, fullContentWidth)
+                    anchors.horizontalCenter: parent.horizontalCenter
                     height: Theme.itemSizeMedium
                     orientation: ListView.Horizontal
                     clip: true

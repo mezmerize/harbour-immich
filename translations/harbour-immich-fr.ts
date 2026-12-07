@@ -684,29 +684,29 @@
     </message>
     <message id="notification.downloading">
         <location filename="../qml/pages/AssetDetailPage.qml" line="456"/>
-        <location filename="../qml/pages/StackDetailPage.qml" line="531"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="535"/>
         <source>Downloading</source>
         <oldsource>Downloading...</oldsource>
         <translation>Téléchargement...</translation>
     </message>
     <message id="actionBar.similar">
         <location filename="../qml/pages/AssetDetailPage.qml" line="478"/>
-        <location filename="../qml/pages/MemoryDetailPage.qml" line="562"/>
-        <location filename="../qml/pages/StackDetailPage.qml" line="558"/>
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="566"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="562"/>
         <source>Similar</source>
         <translation type="unfinished"></translation>
     </message>
     <message id="actionBar.motion">
         <location filename="../qml/pages/AssetDetailPage.qml" line="492"/>
-        <location filename="../qml/pages/MemoryDetailPage.qml" line="579"/>
-        <location filename="../qml/pages/StackDetailPage.qml" line="575"/>
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="583"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="579"/>
         <source>Motion</source>
         <translation type="unfinished"></translation>
     </message>
     <message id="actionBar.timeline">
         <location filename="../qml/pages/AssetDetailPage.qml" line="507"/>
-        <location filename="../qml/pages/MemoryDetailPage.qml" line="595"/>
-        <location filename="../qml/pages/StackDetailPage.qml" line="591"/>
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="599"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="595"/>
         <source>Timeline</source>
         <translation type="unfinished">Chronologie</translation>
     </message>
@@ -728,7 +728,7 @@
     </message>
     <message id="notification.downloaded">
         <location filename="../qml/pages/AssetDetailPage.qml" line="637"/>
-        <location filename="../qml/pages/StackDetailPage.qml" line="708"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="712"/>
         <location filename="../qml/pages/TimelinePage.qml" line="495"/>
         <source>Downloaded to: %1</source>
         <translation>Téléchargé à: %1</translation>
@@ -964,12 +964,12 @@
         <translation>Il y a %1 ans</translation>
     </message>
     <message id="actionBar.pause">
-        <location filename="../qml/pages/MemoryDetailPage.qml" line="537"/>
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="541"/>
         <source>Pause</source>
         <translation type="unfinished"></translation>
     </message>
     <message id="actionBar.play">
-        <location filename="../qml/pages/MemoryDetailPage.qml" line="539"/>
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="543"/>
         <source>Play</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1330,12 +1330,12 @@
         <translation>Pas d&apos;éléments</translation>
     </message>
     <message id="notification.addedToFavorites">
-        <location filename="../qml/pages/StackDetailPage.qml" line="699"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="703"/>
         <source>Added to favorites</source>
         <translation>Ajoutés aux favoris</translation>
     </message>
     <message id="notification.removedFromFavorites">
-        <location filename="../qml/pages/StackDetailPage.qml" line="701"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="705"/>
         <source>Removed from favorites</source>
         <translation>Supprimés des favoris</translation>
     </message>
@@ -1826,7 +1826,7 @@
     <message id="settingsPage.backupScanIntervalInfo">
         <location filename="../qml/pages/SettingsPage.qml" line="757"/>
         <source>How often to run a backup cycle. Shorter intervals may impact battery life. Selecting manual only will require triggering the backup manually by the button below.</source>
-        <translation>À quelle fréquence effectuer un cycle de sauvegarde&#x202f;? Des intervalles trop courts peuvent réduire la durée de vie de la batterie. Si vous sélectionnez « Manuel uniquement », vous devrez lancer la sauvegarde manuellement à l&apos;aide du bouton ci-dessous.</translation>
+        <translation>À quelle fréquence effectuer un cycle de sauvegarde ? Des intervalles trop courts peuvent réduire la durée de vie de la batterie. Si vous sélectionnez « Manuel uniquement », vous devrez lancer la sauvegarde manuellement à l&apos;aide du bouton ci-dessous.</translation>
     </message>
     <message id="settingsPage.backupScanIntervalManual">
         <location filename="../qml/pages/SettingsPage.qml" line="769"/>
@@ -2748,12 +2748,12 @@
         <translation>Faites glisser pour fermer</translation>
     </message>
     <message id="actionBar.unstack">
-        <location filename="../qml/pages/StackDetailPage.qml" line="608"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="612"/>
         <source>Unstack</source>
         <translation type="unfinished"></translation>
     </message>
     <message id="notification.unstacking">
-        <location filename="../qml/pages/StackDetailPage.qml" line="612"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="616"/>
         <source>Unstacking</source>
         <translation>Dépilage</translation>
     </message>
@@ -3810,7 +3810,7 @@
         <location filename="../qml/pages/ClientCertPage.qml" line="156"/>
         <source>Status:</source>
         <oldsource>Status</oldsource>
-        <translation>Statut&#xa0;:</translation>
+        <translation>Statut :</translation>
     </message>
     <message id="clientCertPage.none">
         <location filename="../qml/pages/ClientCertPage.qml" line="174"/>
@@ -3872,7 +3872,7 @@
         <location filename="../qml/pages/ClientCertPage.qml" line="298"/>
         <source>Could not import certificate - check the file and password</source>
         <oldsource>Could not import certificate. Check the file and password.</oldsource>
-        <translation>Impossible d&apos;importer le certificat&#xa0;: vérifiez le fichier et le mot de passe.</translation>
+        <translation>Impossible d&apos;importer le certificat : vérifiez le fichier et le mot de passe.</translation>
     </message>
     <message id="clientCertPage.selectFile">
         <location filename="../qml/pages/ClientCertPage.qml" line="280"/>
@@ -4351,7 +4351,7 @@
     <message id="clusterGroupPage.resetFacialRecognitionWarning">
         <location filename="../qml/pages/ClusterGroupPage.qml" line="367"/>
         <source>Resetting facial recognition will delete all people for all users in this group. Already set names and birth dates will be lost. Are you sure you want to continue?</source>
-        <translation>La réinitialisation de la reconnaissance faciale supprimera toutes les personnes pour l&apos;ensemble des utilisateurs de ce groupe. Les noms et dates de naissance déjà définis seront perdus. Voulez-vous vraiment continuer&#x202f;?</translation>
+        <translation>La réinitialisation de la reconnaissance faciale supprimera toutes les personnes pour l&apos;ensemble des utilisateurs de ce groupe. Les noms et dates de naissance déjà définis seront perdus. Voulez-vous vraiment continuer ?</translation>
     </message>
     <message id="notification.queuingFacialRecognitionReset">
         <location filename="../qml/pages/ClusterGroupPage.qml" line="374"/>
@@ -4516,23 +4516,23 @@
     <message id="actionBar.unfavorite">
         <location filename="../qml/components/SelectionActionBar.qml" line="52"/>
         <location filename="../qml/pages/AssetDetailPage.qml" line="436"/>
-        <location filename="../qml/pages/MemoryDetailPage.qml" line="549"/>
-        <location filename="../qml/pages/StackDetailPage.qml" line="510"/>
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="553"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="514"/>
         <source>Unfavorite</source>
         <translation type="unfinished"></translation>
     </message>
     <message id="actionBar.favorite">
         <location filename="../qml/components/SelectionActionBar.qml" line="55"/>
         <location filename="../qml/pages/AssetDetailPage.qml" line="438"/>
-        <location filename="../qml/pages/MemoryDetailPage.qml" line="551"/>
-        <location filename="../qml/pages/StackDetailPage.qml" line="512"/>
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="555"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="516"/>
         <source>Favorite</source>
         <translation type="unfinished">Favori</translation>
     </message>
     <message id="actionBar.share">
         <location filename="../qml/components/SelectionActionBar.qml" line="58"/>
         <location filename="../qml/pages/AssetDetailPage.qml" line="464"/>
-        <location filename="../qml/pages/StackDetailPage.qml" line="541"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="545"/>
         <source>Share</source>
         <translation type="unfinished">Partager</translation>
     </message>
@@ -4574,7 +4574,7 @@
     <message id="actionBar.download">
         <location filename="../qml/components/SelectionActionBar.qml" line="82"/>
         <location filename="../qml/pages/AssetDetailPage.qml" line="450"/>
-        <location filename="../qml/pages/StackDetailPage.qml" line="524"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="528"/>
         <source>Download</source>
         <translation type="unfinished">Téléchargement</translation>
     </message>

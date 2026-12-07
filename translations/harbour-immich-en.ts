@@ -684,29 +684,29 @@
     </message>
     <message id="notification.downloading">
         <location filename="../qml/pages/AssetDetailPage.qml" line="456"/>
-        <location filename="../qml/pages/StackDetailPage.qml" line="531"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="535"/>
         <source>Downloading</source>
         <oldsource>Downloading...</oldsource>
         <translation>Downloading</translation>
     </message>
     <message id="actionBar.similar">
         <location filename="../qml/pages/AssetDetailPage.qml" line="478"/>
-        <location filename="../qml/pages/MemoryDetailPage.qml" line="562"/>
-        <location filename="../qml/pages/StackDetailPage.qml" line="558"/>
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="566"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="562"/>
         <source>Similar</source>
         <translation>Similar</translation>
     </message>
     <message id="actionBar.motion">
         <location filename="../qml/pages/AssetDetailPage.qml" line="492"/>
-        <location filename="../qml/pages/MemoryDetailPage.qml" line="579"/>
-        <location filename="../qml/pages/StackDetailPage.qml" line="575"/>
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="583"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="579"/>
         <source>Motion</source>
         <translation>Motion</translation>
     </message>
     <message id="actionBar.timeline">
         <location filename="../qml/pages/AssetDetailPage.qml" line="507"/>
-        <location filename="../qml/pages/MemoryDetailPage.qml" line="595"/>
-        <location filename="../qml/pages/StackDetailPage.qml" line="591"/>
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="599"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="595"/>
         <source>Timeline</source>
         <translation>Timeline</translation>
     </message>
@@ -728,7 +728,7 @@
     </message>
     <message id="notification.downloaded">
         <location filename="../qml/pages/AssetDetailPage.qml" line="637"/>
-        <location filename="../qml/pages/StackDetailPage.qml" line="708"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="712"/>
         <location filename="../qml/pages/TimelinePage.qml" line="495"/>
         <source>Downloaded to: %1</source>
         <translation>Downloaded to: %1</translation>
@@ -964,12 +964,12 @@
         <translation>%1 years old</translation>
     </message>
     <message id="actionBar.pause">
-        <location filename="../qml/pages/MemoryDetailPage.qml" line="537"/>
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="541"/>
         <source>Pause</source>
         <translation>Pause</translation>
     </message>
     <message id="actionBar.play">
-        <location filename="../qml/pages/MemoryDetailPage.qml" line="539"/>
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="543"/>
         <source>Play</source>
         <translation>Play</translation>
     </message>
@@ -1330,12 +1330,12 @@
         <translation>No assets</translation>
     </message>
     <message id="notification.addedToFavorites">
-        <location filename="../qml/pages/StackDetailPage.qml" line="699"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="703"/>
         <source>Added to favorites</source>
         <translation>Added to favorites</translation>
     </message>
     <message id="notification.removedFromFavorites">
-        <location filename="../qml/pages/StackDetailPage.qml" line="701"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="705"/>
         <source>Removed from favorites</source>
         <translation>Removed from favorites</translation>
     </message>
@@ -2748,12 +2748,12 @@
         <translation>Drag to close</translation>
     </message>
     <message id="actionBar.unstack">
-        <location filename="../qml/pages/StackDetailPage.qml" line="608"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="612"/>
         <source>Unstack</source>
         <translation>Unstack</translation>
     </message>
     <message id="notification.unstacking">
-        <location filename="../qml/pages/StackDetailPage.qml" line="612"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="616"/>
         <source>Unstacking</source>
         <translation>Unstacking</translation>
     </message>
@@ -4516,23 +4516,23 @@
     <message id="actionBar.unfavorite">
         <location filename="../qml/components/SelectionActionBar.qml" line="52"/>
         <location filename="../qml/pages/AssetDetailPage.qml" line="436"/>
-        <location filename="../qml/pages/MemoryDetailPage.qml" line="549"/>
-        <location filename="../qml/pages/StackDetailPage.qml" line="510"/>
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="553"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="514"/>
         <source>Unfavorite</source>
         <translation>Unfavorite</translation>
     </message>
     <message id="actionBar.favorite">
         <location filename="../qml/components/SelectionActionBar.qml" line="55"/>
         <location filename="../qml/pages/AssetDetailPage.qml" line="438"/>
-        <location filename="../qml/pages/MemoryDetailPage.qml" line="551"/>
-        <location filename="../qml/pages/StackDetailPage.qml" line="512"/>
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="555"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="516"/>
         <source>Favorite</source>
         <translation>Favorite</translation>
     </message>
     <message id="actionBar.share">
         <location filename="../qml/components/SelectionActionBar.qml" line="58"/>
         <location filename="../qml/pages/AssetDetailPage.qml" line="464"/>
-        <location filename="../qml/pages/StackDetailPage.qml" line="541"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="545"/>
         <source>Share</source>
         <translation>Share</translation>
     </message>
@@ -4574,7 +4574,7 @@
     <message id="actionBar.download">
         <location filename="../qml/components/SelectionActionBar.qml" line="82"/>
         <location filename="../qml/pages/AssetDetailPage.qml" line="450"/>
-        <location filename="../qml/pages/StackDetailPage.qml" line="524"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="528"/>
         <source>Download</source>
         <translation>Download</translation>
     </message>
