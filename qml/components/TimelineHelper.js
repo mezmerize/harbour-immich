@@ -44,3 +44,19 @@ function deletedNotification(count) {
        //% "Deleted %1 assets"
        : qsTrId("notification.deletedAssets").arg(count)
 }
+
+function downloadingNotification(count) {
+    return count === 1
+        //% "Downloading asset"
+        ? qsTrId("notification.downloadingAsset")
+        //% "Downloading %1 assets"
+        : qsTrId("notification.downloadingAssets").arg(count)
+}
+
+function deletingNotification(count) {
+    return count === 1
+        //% "Deleting asset"
+        ? qsTrId("notification.deletingAsset")
+        //% "Deleting %1 assets"
+        : qsTrId("notification.deletingAssets").arg(count)
+}
