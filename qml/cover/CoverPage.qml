@@ -83,6 +83,8 @@ CoverBackground {
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         opacity: 1
+        sourceSize.width: Math.max(cover.width, cover.height)
+        sourceSize.height: Math.max(cover.width, cover.height)
         source: ""
     }
 
@@ -93,6 +95,8 @@ CoverBackground {
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         opacity: 0
+        sourceSize.width: Math.max(cover.width, cover.height)
+        sourceSize.height: Math.max(cover.width, cover.height)
         source: ""
     }
 

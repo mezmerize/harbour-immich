@@ -7,11 +7,26 @@ Item {
     property var assetIds: []
     property string sourcePrefix: "image://immich/detail/"
     property bool active: true
+    property Flickable flickable: null
     property int interval: 6000
     property real gradientHeight: 0.6
     property real gradientOpacity: 0.95
 
+    readonly property bool onScreen: !flickable || (flickable.contentY - flickable.originY) < (y + height)
+    readonly property bool running: active && Qt.application.active && onScreen && visible
+
     clip: true
+
+    onRunningChanged: {
+        if (running) {
+            var anim = showingA ? zoomAnimA : zoomAnimB
+            if (anim.paused) anim.resume()
+            else if (!anim.running && currentId !== "") anim.start()
+        } else {
+            if (zoomAnimA.running) zoomAnimA.pause()
+            if (zoomAnimB.running) zoomAnimB.pause()
+        }
+    }
 
     Image {
         id: heroImageA
@@ -21,6 +36,8 @@ Item {
         smooth: true
         opacity: 1
         scale: 1.0
+        sourceSize.width: Math.max(1, Math.max(root.width, root.height))
+        sourceSize.height: Math.max(1, Math.max(root.width, root.height))
         source: ""
     }
 
@@ -32,6 +49,8 @@ Item {
         smooth: true
         opacity: 0
         scale: 1.0
+        sourceSize.width: Math.max(1, Math.max(root.width, root.height))
+        sourceSize.height: Math.max(1, Math.max(root.width, root.height))
         source: ""
     }
 
@@ -78,12 +97,12 @@ Item {
             heroImageB.scale = 1.0
             heroImageB.source = nextSource
             crossfadeToB.start()
-            zoomAnimB.start()
+            if (root.running) zoomAnimB.start()
         } else {
             heroImageA.scale = 1.0
             heroImageA.source = nextSource
             crossfadeToA.start()
-            zoomAnimA.start()
+            if (root.running) zoomAnimA.start()
         }
         showingA = !showingA
         currentId = id
@@ -93,7 +112,7 @@ Item {
         id: heroTimer
         interval: root.interval
         repeat: true
-        running: root.assetIds.length > 1 && root.active
+        running: root.assetIds.length > 1 && root.running
         onTriggered: {
             root.heroIndex = (root.heroIndex + 1) % root.assetIds.length
             root.showId(root.assetIds[root.heroIndex])
@@ -104,7 +123,7 @@ Item {
         if (root.assetIds.length > 0) {
             heroImageA.source = root.sourcePrefix + root.assetIds[0]
             root.currentId = root.assetIds[0]
-            zoomAnimA.start()
+            if (root.running) zoomAnimA.start()
         }
     }
 
@@ -125,7 +144,7 @@ Item {
             heroImageA.source = root.sourcePrefix + root.assetIds[0]
             root.currentId = root.assetIds[0]
             root.heroIndex = 0
-            zoomAnimA.start()
+            if (root.running) zoomAnimA.start()
         } else if (root.assetIds.indexOf(root.currentId) < 0) {
             root.heroIndex = 0
             root.showId(root.assetIds[0])
