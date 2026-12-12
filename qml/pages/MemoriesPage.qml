@@ -209,7 +209,7 @@ Page {
                     birthYear: model.memoryType === "birthday" ? model.memoryYear : 0,
                     memoryId: model.memoryId,
                     memoryIsSaved: model.isSaved,
-                    assets: JSON.parse(model.assetsJson)
+                    assets: model.assets
                 })
             }
         }

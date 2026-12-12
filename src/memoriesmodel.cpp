@@ -35,8 +35,8 @@ QVariant MemoriesModel::data(const QModelIndex &index, int role) const
         return m.thumbhash;
     case AssetCountRole:
         return m.assetCount;
-    case AssetsJsonRole:
-        return m.assetsJson;
+    case AssetsRole:
+        return m.assets;
     case TypeRole:
         return m.type;
     case PersonNameRole:
@@ -56,7 +56,7 @@ QHash<int, QByteArray> MemoriesModel::roleNames() const
         { ThumbnailIdRole, "thumbnailId" },
         { ThumbhashRole, "thumbhash" },
         { AssetCountRole, "assetCount" },
-        { AssetsJsonRole, "assetsJson" },
+        { AssetsRole, "assets" },
         { TypeRole, "memoryType" },
         { PersonNameRole, "personName" }
     };
@@ -82,7 +82,7 @@ void MemoriesModel::appendMemories(const QJsonArray &memories)
 
         const QJsonArray assets = o.value(QStringLiteral("assets")).toArray();
         m.assetCount = assets.size();
-        m.assetsJson = QString::fromUtf8(QJsonDocument(assets).toJson(QJsonDocument::Compact));
+        m.assets = assets.toVariantList();
         if (!assets.isEmpty()) {
             const QJsonObject first = assets.first().toObject();
             m.thumbnailId = first.value(QStringLiteral("id")).toString();

@@ -13,7 +13,7 @@ struct Memory {
     QString thumbnailId;
     QString thumbhash;
     int assetCount = 0;
-    QString assetsJson;
+    QVariantList assets;
     QString type;
     QString personName;
 };
@@ -32,7 +32,7 @@ public:
         ThumbnailIdRole,
         ThumbhashRole,
         AssetCountRole,
-        AssetsJsonRole,
+        AssetsRole,
         TypeRole,
         PersonNameRole
     };

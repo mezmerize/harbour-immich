@@ -171,7 +171,7 @@ Item {
             }
 
             onClicked: {
-                var assetsArray = JSON.parse(model.assetsJson)
+                var assetsArray = model.assets
                 pageStack.push(Qt.resolvedUrl("../pages/MemoryDetailPage.qml"), {
                     memoryTitle: memoriesBar.titleFor(model.memoryYear, model.memoryDate, model.memoryType, model.personName),
                     birthYear: model.memoryType === "birthday" ? model.memoryYear : 0,
