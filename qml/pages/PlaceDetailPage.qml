@@ -1,105 +1,38 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 import "../components"
-import "../components/AssetGroupHelper.js" as AssetGroupHelper
+import "../components/TimelineHelper.js" as TimelineHelper
 
-Page {
+TimelineAssetPage {
     id: page
 
     property string cityName
     property string stateName
     property string countryName
-
-    property bool selectionMode: false
-    property var selectedAssets: []
-    property bool allSelectedAreFavorites: false
-    property bool loading: true
-    property string activeFilter: "taken"
-    property string sortOrder: "desc"
-    property bool showFavorites: false
-
     property var allAssets: []
-    property var groupedAssets: []
-    property var heroAssetIds: []
+    property bool loading: true
     property string dateRange: ""
-    property int totalCount: 0
-    property int assetsPerRow: isPortrait ? settingsManager.assetsPerRow : (settingsManager.assetsPerRow * 2)
-    property real cellSize: width / assetsPerRow
-    property bool showDateRange: dateRange !== "" && totalCount > 0 && activeFilter === "taken" && !showFavorites
+    property bool showDateRange: dateRange !== "" && model.totalCount > 0 && activeFilter === "taken" && !showFavorites
 
-    function updateAllSelectedAreFavorites() {
-        if (selectedAssets.length === 0) {
-            allSelectedAreFavorites = false
-            return
-        }
-        for (var i = 0; i < allAssets.length; i++) {
-            if (selectedAssets.indexOf(allAssets[i].id) > -1 && !allAssets[i].isFavorite) {
-                allSelectedAreFavorites = false
-                return
-            }
-        }
-        allSelectedAreFavorites = true
-    }
+    contextId: "static"
+    externalLoading: page.loading
+    showArchive: true
+    refreshMenuSyncs: false
+    notifyFavorites: false
+    notifyVisibility: false
+    notifyDeleted: false
+    notifyDownloaded: false
+    notifyAddedToAlbum: false
+    notifyErrors: false
 
-    function toggleAssetSelection(assetId) {
-        var index = selectedAssets.indexOf(assetId)
-        if (index > -1) selectedAssets.splice(index, 1)
-        else selectedAssets.push(assetId)
-        selectedAssets = selectedAssets
-        if (selectedAssets.length === 0) selectionMode = false
-        updateAllSelectedAreFavorites()
-    }
+    pageTitle: cityName
+    //% "Loading assets..."
+    loadingMessage: qsTrId("placeDetailPage.loading")
+    //% "No assets"
+    emptyMessage: qsTrId("placeDetailPage.noAssets")
+    emptyIconSource: "image://theme/icon-m-location"
 
-    function setAssetsSelected(assets, select) {
-        var current = {}
-        for (var i = 0; i < selectedAssets.length; i++) current[selectedAssets[i]] = true
-        var changed = false
-        for (var j = 0; j < assets.length; j++) {
-            var id = assets[j].id
-            var has = current[id] === true
-            if (select && !has) {
-                current[id] = true
-                changed = true
-            } else if (!select && has) {
-                current[id] = false
-                changed = true
-            }
-        }
-        if (!changed) return
-        var next = []
-        for (var k = 0; k < selectedAssets.length; k++) {
-            if (current[selectedAssets[k]]) {
-                next.push(selectedAssets[k])
-                current[selectedAssets[k]] = false
-            }
-        }
-        if (select) {
-            for (var m = 0; m < assets.length; m++) {
-                if (current[assets[m].id]) {
-                    next.push(assets[m].id)
-                    current[assets[m].id] = false
-                }
-            }
-        }
-        selectedAssets = next
-        if (select) {
-            if (!selectionMode) selectionMode = true
-        } else if (selectedAssets.length === 0) {
-            selectionMode = false
-        }
-        updateAllSelectedAreFavorites()
-    }
-
-    function clearSelection() {
-        selectedAssets = []
-        selectionMode = false
-    }
-
-    function isAssetSelected(assetId) {
-        return selectedAssets.indexOf(assetId) > -1
-    }
-
-    function refresh() {
+    function apiRefresh() {
         loading = true
         var params = { "order": sortOrder, "size": 250 }
         if (cityName) params["city"] = cityName
@@ -109,290 +42,108 @@ Page {
         immichApi.searchByParameters(params)
     }
 
+    refreshHook: page.apiRefresh
+
     function processAssets(results) {
-        var r = AssetGroupHelper.processResults(results, sortOrder === "asc", false, activeFilter === "created")
-        allAssets = r.allAssets
-        if (r.heroAssetIds.length > 0) heroAssetIds = r.heroAssetIds
-        dateRange = r.dateRange
-        groupedAssets = AssetGroupHelper.buildGroupedAssets(allAssets, assetsPerRow)
-        totalCount = r.totalCount
+        allAssets = results
+        var params = { "order": sortOrder }
+        if (showFavorites) params["isFavorite"] = true
+        model.queryParams = params
+        model.setGroupByCreatedAt(activeFilter === "created")
+        model.setAssets(results)
+        var minD = null, maxD = null
+        for (var i = 0; i < results.length; i++) {
+            var a = results[i]
+            var dt = a.localDateTime || a.fileCreatedAt || a.createdAt
+            if (!dt) continue
+            var d = new Date(dt)
+            if (minD === null || d < minD) minD = d
+            if (maxD === null || d > maxD) maxD = d
+        }
+        dateRange = minD === null ? "" : TimelineHelper.computeDateRange(minD, maxD)
         loading = false
-        scrollToTopTimer.restart()
+        grid.resetScroll()
     }
 
-    onAssetsPerRowChanged: groupedAssets = AssetGroupHelper.buildGroupedAssets(allAssets, assetsPerRow)
+    heroOverlayContent: Component {
+        Column {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.leftMargin: Theme.horizontalPageMargin
+            anchors.rightMargin: Theme.horizontalPageMargin
+            anchors.bottomMargin: Theme.paddingLarge
+            spacing: Theme.paddingSmall / 2
 
-    Timer {
-        id: scrollToTopTimer
-        interval: 50
-        repeat: false
-        onTriggered: flickable.positionViewAtBeginning()
+            Label {
+                width: parent.width
+                text: page.cityName
+                font.pixelSize: Theme.fontSizeExtraLarge
+                font.bold: true
+                color: Theme.primaryColor
+                truncationMode: TruncationMode.Fade
+            }
+
+            Row {
+                spacing: Theme.paddingMedium
+
+                Label {
+                    text: model.totalCount === 1
+                        //% "1 asset"
+                        ? qsTrId("placeDetailPage.asset")
+                        //% "%1 assets"
+                        : qsTrId("placeDetailPage.assets").arg(model.totalCount)
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryHighlightColor
+                }
+
+                Label {
+                    text: "·"
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryHighlightColor
+                    visible: page.showDateRange
+                }
+
+                Label {
+                    text: page.dateRange
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryHighlightColor
+                    visible: page.showDateRange
+                }
+            }
+        }
     }
 
-    SilicaListView {
-        id: flickable
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: selectionActionBar.visible ? selectionActionBar.top : parent.bottom
-        clip: true
-        cacheBuffer: Math.max(height * 2, 2000)
-        pixelAligned: true
-        model: page.groupedAssets
-
-        PullDownMenu {
-            enabled: !page.selectionMode
-
-            MenuItem {
-                //% "Refresh"
-                text: qsTrId("pullDownMenu.refresh")
-                onClicked: page.refresh()
-            }
-        }
-
-        header: Column {
-            width: flickable.width
-
-            // Hero section
-            HeroImageRotator {
-                width: parent.width
-                height: heroAssetIds.length > 0 ? page.height / 2 : 0
-                assetIds: heroAssetIds
-                active: page.status === PageStatus.Active && heroAssetIds.length > 0
-                visible: heroAssetIds.length > 0
-
-                Column {
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.bottom: parent.bottom
-                    anchors.leftMargin: Theme.horizontalPageMargin
-                    anchors.rightMargin: Theme.horizontalPageMargin
-                    anchors.bottomMargin: Theme.paddingLarge
-                    spacing: Theme.paddingSmall / 2
-
-                    Label {
-                        width: parent.width
-                        text: cityName
-                        font.pixelSize: Theme.fontSizeExtraLarge
-                        font.bold: true
-                        color: Theme.primaryColor
-                        truncationMode: TruncationMode.Fade
-                    }
-
-                    Row {
-                        spacing: Theme.paddingMedium
-
-                        Label {
-                            text: totalCount === 1
-                                //% "1 asset"
-                                ? qsTrId("placeDetailPage.asset")
-                                //% "%1 assets"
-                                : qsTrId("placeDetailPage.assets").arg(totalCount)
-                            font.pixelSize: Theme.fontSizeExtraSmall
-                            color: Theme.secondaryHighlightColor
-                        }
-
-                        Label {
-                            text: "·"
-                            font.pixelSize: Theme.fontSizeExtraSmall
-                            color: Theme.secondaryHighlightColor
-                            visible: showDateRange
-                        }
-
-                        Label {
-                            text: dateRange
-                            font.pixelSize: Theme.fontSizeExtraSmall
-                            color: Theme.secondaryHighlightColor
-                            visible: showDateRange
-                        }
-                    }
-                }
-            }
-
-            // No hero images (most likely due to no assets at all)
-            Column {
-                width: parent.width
-                visible: heroAssetIds.length === 0
-
-                PageHeader {
-                    title: cityName
-                }
-
-                Row {
-                    x: Theme.horizontalPageMargin
-                    spacing: Theme.paddingMedium
-
-                    Label {
-                        text: totalCount === 1 ? qsTrId("placeDetailPage.asset") : qsTrId("placeDetailPage.assets").arg(totalCount)
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.secondaryHighlightColor
-                    }
-
-                    Label {
-                        text: "·"
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.secondaryHighlightColor
-                        visible: showDateRange
-                    }
-
-                    Label {
-                        text: dateRange
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.secondaryHighlightColor
-                        visible: showDateRange
-                    }
-                }
-            }
-
-            FilterBar {
-                activeFilter: page.activeFilter
-                sortOrder: page.sortOrder
-                showFavorites: page.showFavorites
-                onFilterActivated: {
-                    page.activeFilter = filter
-                    page.refresh()
-                }
-                onFilterFavorites: {
-                    page.showFavorites = showFavorites
-                    page.refresh()
-                }
-                onSortOrderToggled: {
-                    page.sortOrder = order
-                    page.refresh()
-                }
-            }
-
-            Item {
-                width: parent.width
-                height: Theme.paddingLarge
-            }
-        }
-
-        delegate: GroupedAssetListDelegate {
-            width: flickable.width
-            rowData: modelData
-            cellSize: page.cellSize
-            assetsPerRow: page.assetsPerRow
-            selectionMode: page.selectionMode
-            selectedAssets: page.selectedAssets
-            onAssetClicked: pageStack.push(Qt.resolvedUrl("AssetDetailPage.qml"), {
-                assetId: assetId,
-                isFavorite: isFavorite,
-                isVideo: isVideo,
-                thumbhash: thumbhash,
-                albumAssets: page.allAssets,
-                currentIndex: assetIndex
-            })
-            onAssetPressAndHold: {
-                if (!page.selectionMode) page.selectionMode = true
-                page.toggleAssetSelection(assetId)
-            }
-            onSubGroupSelectToggled: page.setAssetsSelected(assets, !allSelected)
-        }
-
-        footer: Item {
+    heroFallbackContent: Component {
+        Column {
             width: parent.width
-            height: Theme.paddingSmall
+
+            Row {
+                x: Theme.horizontalPageMargin
+                spacing: Theme.paddingMedium
+
+                Label {
+                    text: model.totalCount === 1 ? qsTrId("placeDetailPage.asset") : qsTrId("placeDetailPage.assets").arg(model.totalCount)
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.secondaryHighlightColor
+                }
+
+                Label {
+                    text: "·"
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.secondaryHighlightColor
+                    visible: page.showDateRange
+                }
+
+                Label {
+                    text: page.dateRange
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.secondaryHighlightColor
+                    visible: page.showDateRange
+                }
+            }
         }
-
-        VerticalScrollDecorator {}
     }
-
-    // Loading
-    LoadingIndicator {
-        anchors {
-            left: flickable.left
-            right: flickable.right
-            bottom: flickable.bottom
-            top: flickable.top
-            topMargin: heroAssetIds.length > 0 ? page.height / 2 : 0
-        }
-        loading: page.loading && allAssets.length === 0
-        //% "Loading assets..."
-        message: qsTrId("placeDetailPage.loading")
-    }
-
-    // Empty state
-    EmptyState {
-        anchors {
-            left: flickable.left
-            right: flickable.right
-            bottom: flickable.bottom
-            top: flickable.top
-            topMargin: heroAssetIds.length > 0 ? page.height / 2 : 0
-        }
-        visible: !page.loading && allAssets.length === 0
-        iconSource: "image://theme/icon-m-location"
-        //% "No assets"
-        message: qsTrId("placeDetailPage.noAssets")
-    }
-
-    SelectionActionBar {
-        id: selectionActionBar
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        visible: page.selectionMode
-        selectedCount: page.selectedAssets.length
-        allAreFavorites: page.allSelectedAreFavorites
-        showArchive: true
-
-        onAddToFavorites: immichApi.toggleFavorite(page.selectedAssets, true)
-        onRemoveFromFavorites: immichApi.toggleFavorite(page.selectedAssets, false)
-        onShare: pageStack.push(Qt.resolvedUrl("SharePage.qml"), {
-            assetIds: page.selectedAssets,
-            shareType: "INDIVIDUAL"
-        })
-        onAddToAlbum: pageStack.push(Qt.resolvedUrl("AlbumPickerPage.qml"), {
-            assetIds: page.selectedAssets
-        })
-        onDownload: {
-            for (var i = 0; i < page.selectedAssets.length; i++) immichApi.downloadAsset(page.selectedAssets[i])
-            page.clearSelection()
-            notification.show(page.selectedAssets.length === 1
-                //% "Downloading asset"
-                ? qsTrId("notification.downloadingAsset")
-                //% "Downloading %1 assets"
-                : qsTrId("notification.downloadingAssets").arg(page.selectedAssets.length))
-        }
-        onDeleteSelected: {
-            var ids = page.selectedAssets.slice()
-            deleteRemorse.execute(ids.length > 1
-                //% "Deleting %1 assets"
-                ? qsTrId("notification.deletingAssets").arg(ids.length)
-                //% "Deleting asset"
-                : qsTrId("notification.deletingAsset"), function() {
-                    immichApi.deleteAssets(page.selectedAssets)
-                    page.clearSelection()
-            })
-        }
-        onMoveToArchive: immichApi.changeAssetVisibility(page.selectedAssets, "archive")
-        onClearSelection: page.clearSelection()
-    }
-
-    RemorsePopup {
-        id: deleteRemorse
-    }
-
-    ScrollToTopButton {
-        targetFlickable: flickable
-        actionBarHeight: selectionActionBar.visible ? selectionActionBar.contentHeight : 0
-        forceHidden: selectionActionBar.activeMenuType !== ""
-    }
-
-    SelectedCountButton {
-        selectedCount: page.selectedAssets.length
-        actionBarHeight: selectionActionBar.visible ? selectionActionBar.contentHeight : 0
-        forceHidden: (selectionActionBar.landscape && selectionActionBar.shown) || selectionActionBar.activeMenuType !== ""
-        onClearSelection: page.clearSelection()
-    }
-
-    NotificationBanner {
-        id: notification
-        anchors.bottom: page.selectionMode ? selectionActionBar.top : parent.bottom
-    }
-
-    Component.onCompleted: page.refresh()
 
     Connections {
         target: immichApi
@@ -403,8 +154,8 @@ Page {
                 if (assetIds.indexOf(updated[i].id) > -1) updated[i].isFavorite = isFavorite
             }
             allAssets = updated.slice()
-            groupedAssets = AssetGroupHelper.buildGroupedAssets(allAssets, assetsPerRow)
-            page.clearSelection()
+            model.setAssets(allAssets)
+            model.clearSelection()
             notification.show(isFavorite ? (updated.length === 1
                 //% "Added asset to favorites"
                 ? qsTrId("notification.addedAssetToFavorites")
@@ -423,7 +174,7 @@ Page {
                 //% "Moved to locked folder"
                 notification.show(qsTrId("notification.movedToLockedFolder"))
             }
-            page.clearSelection()
+            model.clearSelection()
             page.refresh()
         }
         onAssetsDeleted: page.refresh()

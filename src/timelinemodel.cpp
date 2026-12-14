@@ -97,6 +97,9 @@ QString TimelineModel::dayQuerySql(const QString &source) const
 
 QString TimelineModel::catalogSourceSql(QVariantList &binds) const
 {
+    if (m_context == QLatin1String("static")) {
+        return QString();
+    }
     static const QString me = QStringLiteral("(SELECT value FROM sync_meta WHERE key = 'current_user_id')");
 
     const QString dateExpr = m_groupByCreatedAt ? QStringLiteral("COALESCE(%1uploaded_at, %1created_at)") : QStringLiteral("%1created_at");
@@ -311,6 +314,7 @@ void TimelineModel::applyRefresh(const QStringList &days, const QList<int> &coun
     }
     if (selectionChanged) {
         emit selectedCountChanged();
+        markSelectionDirty();
     }
     if (contentChanged || listChanged) {
         bumpDataVersion();
@@ -438,6 +442,7 @@ void TimelineModel::commitDayResults(const QStringList &days, const QList<QList<
     rebuildRows();
     if (selectionChanged) {
         emit selectedCountChanged();
+        markSelectionDirty();
     }
     if (changed) {
         bumpDataVersion();
@@ -463,6 +468,9 @@ void TimelineModel::onCatalogChanged(int mask)
 
 int TimelineModel::catalogChangedMask() const
 {
+    if (m_context == QLatin1String("static")) {
+        return 0;
+    }
     if (m_context == QLatin1String("timeline")) {
         return AssetDatabase::Assets | AssetDatabase::Stacks | AssetDatabase::Partners | AssetDatabase::LocalAssets | AssetDatabase::Users;
     }
@@ -635,6 +643,7 @@ void TimelineModel::toggleSelection(int bucketIndex, int assetIndex)
         m_selectedIds.insert(assetId);
     }
     emit selectedCountChanged();
+    markSelectionDirty();
 }
 
 void TimelineModel::setSelectionForAssets(const QStringList &assetIds, bool selected)
@@ -652,6 +661,7 @@ void TimelineModel::setSelectionForAssets(const QStringList &assetIds, bool sele
     }
     if (changed) {
         emit selectedCountChanged();
+        markSelectionDirty();
     }
 }
 
@@ -672,6 +682,7 @@ void TimelineModel::clearSelection()
 {
     m_selectedIds.clear();
     emit selectedCountChanged();
+    markSelectionDirty();
 }
 
 QStringList TimelineModel::getSelectedAssetIds() const
@@ -684,21 +695,27 @@ bool TimelineModel::isAssetSelected(const QString &assetId) const
     return m_selectedIds.contains(assetId);
 }
 
+const TimelineAsset *TimelineModel::assetById(const QString &id) const
+{
+    auto it = m_assetIndex.find(id);
+    if (it == m_assetIndex.end())
+        return nullptr;
+    const int b = it.value().first;
+    const int a = it.value().second;
+    if (b < 0 || b >= m_buckets.size() || a < 0 || a >= m_buckets.at(b).assets.size())
+        return nullptr;
+    return &m_buckets.at(b).assets.at(a);
+}
+
 bool TimelineModel::areAllSelectedFavorites() const
 {
     if (m_selectedIds.isEmpty())
         return false;
 
     for (const QString &assetId : m_selectedIds) {
-        auto it = m_assetIndex.find(assetId);
-        if (it != m_assetIndex.end()) {
-            int bucketIdx = it.value().first;
-            int assetIdx = it.value().second;
-            if (bucketIdx < m_buckets.size() && assetIdx < m_buckets.at(bucketIdx).assets.size()) {
-                if (!m_buckets.at(bucketIdx).assets.at(assetIdx).isFavorite)
-                    return false;
-            }
-        }
+        const TimelineAsset *asset = assetById(assetId);
+        if (asset && !asset->isFavorite)
+            return false;
     }
     return true;
 }
@@ -706,15 +723,9 @@ bool TimelineModel::areAllSelectedFavorites() const
 bool TimelineModel::areAnySelectedFavorites() const
 {
     for (const QString &assetId : m_selectedIds) {
-        auto it = m_assetIndex.find(assetId);
-        if (it != m_assetIndex.end()) {
-            int bucketIdx = it.value().first;
-            int assetIdx = it.value().second;
-            if (bucketIdx < m_buckets.size() && assetIdx < m_buckets.at(bucketIdx).assets.size()) {
-                if (m_buckets.at(bucketIdx).assets.at(assetIdx).isFavorite)
-                    return true;
-            }
-        }
+        const TimelineAsset *asset = assetById(assetId);
+        if (asset && asset->isFavorite)
+            return true;
     }
     return false;
 }
@@ -722,15 +733,9 @@ bool TimelineModel::areAnySelectedFavorites() const
 bool TimelineModel::isAnySelectedAStack() const
 {
     for (const QString &assetId : m_selectedIds) {
-        auto it = m_assetIndex.find(assetId);
-        if (it != m_assetIndex.end()) {
-            int bucketIdx = it.value().first;
-            int assetIdx = it.value().second;
-            if (bucketIdx < m_buckets.size() && assetIdx < m_buckets.at(bucketIdx).assets.size()) {
-                if (!m_buckets.at(bucketIdx).assets.at(assetIdx).stackId.isEmpty())
-                    return true;
-            }
-        }
+        const TimelineAsset *asset = assetById(assetId);
+        if (asset && !asset->stackId.isEmpty())
+            return true;
     }
     return false;
 }
@@ -741,23 +746,39 @@ bool TimelineModel::hasSelectedOtherOwner() const
         return false;
 
     for (const QString &assetId : m_selectedIds) {
-        auto it = m_assetIndex.find(assetId);
-        if (it != m_assetIndex.end()) {
-            int bucketIdx = it.value().first;
-            int assetIdx = it.value().second;
-            if (bucketIdx < m_buckets.size() && assetIdx < m_buckets.at(bucketIdx).assets.size()) {
-                const QString &ownerId = m_buckets.at(bucketIdx).assets.at(assetIdx).ownerId;
-                if (!ownerId.isEmpty() && ownerId != m_userId)
-                    return true;
-            }
-        }
+        const TimelineAsset *asset = assetById(assetId);
+        if (asset && !asset->ownerId.isEmpty() && asset->ownerId != m_userId)
+            return true;
     }
     return false;
+}
+
+QVariantMap TimelineModel::selectionSummary() const
+{
+    if (m_selectionSummaryDirty) {
+        QVariantMap summary;
+        summary[QStringLiteral("allFavorites")] = areAllSelectedFavorites();
+        summary[QStringLiteral("anyFavorite")] = areAnySelectedFavorites();
+        summary[QStringLiteral("anyStack")] = isAnySelectedAStack();
+        summary[QStringLiteral("otherOwner")] = hasSelectedOtherOwner();
+        summary[QStringLiteral("hasLocal")] = hasSelectedLocal();
+        summary[QStringLiteral("hasRemote")] = hasSelectedRemote();
+        m_selectionSummary = summary;
+        m_selectionSummaryDirty = false;
+    }
+    return m_selectionSummary;
+}
+
+void TimelineModel::markSelectionDirty()
+{
+    m_selectionSummaryDirty = true;
+    emit selectionSummaryChanged();
 }
 
 void TimelineModel::setUserId(const QString &userId)
 {
     m_userId = userId;
+    markSelectionDirty();
 }
 
 void TimelineModel::setBackupManager(BackupManager *backupManager)
@@ -959,6 +980,10 @@ void TimelineModel::fetchBuckets()
     }
     m_everFetched = true;
     setLoading(true);
+    if (m_context == QLatin1String("static")) {
+        rebuildStaticBuckets();
+        return;
+    }
     if (m_bucketQueryInFlight) {
         m_refetchPending = true;
         return;
@@ -997,6 +1022,152 @@ void TimelineModel::fetchBuckets()
     QMetaObject::invokeMethod(m_worker, "refresh", Qt::QueuedConnection, Q_ARG(quint64, m_inflightBucketGen), Q_ARG(QString, bucketQuerySql(source)), Q_ARG(QString, dayQuerySql(source)), Q_ARG(QVariantList, binds), Q_ARG(QStringList, reloadDays), Q_ARG(int, preloadBudget));
 }
 
+static QString durationToMsString(const QVariant &duration)
+{
+    if (duration.type() != QVariant::String) {
+        return duration.isValid() ? duration.toString() : QString();
+    }
+    const QString text = duration.toString();
+    const QStringList parts = text.split(QLatin1Char(':'));
+    if (parts.size() < 2 || parts.size() > 3) {
+        return text;
+    }
+    bool ok = true;
+    qint64 ms = 0;
+    int i = 0;
+    if (parts.size() == 3) {
+        ms += parts.at(i++).toLongLong(&ok) * 3600000;
+        if (ok) {
+            ms += parts.at(i++).toLongLong(&ok) * 60000;
+        }
+    } else {
+        ms += parts.at(i++).toLongLong(&ok) * 60000;
+    }
+    if (!ok) {
+        return text;
+    }
+    const QString sec = parts.at(i);
+    const int dot = sec.indexOf(QLatin1Char('.'));
+    ms += (dot < 0 ? sec : sec.left(dot)).toLongLong(&ok) * 1000;
+    if (!ok) {
+        return text;
+    }
+    if (dot >= 0) {
+        QString frac = sec.mid(dot + 1);
+        frac.truncate(6);
+        while (frac.size() < 6) {
+            frac.append(QLatin1Char('0'));
+        }
+        ms += frac.left(3).toLongLong();
+    }
+    return QString::number(ms);
+}
+
+void TimelineModel::setAssets(const QVariantList &assets)
+{
+    m_staticAssets = assets;
+    rebuildStaticBuckets();
+}
+
+void TimelineModel::rebuildStaticBuckets()
+{
+    const bool favoritesOnly = m_queryParams.value(QStringLiteral("isFavorite")).toBool();
+
+    QList<QPair<TimelineAsset, QString>> parsed;
+    parsed.reserve(m_staticAssets.size());
+    for (const QVariant &v : m_staticAssets) {
+        const QVariantMap map = v.toMap();
+        TimelineAsset asset;
+        asset.id = map.value(QStringLiteral("id")).toString();
+        if (asset.id.isEmpty()) {
+            continue;
+        }
+        asset.isFavorite = map.value(QStringLiteral("isFavorite")).toBool();
+        if (favoritesOnly && !asset.isFavorite) {
+            continue;
+        }
+        asset.type = map.value(QStringLiteral("type")).toString();
+        asset.thumbhash = map.value(QStringLiteral("thumbhash")).toString();
+        asset.livePhotoVideoId = map.value(QStringLiteral("livePhotoVideoId")).toString();
+        asset.ownerId = map.value(QStringLiteral("ownerId")).toString();
+        asset.name = map.value(QStringLiteral("originalFileName")).toString();
+        const QVariant stack = map.value(QStringLiteral("stack"));
+        if (stack.type() == QVariant::Map) {
+            const QVariantMap stackMap = stack.toMap();
+            asset.stackId = stackMap.value(QStringLiteral("id")).toString();
+            asset.stackAssetCount = stackMap.value(QStringLiteral("assetCount")).toInt();
+        } else {
+            asset.stackId = map.value(QStringLiteral("stackId")).toString();
+            asset.stackAssetCount = 0;
+        }
+        asset.duration = durationToMsString(map.value(QStringLiteral("duration")));
+
+        QString dateStr;
+        const QStringList keys = m_groupByCreatedAt
+            ? QStringList() << QStringLiteral("createdAt") << QStringLiteral("fileCreatedAt") << QStringLiteral("localDateTime")
+            : QStringList() << QStringLiteral("localDateTime") << QStringLiteral("fileCreatedAt") << QStringLiteral("createdAt");
+        for (const QString &key : keys) {
+            dateStr = map.value(key).toString();
+            if (!dateStr.isEmpty()) {
+                break;
+            }
+        }
+        const QDateTime dt = QDateTime::fromString(dateStr, Qt::ISODate).toLocalTime();
+        if (!dt.isValid()) {
+            continue;
+        }
+        asset.createdAt = dt;
+        parsed.append(qMakePair(asset, dt.date().toString(QStringLiteral("yyyy-MM-dd"))));
+    }
+
+    const bool desc = sortDescending();
+    std::stable_sort(parsed.begin(), parsed.end(), [desc](const QPair<TimelineAsset, QString> &a, const QPair<TimelineAsset, QString> &b) {
+        return desc ? a.first.createdAt > b.first.createdAt : a.first.createdAt < b.first.createdAt;
+    });
+
+    QList<TimelineBucket> merged;
+    for (const auto &p : parsed) {
+        if (merged.isEmpty() || merged.last().timeBucket != p.second) {
+            merged.append(makeBucket(p.second, 0));
+            merged.last().loaded = true;
+        }
+        merged.last().assets.append(p.first);
+    }
+    for (TimelineBucket &bucket : merged) {
+        bucket.count = bucket.assets.size();
+    }
+
+    QSet<QString> oldAssetIds;
+    for (const TimelineBucket &bucket : m_buckets) {
+        for (const TimelineAsset &asset : bucket.assets) {
+            oldAssetIds.insert(asset.id);
+        }
+    }
+    const bool listChanged = merged.size() != m_buckets.size();
+    m_buckets = merged;
+
+    rebuildAssetIndex();
+    bool selectionChanged = false;
+    for (const QString &id : oldAssetIds) {
+        if (!m_assetIndex.contains(id) && m_selectedIds.remove(id)) {
+            selectionChanged = true;
+        }
+    }
+    recomputeTotals();
+    rebuildRows();
+    if (listChanged) {
+        emit bucketCountChanged();
+    }
+    if (selectionChanged) {
+        markSelectionDirty();
+        emit selectedCountChanged();
+    }
+    bumpDataVersion();
+    setLoading(false);
+    emit bucketsLoaded();
+    updateHeroIds();
+}
+
 void TimelineModel::markBucketLoadFailed(int bucketIndex)
 {
     TimelineBucket &bucket = m_buckets[bucketIndex];
@@ -1029,6 +1200,7 @@ void TimelineModel::clear()
     emit bucketCountChanged();
     emit totalCountChanged();
     emit selectedCountChanged();
+    markSelectionDirty();
     updateHeroIds();
 }
 
@@ -1048,13 +1220,10 @@ void TimelineModel::removeLocalFiles(const QStringList &paths)
 
     AssetDatabase *db = AssetDatabase::instance();
     if (db) {
-        QSqlQuery q(db->db());
-        q.prepare(QStringLiteral("DELETE FROM local_asset WHERE path = ?"));
-        for (const QString &path : paths) {
-            q.addBindValue(path);
-            q.exec();
-            q.finish();
-        }
+        QSqlDatabase conn = db->db();
+        conn.transaction();
+        db->execForEach(conn, QStringLiteral("DELETE FROM local_asset WHERE path = ?"), paths);
+        conn.commit();
         db->notifyChanged(AssetDatabase::LocalAssets);
     }
 }
@@ -1076,16 +1245,9 @@ QStringList TimelineModel::getSelectedLocalPaths() const
 {
     QStringList paths;
     for (const QString &id : m_selectedIds) {
-        auto it = m_assetIndex.find(id);
-        if (it == m_assetIndex.end())
-            continue;
-        const int b = it.value().first;
-        const int a = it.value().second;
-        if (b >= 0 && b < m_buckets.size() && a >= 0 && a < m_buckets.at(b).assets.size()) {
-            const TimelineAsset &asset = m_buckets.at(b).assets.at(a);
-            if (asset.isLocal) {
-                paths.append(asset.localPath);
-            }
+        const TimelineAsset *asset = assetById(id);
+        if (asset && asset->isLocal) {
+            paths.append(asset->localPath);
         }
     }
     return paths;
@@ -1095,17 +1257,9 @@ QStringList TimelineModel::getSelectedRemoteIds() const
 {
     QStringList ids;
     for (const QString &id : m_selectedIds) {
-        auto it = m_assetIndex.find(id);
-        if (it == m_assetIndex.end()) {
+        const TimelineAsset *asset = assetById(id);
+        if (!asset || !asset->isLocal) {
             ids.append(id);
-            continue;
-        }
-        const int b = it.value().first;
-        const int a = it.value().second;
-        if (b >= 0 && b < m_buckets.size() && a >= 0 && a < m_buckets.at(b).assets.size()) {
-            if (!m_buckets.at(b).assets.at(a).isLocal) {
-                ids.append(id);
-            }
         }
     }
     return ids;
@@ -1114,12 +1268,8 @@ QStringList TimelineModel::getSelectedRemoteIds() const
 bool TimelineModel::hasSelectedLocal() const
 {
     for (const QString &id : m_selectedIds) {
-        auto it = m_assetIndex.find(id);
-        if (it == m_assetIndex.end())
-            continue;
-        const int b = it.value().first;
-        const int a = it.value().second;
-        if (b >= 0 && b < m_buckets.size() && a >= 0 && a < m_buckets.at(b).assets.size() && m_buckets.at(b).assets.at(a).isLocal) {
+        const TimelineAsset *asset = assetById(id);
+        if (asset && asset->isLocal) {
             return true;
         }
     }
@@ -1129,13 +1279,8 @@ bool TimelineModel::hasSelectedLocal() const
 bool TimelineModel::hasSelectedRemote() const
 {
     for (const QString &id : m_selectedIds) {
-        auto it = m_assetIndex.find(id);
-        if (it == m_assetIndex.end()) {
-            return true;
-        }
-        const int b = it.value().first;
-        const int a = it.value().second;
-        if (b < 0 || b >= m_buckets.size() || a < 0 || a >= m_buckets.at(b).assets.size() || !m_buckets.at(b).assets.at(a).isLocal) {
+        const TimelineAsset *asset = assetById(id);
+        if (!asset || !asset->isLocal) {
             return true;
         }
     }
@@ -1248,6 +1393,7 @@ void TimelineModel::bumpDataVersion()
 {
     ++m_dataVersion;
     emit renderDataChanged();
+    markSelectionDirty();
 }
 
 qreal TimelineModel::assetRowsHeight(int count) const
@@ -1449,6 +1595,27 @@ void TimelineModel::invalidateRowCaches(int bucketIndex)
     for (int r = bucket.rowStart; r >= 0 && r <= bucket.rowEnd && r < m_rows.size(); ++r) {
         m_rows[r].cachedAssets.clear();
         m_rows[r].contentKeyValid = false;
+    }
+}
+
+void TimelineModel::requestVisibleLoads(qreal top, qreal bottom)
+{
+    if (m_rows.isEmpty())
+        return;
+    const int first = firstRowAtY(top);
+    const int last = lastRowAtY(bottom);
+    if (last < first)
+        return;
+    QSet<int> seen;
+    for (int r = first; r <= last; ++r) {
+        const RenderRow &row = m_rows.at(r);
+        if (row.bucketIndex < 0 || seen.contains(row.bucketIndex))
+            continue;
+        seen.insert(row.bucketIndex);
+        const TimelineBucket &bucket = m_buckets.at(row.bucketIndex);
+        if (!bucket.loaded || bucket.stale) {
+            requestBucketLoad(row.bucketIndex);
+        }
     }
 }
 

@@ -1,5 +1,6 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
+import QtFeedback 5.0
 
 SilicaFlickable {
     id: grid
@@ -52,20 +53,7 @@ SilicaFlickable {
     }
 
     function updateVisibleLoads() {
-        if (!assetModel || assetModel.renderRowCount <= 0) return
-        var first = assetModel.firstRowAtY(modelViewTop)
-        var last = assetModel.lastRowAtY(modelViewBottom)
-        if (last < first) return
-        var seen = {}
-        for (var r = first; r <= last; ++r) {
-            var row = assetModel.renderRowAt(r)
-            if (row.bucketIndex === undefined || row.bucketIndex < 0) continue
-            if (seen[row.bucketIndex]) continue
-            seen[row.bucketIndex] = true
-            if (row.needsLoad) {
-                assetModel.requestBucketLoad(row.bucketIndex)
-            }
-        }
+        if (assetModel) assetModel.requestVisibleLoads(modelViewTop, modelViewBottom)
     }
 
     function resetScroll() {
@@ -153,17 +141,22 @@ SilicaFlickable {
     contentWidth: width
     pixelAligned: true
 
+    ThemeEffect {
+        id: selectionFeedback
+        effect: ThemeEffect.Press
+    }
+
     onAssetModelChanged: {
         syncGeometry()
         feedViewport()
+        updateVisibleLoads()
     }
     onActiveColumnsChanged: syncGeometry()
     onActiveCellSizeChanged: syncGeometry()
     onColumnsChanged: pinchColumns = -1
-    onContentYChanged: {
-        feedViewport()
-        updateVisibleLoads()
-    }
+    onContentYChanged: feedViewport()
+    onFirstVisibleRowChanged: updateVisibleLoads()
+    onLastVisibleRowChanged: updateVisibleLoads()
     onHeightChanged: {
         feedViewport()
         updateVisibleLoads()
@@ -327,40 +320,41 @@ SilicaFlickable {
                         visible: inWindow && row && row.type === 2
 
                         Repeater {
-                            model: (inWindow && row && row.type === 2) ? poolItem.rowAssets : null
+                            model: (inWindow && row && row.type === 2) ? grid.activeColumns : 0
 
                             AssetGridItem {
                                 id: gridItem
+                                property var a: (poolItem.rowAssets && index < poolItem.rowAssets.length) ? poolItem.rowAssets[index] : null
+                                visible: a !== null
                                 width: grid.activeCellSize
                                 height: grid.activeCellSize
-                                assetId: modelData.id
-                                isFavorite: modelData.isFavorite
-                                isSelected: {
-                                    grid.assetModel.selectedCount
-                                    return grid.assetModel.isAssetSelected(modelData.id)
-                                }
-                                isVideo: modelData.type === "VIDEO"
-                                isLocal: modelData.isLocal || false
-                                localPath: modelData.localPath || ""
-                                assetIndex: modelData.assetIndex
-                                thumbhash: modelData.thumbhash || ""
-                                duration: modelData.duration || ""
-                                stackId: modelData.stackId || ""
-                                stackAssetCount: modelData.stackAssetCount || 0
-                                livePhotoVideoId: modelData.livePhotoVideoId || ""
-                                isHighlighted: grid.highlightAssetId === modelData.id
+                                assetId: a ? a.id : ""
+                                isFavorite: a ? a.isFavorite : false
+                                isSelected: a !== null && (grid.assetModel.selectedCount, grid.assetModel.isAssetSelected(a.id))
+                                isVideo: a ? a.type === "VIDEO" : false
+                                isLocal: a ? (a.isLocal || false) : false
+                                localPath: a ? (a.localPath || "") : ""
+                                assetIndex: a ? a.assetIndex : -1
+                                thumbhash: a ? (a.thumbhash || "") : ""
+                                duration: a ? (a.duration || "") : ""
+                                stackId: a ? (a.stackId || "") : ""
+                                stackAssetCount: a ? (a.stackAssetCount || 0) : 0
+                                livePhotoVideoId: a ? (a.livePhotoVideoId || "") : ""
+                                isHighlighted: a !== null && grid.highlightAssetId === a.id
+                                feedbackEffect: selectionFeedback
 
                                 onClicked: {
+                                    if (!a) return
                                     if (grid.assetModel.selectedCount > 0) {
-                                        grid.assetModel.toggleSelection(row.bucketIndex, modelData.assetIndex)
-                                    } else if (modelData.isLocal) {
-                                        grid.localAssetClicked(grid.assetModel.globalIndexForAssetId(modelData.id))
+                                        grid.assetModel.toggleSelection(row.bucketIndex, a.assetIndex)
+                                    } else if (a.isLocal) {
+                                        grid.localAssetClicked(grid.assetModel.globalIndexForAssetId(a.id))
                                     } else {
-                                        grid.assetClicked(modelData.id, gridItem.isFavorite, modelData.type === "VIDEO", modelData.thumbhash || "", grid.assetModel.globalIndexForAssetId(modelData.id), modelData.stackId || "", modelData.stackAssetCount || 0)
+                                        grid.assetClicked(a.id, gridItem.isFavorite, a.type === "VIDEO", a.thumbhash || "", grid.assetModel.globalIndexForAssetId(a.id), a.stackId || "", a.stackAssetCount || 0)
                                     }
                                 }
-                                onPressAndHold: grid.assetModel.toggleSelection(row.bucketIndex, modelData.assetIndex)
-                                onAddToSelection: grid.assetModel.toggleSelection(row.bucketIndex, modelData.assetIndex)
+                                onPressAndHold: if (a) grid.assetModel.toggleSelection(row.bucketIndex, a.assetIndex)
+                                onAddToSelection: if (a) grid.assetModel.toggleSelection(row.bucketIndex, a.assetIndex)
                             }
                         }
                     }
@@ -385,8 +379,6 @@ SilicaFlickable {
                                 x: (tileIndex % Math.max(1, grid.activeColumns)) * grid.activeCellSize
                                 y: Math.floor(tileIndex / Math.max(1, grid.activeColumns)) * grid.activeCellSize
                                 color: Theme.rgba(Theme.highlightBackgroundColor, 0.06)
-                                border.width: 1
-                                border.color: Theme.rgba(Theme.primaryColor, 0.03)
                             }
                         }
 

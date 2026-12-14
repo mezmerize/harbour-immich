@@ -348,12 +348,12 @@ Page {
         anchors.bottom: parent.bottom
 
         selectedCount: timelineModel.selectedCount
-        allAreFavorites: timelineModel.selectedCount > 0 && timelineModel.areAllSelectedFavorites()
-        hasAnyFavorites: timelineModel.selectedCount > 0 && timelineModel.areAnySelectedFavorites()
-        canStack: timelineModel.selectedCount > 1 && !timelineModel.isAnySelectedAStack() && !timelineModel.hasSelectedOtherOwner()
-        hasSelectedOtherOwner: timelineModel.selectedCount > 0 && timelineModel.hasSelectedOtherOwner()
-        selectionHasLocal: timelineModel.selectedCount > 0 && timelineModel.hasSelectedLocal()
-        selectionHasRemote: timelineModel.selectedCount > 0 && timelineModel.hasSelectedRemote()
+        allAreFavorites: timelineModel.selectedCount > 0 && timelineModel.selectionSummary.allFavorites
+        hasAnyFavorites: timelineModel.selectedCount > 0 && timelineModel.selectionSummary.anyFavorite
+        canStack: timelineModel.selectedCount > 1 && !timelineModel.selectionSummary.anyStack && !timelineModel.selectionSummary.otherOwner
+        hasSelectedOtherOwner: timelineModel.selectedCount > 0 && timelineModel.selectionSummary.otherOwner
+        selectionHasLocal: timelineModel.selectedCount > 0 && timelineModel.selectionSummary.hasLocal
+        selectionHasRemote: timelineModel.selectedCount > 0 && timelineModel.selectionSummary.hasRemote
         showArchive: true
 
         onStackSelected: {
@@ -410,22 +410,14 @@ Page {
                 immichApi.downloadAsset(selectedIds[i])
             }
             timelineModel.clearSelection()
-            notification.show(selectedIds.length === 1
-                //% "Downloading asset"
-                ? qsTrId("notification.downloadingAsset")
-                //% "Downloading %1 assets"
-                : qsTrId("notification.downloadingAssets").arg(selectedIds.length))
+            notification.show(TimelineHelper.downloadingNotification(selectedIds.length))
         }
         onDeleteSelected: {
             var remoteIds = timelineModel.getSelectedRemoteIds()
             var localPaths = timelineModel.getSelectedLocalPaths()
             var total = remoteIds.length + localPaths.length
             if (total === 0) return
-            deleteRemorse.execute(total === 1
-                //% "Deleting asset"
-                ? qsTrId("notification.deletingAsset")
-                //% "Deleting %1 assets"
-                : qsTrId("notification.deletingAssets").arg(total), function() {
+            deleteRemorse.execute(TimelineHelper.deletingNotification(total), function() {
                     if (remoteIds.length > 0) {
                         immichApi.deleteAssets(remoteIds)
                     }

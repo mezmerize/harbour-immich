@@ -1,9 +1,8 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
-import QtFeedback 5.0
 
 BackgroundItem {
-    id: item
+    id: gridItem
 
     property string assetId
     property bool isFavorite
@@ -19,11 +18,8 @@ BackgroundItem {
     property string livePhotoVideoId: ""
     property int imageSize: Math.max(64, Math.ceil(Math.max(width, height) * Theme.pixelRatio))
     property bool isHighlighted: false
-    property bool currentBackupState: false
-
-    function syncBackupState() {
-        currentBackupState = !isLocal && assetId && backupManager.isAssetBackedUp(assetId)
-    }
+    property QtObject feedbackEffect: null
+    property bool highlightRunning: false
 
     function formatDuration(dur) {
         var ms = Number(dur)
@@ -36,27 +32,13 @@ BackgroundItem {
         return m + ":" + (s < 10 ? "0" : "") + s
     }
 
-    Component.onCompleted: {
-        syncBackupState()
-        if (isHighlighted) {
-            highlightAnim.start()
-        }
-    }
-
-    ThemeEffect {
-        id: selectionFeedback
-        effect: ThemeEffect.Press
-    }
-
     signal addToSelection()
 
     onIsSelectedChanged: {
-        if (isSelected) {
-            selectionFeedback.play()
+        if (isSelected && feedbackEffect) {
+            feedbackEffect.play()
         }
     }
-
-    onAssetIdChanged:  syncBackupState()
 
     Image {
         id: thumbhashImage
@@ -88,17 +70,26 @@ BackgroundItem {
             visible: thumbnail.status === Image.Loading && !thumbhash
         }
 
-        LoadingIndicator {
+        Loader {
             anchors.centerIn: parent
-            loading: thumbnail.status === Image.Loading && !thumbhash
-            useMonochrome: true
+            active: thumbnail.status === Image.Loading && !thumbhash
+            sourceComponent: Component {
+                LoadingIndicator {
+                    loading: true
+                    useMonochrome: true
+                }
+            }
         }
 
-        Icon {
+        Loader {
             anchors.centerIn: parent
-            source: isVideo ? "image://theme/icon-m-video" : "image://theme/icon-m-image"
-            visible: thumbnail.status === Image.Error && !thumbhash
-            opacity: 0.3
+            active: thumbnail.status === Image.Error && !thumbhash
+            sourceComponent: Component {
+                Icon {
+                    source: gridItem.isVideo ? "image://theme/icon-m-video" : "image://theme/icon-m-image"
+                    opacity: 0.3
+                }
+            }
         }
     }
 
@@ -110,32 +101,37 @@ BackgroundItem {
         z: 10
     }
 
-    Rectangle {
+    // Video duration bar
+    Loader {
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.right: parent.right
-        height: durationRow.height + Theme.paddingSmall
-        color: Theme.rgba(Theme.highlightDimmerColor, 0.8)
-        visible: isVideo
+        active: gridItem.isVideo
+        sourceComponent: Component {
+            Rectangle {
+                height: durationRow.height + Theme.paddingSmall
+                color: Theme.rgba(Theme.highlightDimmerColor, 0.8)
 
-        Row {
-            id: durationRow
-            anchors.centerIn: parent
-            spacing: Theme.paddingSmall / 2
+                Row {
+                    id: durationRow
+                    anchors.centerIn: parent
+                    spacing: Theme.paddingSmall / 2
 
-            Icon {
-                source: "image://theme/icon-m-play"
-                width: Theme.iconSizeExtraSmall
-                height: Theme.iconSizeExtraSmall
-                anchors.verticalCenter: parent.verticalCenter
-            }
+                    Icon {
+                        source: "image://theme/icon-m-play"
+                        width: Theme.iconSizeExtraSmall
+                        height: Theme.iconSizeExtraSmall
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
 
-            Label {
-                text: formatDuration(duration)
-                font.pixelSize: Theme.fontSizeTiny
-                color: Theme.primaryColor
-                visible: text !== ""
-                anchors.verticalCenter: parent.verticalCenter
+                    Label {
+                        text: gridItem.formatDuration(gridItem.duration)
+                        font.pixelSize: Theme.fontSizeTiny
+                        color: Theme.primaryColor
+                        visible: text !== ""
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+                }
             }
         }
     }
@@ -182,7 +178,7 @@ BackgroundItem {
         width: Theme.iconSizeSmall
         height: Theme.iconSizeSmall
         source: "image://theme/icon-m-cloud-download"
-        visible: !isLocal && item.currentBackupState && settingsManager.backupEnabled && settingsManager.backupShowStatusIcon
+        visible: !isLocal && settingsManager.backupEnabled && settingsManager.backupShowStatusIcon && assetId !== "" && (backupManager.backupStatusVersion, backupManager.isAssetBackedUp(assetId))
     }
 
     // Local-only asset indicator
@@ -198,34 +194,40 @@ BackgroundItem {
     }
 
     // Highlight overlay for scroll-to-asset
-    Rectangle {
-        id: highlightOverlay
+    Loader {
+        id: highlightLoader
         anchors.fill: parent
-        color: Theme.rgba(Theme.highlightBackgroundColor, 0.2)
-        border.width: 2
-        border.color: Theme.highlightColor
-        opacity: 0
         z: 15
+        active: gridItem.isHighlighted || gridItem.highlightRunning
+        sourceComponent: Component {
+            Rectangle {
+                id: highlightOverlay
+                color: Theme.rgba(Theme.highlightBackgroundColor, 0.2)
+                border.width: 2
+                border.color: Theme.highlightColor
+                opacity: 0
 
-        SequentialAnimation {
-            id: highlightAnim
-            loops: 2
-            NumberAnimation { target: highlightOverlay; property: "opacity"; from: 0; to: 1; duration: 300; easing.type: Easing.OutQuad }
-            NumberAnimation { target: highlightOverlay; property: "opacity"; from: 1; to: 0; duration: 500; easing.type: Easing.InQuad }
+                function startAnim() { highlightAnim.start() }
+                function stopAnim() { highlightAnim.stop(); opacity = 0 }
+
+                SequentialAnimation {
+                    id: highlightAnim
+                    loops: 2
+                    onRunningChanged: gridItem.highlightRunning = running
+                    NumberAnimation { target: highlightOverlay; property: "opacity"; from: 0; to: 1; duration: 300; easing.type: Easing.OutQuad }
+                    NumberAnimation { target: highlightOverlay; property: "opacity"; from: 1; to: 0; duration: 500; easing.type: Easing.InQuad }
+                }
+            }
         }
+        onLoaded: if (gridItem.isHighlighted) item.startAnim()
     }
 
     onIsHighlightedChanged: {
+        if (!highlightLoader.item) return
         if (isHighlighted) {
-            highlightAnim.start()
+            highlightLoader.item.startAnim()
         } else {
-            highlightAnim.stop()
-            highlightOverlay.opacity = 0
+            highlightLoader.item.stopAnim()
         }
-    }
-
-    Connections {
-        target: backupManager
-        onBackupStatusChanged: item.syncBackupState()
     }
 }

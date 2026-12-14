@@ -138,12 +138,14 @@ class TimelineModel : public QObject
     Q_PROPERTY(int layoutVersion READ layoutVersion NOTIFY renderLayoutChanged)
     Q_PROPERTY(int dataVersion READ dataVersion NOTIFY renderDataChanged)
     Q_PROPERTY(QStringList heroAssetIds READ heroAssetIds NOTIFY heroAssetIdsChanged)
+    Q_PROPERTY(QVariantMap selectionSummary READ selectionSummary NOTIFY selectionSummaryChanged)
 
 public:
     explicit TimelineModel(QObject *parent = nullptr);
     ~TimelineModel() override;
 
     Q_INVOKABLE void fetchBuckets();
+    Q_INVOKABLE void setAssets(const QVariantList &assets);
 
     // Bucket management
     Q_INVOKABLE bool isBucketLoaded(int bucketIndex) const;
@@ -172,6 +174,9 @@ public:
     Q_INVOKABLE bool hasSelectedLocal() const;
     Q_INVOKABLE bool hasSelectedRemote() const;
 
+    QVariantMap selectionSummary() const;
+    const TimelineAsset *assetById(const QString &id) const;
+
     void setBackupManager(BackupManager *backupManager);
     Q_INVOKABLE void removeLocalFiles(const QStringList &paths);
 
@@ -191,6 +196,7 @@ public:
     Q_INVOKABLE int globalIndexForAssetId(const QString &assetId) const;
 
     Q_INVOKABLE void setViewport(qreal top, qreal height);
+    Q_INVOKABLE void requestVisibleLoads(qreal top, qreal bottom);
 
     // Properties
     int totalCount() const;
@@ -239,6 +245,7 @@ signals:
     void renderDataChanged();
     void heroAssetIdsChanged();
     void layoutShifted(qreal dy);
+    void selectionSummaryChanged();
 
 private:
     void onRefreshReady(quint64 gen, const QStringList &days, const QList<int> &counts, const QStringList &loadedDays, const QList<QList<TimelineAsset>> &assets, const QStringList &failedDays, bool ok);
@@ -320,6 +327,12 @@ private:
     void invalidateRowCaches(int bucketIndex);
     void bumpLayoutVersion();
     void bumpDataVersion();
+    void markSelectionDirty();
+    void rebuildStaticBuckets();
+
+    QVariantList m_staticAssets;
+    mutable QVariantMap m_selectionSummary;
+    mutable bool m_selectionSummaryDirty = true;
 };
 
 #endif

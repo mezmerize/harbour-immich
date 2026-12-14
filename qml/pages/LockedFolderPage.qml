@@ -1,10 +1,9 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
-import harbour.immich.models 1.0
 import "../components"
 import "../components/TimelineHelper.js" as TimelineHelper
 
-Page {
+TimelineAssetPage {
     id: page
 
     property bool authenticated: false
@@ -15,32 +14,29 @@ Page {
     property bool creatingPin: false
     property string firstPin: ""
 
-    property int assetsPerRow: isPortrait ? settingsManager.assetsPerRow : (settingsManager.assetsPerRow * 2)
-    property real cellSize: width / assetsPerRow
-    property string activeFilter: "taken"
-    property string sortOrder: "desc"
-    property bool showFavorites: false
-    property string contextId: "locked"
-    property var queryParams: ({"order": sortOrder})
-    readonly property var heroAssetIds: lockedModel.heroAssetIds
+    contextId: "locked"
+    autoRefresh: false
+    isLockedFolderPage: true
+    gridVisible: authenticated
+    selectionBarVisible: authenticated && model.selectedCount > 0
+    emptyVisible: authenticated && !model.loading && model.totalCount === 0
+    loadingIndicatorActive: authenticated && model.loading && model.bucketCount === 0
+    chromeForceHidden: !authenticated
+    notifyFavorites: false
+    notifyDeleted: false
+    notifyVisibility: false
+    notifyErrors: false
+    assetDetailExtraProps: { "isLockedAsset": true }
 
-    TimelineModel {
-        id: lockedModel
-        context: page.contextId
-        queryParams: page.queryParams
-    }
-
-    function loadLockedAssets() {
-        bucketsList.resetScroll()
-        lockedModel.clear()
-        lockedModel.setLoading(true)
-        var showCreatedAt = page.activeFilter === "created"
-        lockedModel.setGroupByCreatedAt(showCreatedAt)
-        var params = {"order": sortOrder}
-        if (showFavorites) params["isFavorite"] = true
-        queryParams = params
-        lockedModel.fetchBuckets()
-    }
+    //% "Locked Folder"
+    pageTitle: qsTrId("lockedFolderPage.lockedFolder")
+    //% "Loading locked folder assets..."
+    loadingMessage: qsTrId("lockedFolderPage.loading")
+    //% "Locked folder is empty"
+    emptyMessage: qsTrId("lockedFolderPage.noAssets")
+    //% "Photos and videos in the locked folder are hidden and won't show up as you browse or search your library"
+    emptyHint: qsTrId("lockedFolderPage.noAssetsInfo")
+    emptyIconSource: "image://theme/icon-m-device-lock"
 
     function pinEntryLabel() {
         if (loadingStatus) return ""
@@ -56,20 +52,67 @@ Page {
         return qsTrId("lockedFolderPage.enterPin")
     }
 
+    heroOverlayContent: Component {
+        Column {
+            anchors {
+                left: parent.left
+                right: parent.right
+                bottom: parent.bottom
+                leftMargin: Theme.horizontalPageMargin
+                rightMargin: Theme.horizontalPageMargin
+                bottomMargin: Theme.paddingLarge
+            }
+            spacing: Theme.paddingSmall / 2
+
+            Label {
+                width: parent.width
+                text: page.pageTitle
+                font.pixelSize: Theme.fontSizeExtraLarge
+                font.bold: true
+                color: Theme.primaryColor
+                truncationMode: TruncationMode.Fade
+            }
+
+            Label {
+                text: model.totalCount === 1
+                    //% "1 asset"
+                    ? qsTrId("lockedFolderPage.asset")
+                    //% "%1 assets"
+                    : qsTrId("lockedFolderPage.assets").arg(model.totalCount)
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.secondaryHighlightColor
+            }
+        }
+    }
+
+    heroFallbackContent: Component {
+        Column {
+            width: parent.width
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                visible: model.totalCount > 0
+                text: model.totalCount === 1 ? qsTrId("lockedFolderPage.asset") : qsTrId("lockedFolderPage.assets").arg(model.totalCount)
+                font.pixelSize: Theme.fontSizeSmall
+                color: Theme.secondaryHighlightColor
+            }
+        }
+    }
+
     // PIN entry view (not authenticated)
     SilicaFlickable {
         id: pinFlickable
         anchors.fill: parent
         contentHeight: pinColumn.height
-        visible: !authenticated
+        visible: !page.authenticated
 
         Column {
             id: pinColumn
             width: parent.width
 
             PageHeader {
-                //% "Locked Folder"
-                title: qsTrId("lockedFolderPage.lockedFolder")
+                title: page.pageTitle
             }
 
             Column {
@@ -141,246 +184,14 @@ Page {
 
                 LoadingIndicator {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    loading: checkingPin
+                    loading: page.checkingPin
                     indicatorSize: Theme.iconSizeMedium
                 }
             }
         }
     }
 
-    // Authenticated: bucket-based asset list
-    TimelineGrid {
-        id: bucketsList
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: selectionActionBar.visible ? selectionActionBar.top : parent.bottom
-        assetModel: lockedModel
-        columns: page.assetsPerRow
-        visible: authenticated
-
-        PullDownMenu {
-            enabled: lockedModel.selectedCount === 0
-
-            MenuItem {
-                //% "Refresh"
-                text: qsTrId("pullDownMenu.refresh")
-                onClicked: syncEngine.sync()
-            }
-        }
-
-        headerComponent: Component {
-            Column {
-                width: bucketsList.width
-
-            HeroImageRotator {
-                width: parent.width
-                height: heroAssetIds.length > 0 ? page.height / 2 : 0
-                assetIds: heroAssetIds
-                active: page.status === PageStatus.Active && heroAssetIds.length > 0
-                visible: heroAssetIds.length > 0
-
-                Column {
-                    anchors {
-                        left: parent.left
-                        right: parent.right
-                        bottom: parent.bottom
-                        leftMargin: Theme.horizontalPageMargin
-                        rightMargin: Theme.horizontalPageMargin
-                        bottomMargin: Theme.paddingLarge
-                    }
-                    spacing: Theme.paddingSmall / 2
-
-                    Label {
-                        width: parent.width
-                        //% "Locked Folder"
-                        text: qsTrId("lockedFolderPage.lockedFolder")
-                        font.pixelSize: Theme.fontSizeExtraLarge
-                        font.bold: true
-                        color: Theme.primaryColor
-                        truncationMode: TruncationMode.Fade
-                    }
-
-                    Label {
-                        text: lockedModel.totalCount === 1
-                            //% "1 asset"
-                            ? qsTrId("lockedFolderPage.asset")
-                            //% "%1 assets"
-                            : qsTrId("lockedFolderPage.assets").arg(lockedModel.totalCount)
-                        font.pixelSize: Theme.fontSizeExtraSmall
-                        color: Theme.secondaryHighlightColor
-                    }
-                }
-            }
-
-            Column {
-                width: parent.width
-                visible: heroAssetIds.length === 0
-
-                PageHeader {
-                    title: qsTrId("lockedFolderPage.lockedFolder")
-                }
-
-                Label {
-                    x: Theme.horizontalPageMargin
-                    width: parent.width - 2 * Theme.horizontalPageMargin
-                    visible: lockedModel.totalCount > 0
-                    text: lockedModel.totalCount === 1 ? qsTrId("lockedFolderPage.asset") : qsTrId("lockedFolderPage.assets").arg(lockedModel.totalCount)
-                    font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.secondaryHighlightColor
-                }
-            }
-
-            FilterBar {
-                activeFilter: page.activeFilter
-                sortOrder: page.sortOrder
-                showFavorites: page.showFavorites
-                onFilterActivated: {
-                    page.activeFilter = filter
-                    page.loadLockedAssets()
-                }
-                onFilterFavorites: {
-                    page.showFavorites = showFavorites
-                    page.loadLockedAssets()
-                }
-                onSortOrderToggled: {
-                    page.sortOrder = order
-                    page.loadLockedAssets()
-                }
-            }
-
-            Item {
-                width: parent.width
-                height: Theme.paddingSmall
-            }
-        }
-
-        }
-
-        onAssetClicked: {
-            pageStack.push(Qt.resolvedUrl("AssetDetailPage.qml"), {
-                assetId: assetId,
-                isFavorite: isFavorite,
-                isVideo: isVideo,
-                thumbhash: thumbhash,
-                isLockedAsset: true,
-                assetModel: lockedModel,
-                currentIndex: currentIndex
-            })
-        }
-
-        onColumnsSettled: {
-            settingsManager.assetsPerRow = isPortrait ? columns : Math.ceil(columns / 2)
-        }
-    }
-
-    // Loading
-    LoadingIndicator {
-        anchors {
-            left: bucketsList.left
-            right: bucketsList.right
-            bottom: bucketsList.bottom
-            top: bucketsList.top
-            topMargin: heroAssetIds.length > 0 ? page.height / 2 : 0
-        }
-        loading: authenticated && lockedModel.loading && lockedModel.bucketCount === 0
-        //% "Loading locked folder assets..."
-        message: qsTrId("lockedFolderPage.loading")
-    }
-
-    // Empty state
-    EmptyState {
-        anchors {
-            left: bucketsList.left
-            right: bucketsList.right
-            bottom: bucketsList.bottom
-            top: bucketsList.top
-            topMargin: heroAssetIds.length > 0 ? page.height / 2 : 0
-        }
-        visible: authenticated && !lockedModel.loading && lockedModel.totalCount === 0
-        iconSource: "image://theme/icon-m-device-lock"
-        //% "Locked folder is empty"
-        message: qsTrId("lockedFolderPage.noAssets")
-        //% "Photos and videos in the locked folder are hidden and won't show up as you browse or search your library"
-        hint: qsTrId("lockedFolderPage.noAssetsInfo")
-    }
-
-    SelectionActionBar {
-        id: selectionActionBar
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        visible: authenticated && lockedModel.selectedCount > 0
-        selectedCount: lockedModel.selectedCount
-        allAreFavorites: lockedModel.selectedCount > 0 && lockedModel.areAllSelectedFavorites()
-        hasSelectedOtherOwner: lockedModel.selectedCount > 0 && lockedModel.hasSelectedOtherOwner()
-        isLockedFolderPage: true
-
-        onAddToFavorites: immichApi.toggleFavorite(lockedModel.getSelectedAssetIds(), true)
-        onRemoveFromFavorites: immichApi.toggleFavorite(lockedModel.getSelectedAssetIds(), false)
-        onShare: pageStack.push(Qt.resolvedUrl("SharePage.qml"), {
-            assetIds: lockedModel.getSelectedAssetIds(),
-            shareType: "INDIVIDUAL"
-        })
-        onAddToAlbum: pageStack.push(Qt.resolvedUrl("AlbumPickerPage.qml"), {
-            assetIds: lockedModel.getSelectedAssetIds()
-        })
-        onDownload: {
-            var ids = lockedModel.getSelectedAssetIds()
-            for (var i = 0; i < ids.length; i++) {
-                immichApi.downloadAsset(ids[i])
-            }
-            lockedModel.clearSelection()
-            notification.show(ids.length === 1
-                //% "Downloading asset"
-                ? qsTrId("notification.downloadingAsset")
-                //% "Downloading %1 assets"
-                : qsTrId("notification.downloadingAssets").arg(ids.length))
-        }
-        onDeleteSelected: {
-            var ids = lockedModel.getSelectedAssetIds()
-            deleteRemorse.execute(ids.length > 1
-                //% "Deleting %1 assets"
-                ? qsTrId("notification.deletingAssets").arg(ids.length)
-                //% "Deleting asset"
-                : qsTrId("notification.deletingAsset"), function() {
-                    immichApi.deleteAssets(ids)
-                    lockedModel.clearSelection()
-            })
-        }
-        onRemoveFromLockedFolder: {
-            immichApi.changeAssetVisibility(lockedModel.getSelectedAssetIds(), "timeline")
-            lockedModel.clearSelection()
-        }
-        onClearSelection: lockedModel.clearSelection()
-    }
-
-    RemorsePopup {
-        id: deleteRemorse
-    }
-
-    ScrollToTopButton {
-        targetFlickable: bucketsList
-        actionBarHeight: selectionActionBar.visible ? selectionActionBar.contentHeight : 0
-        forceHidden: !page.authenticated || selectionActionBar.activeMenuType !== ""
-    }
-
-    SelectedCountButton {
-        selectedCount: lockedModel.selectedCount
-        actionBarHeight: selectionActionBar.visible ? selectionActionBar.contentHeight : 0
-        forceHidden: (selectionActionBar.landscape && selectionActionBar.shown) || !page.authenticated || selectionActionBar.activeMenuType !== ""
-        onClearSelection: lockedModel.clearSelection()
-    }
-
-    NotificationBanner {
-        id: notification
-        anchors.bottom: lockedModel.selectedCount > 0 ? selectionActionBar.top : parent.bottom
-    }
-
-    Component.onCompleted: {
-        lockedModel.setUserId(authManager.userId)
-        immichApi.fetchAuthStatus()
-    }
+    Component.onCompleted: immichApi.fetchAuthStatus()
 
     Connections {
         target: immichApi
@@ -392,7 +203,7 @@ Page {
             checkingPin = false
             if (success) {
                 authenticated = true
-                loadLockedAssets()
+                page.reload()
             } else {
                 enteredPin = ""
                 pinPad.clear()
@@ -401,7 +212,7 @@ Page {
             }
         }
         onErrorOccurred: {
-            if (checkingPin) {
+            if (page.checkingPin) {
                 checkingPin = false
                 pinPad.clear()
             }
@@ -427,7 +238,7 @@ Page {
                     notification.show(qsTrId("notification.movedToArchive"))
                 }
             }
-            lockedModel.clearSelection()
+            model.clearSelection()
         }
     }
 }

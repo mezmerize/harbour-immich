@@ -84,14 +84,13 @@ DISTFILES += qml/harbour-immich.qml \
     qml/components/ActionButtonRow.qml \
     qml/components/AlbumFilterBar.qml \
     qml/components/AssetGridItem.qml \
-    qml/components/AssetGroupHelper.js \
     qml/components/AssetInfoPeek.qml \
     qml/components/EditPersonDialog.qml \
     qml/components/EditSharedLinkDialog.qml \
     qml/components/EmptyState.qml \
     qml/components/FilterBar.qml \
     qml/components/FilterHelper.js \
-    qml/components/GroupedAssetListDelegate.qml \
+    qml/components/HeroHeader.qml \
     qml/components/HeroImageRotator.qml \
     qml/components/InitialAvatar.qml \
     qml/components/DismissDragBackdrop.qml \
@@ -109,6 +108,7 @@ DISTFILES += qml/harbour-immich.qml \
     qml/components/SelectedCountButton.qml \
     qml/components/SelectionActionBar.qml \
     qml/components/SharedLinksHelper.js \
+    qml/components/TimelineAssetPage.qml \
     qml/components/TimelineGrid.qml \
     qml/components/TimelineHelper.js \
     qml/components/UserPickerDialog.qml \

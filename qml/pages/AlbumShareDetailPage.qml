@@ -1,11 +1,10 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
-import harbour.immich.models 1.0
 import "../components"
 import "../components/TimelineHelper.js" as TimelineHelper
 import "../components/SharedLinksHelper.js" as SharedLinksHelper
 
-Page {
+TimelineAssetPage {
     id: page
 
     property string linkId: ""
@@ -14,16 +13,33 @@ Page {
     property var linkData: ({})
     property bool loading: false
     property string albumId: (linkData && linkData.album) ? linkData.album.id : ""
-    property string contextId: "shared-" + (linkId || "")
-    readonly property var heroAssetIds: sharedLinkModel.heroAssetIds
     property string dateRange: ""
-    property int assetsPerRow: isPortrait ? settingsManager.assetsPerRow : (settingsManager.assetsPerRow * 2)
-    property real cellSize: width / assetsPerRow
-    property string activeFilter: "taken"
-    property string sortOrder: "desc"
-    property bool showFavorites: false
-    property var queryParams: ({"albumId": albumId, "order": sortOrder})
-    property bool showDateRange: dateRange !== "" && sharedLinkModel.totalCount > 0 && activeFilter === "taken" && !showFavorites
+    property bool showDateRange: dateRange !== "" && model.totalCount > 0 && activeFilter === "taken" && !showFavorites
+
+    contextId: "shared-" + (linkId || "")
+    baseQueryParams: { "albumId": page.albumId }
+    externalLoading: page.loading
+    showArchive: true
+    refreshMenuSyncs: false
+    notificationAboveBar: false
+    clearSelectionOnAlbumAccept: true
+    notifyFavorites: false
+    notifyVisibility: false
+    notifyDeleted: false
+    notifyDownloaded: false
+    notifyAddedToAlbum: false
+    notifyErrors: false
+
+    pageTitle: getTitle()
+    loadingMessage: ""
+    //% "No assets in this share"
+    emptyMessage: qsTrId("albumShareDetailPage.noAssets")
+    emptyIconSource: "image://theme/icon-m-link"
+
+    refreshHook: function() {
+        loading = true
+        immichApi.fetchSharedLink(linkId)
+    }
 
     function getTitle() {
         //% "Individual share"
@@ -34,329 +50,108 @@ Page {
         return SharedLinksHelper.shareDescription(linkData, getTitle())
     }
 
-    function refresh() {
-        loading = true
-        immichApi.fetchSharedLink(linkId)
-    }
-
-    function reloadFromLinkData() {
-        bucketsList.resetScroll()
-        sharedLinkModel.clear()
-        sharedLinkModel.setLoading(true)
-        var showCreatedAt = page.activeFilter === "created"
-        sharedLinkModel.setGroupByCreatedAt(showCreatedAt)
-        var params = {"albumId": albumId, "order": sortOrder}
-        if (showFavorites) params["isFavorite"] = true
-        queryParams = params
-        sharedLinkModel.fetchBuckets()
-    }
-
     function updateDateRange() {
         if (linkData && linkData.album) dateRange = TimelineHelper.computeDateRange(linkData.album.startDate, linkData.album.endDate)
     }
 
-    TimelineModel {
-        id: sharedLinkModel
-        context: page.contextId
-        queryParams: page.queryParams
-    }
+    heroOverlayContent: Component {
+        Column {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.leftMargin: Theme.horizontalPageMargin
+            anchors.rightMargin: Theme.horizontalPageMargin
+            anchors.bottomMargin: Theme.paddingLarge
+            spacing: Theme.paddingSmall / 2
 
-    TimelineGrid {
-        id: bucketsList
-        anchors.fill: parent
-        assetModel: sharedLinkModel
-        columns: page.assetsPerRow
-
-        PullDownMenu {
-            enabled: sharedLinkModel.selectedCount === 0
-
-            MenuItem {
-                //% "Refresh"
-                text: qsTrId("pullDownMenu.refresh")
-                onClicked: page.refresh()
-            }
-        }
-
-        headerComponent: Component {
-            Column {
-                width: bucketsList.width
-
-            HeroImageRotator {
+            Label {
                 width: parent.width
-                height: heroAssetIds.length > 0 ? page.height / 2 : 0
-                assetIds: heroAssetIds
-                active: page.status === PageStatus.Active && heroAssetIds.length > 0
-                visible: heroAssetIds.length > 0
-
-                Column {
-                    anchors.left: parent.left
-                    anchors.right: parent.right
-                    anchors.bottom: parent.bottom
-                    anchors.leftMargin: Theme.horizontalPageMargin
-                    anchors.rightMargin: Theme.horizontalPageMargin
-                    anchors.bottomMargin: Theme.paddingLarge
-                    spacing: Theme.paddingSmall / 2
-
-                    Label {
-                        width: parent.width
-                        text: page.getTitle()
-                        font.pixelSize: Theme.fontSizeExtraLarge
-                        font.bold: true
-                        color: Theme.primaryColor
-                        truncationMode: TruncationMode.Fade
-                    }
-
-                    Label {
-                        visible: page.getDescription() !== ""
-                        width: parent.width
-                        text: page.getDescription()
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.secondaryColor
-                        truncationMode: TruncationMode.Fade
-                    }
-
-                    Row {
-                        spacing: Theme.paddingMedium
-
-                        Label {
-                            text: sharedLinkModel.totalCount === 1
-                                //% "1 asset"
-                                ? qsTrId("albumShareDetailPage.asset")
-                                //% "%1 assets"
-                                : qsTrId("albumShareDetailPage.assets").arg(sharedLinkModel.totalCount)
-                            font.pixelSize: Theme.fontSizeExtraSmall
-                            color: Theme.secondaryHighlightColor
-                        }
-
-                        Label {
-                            text: "·"
-                            font.pixelSize: Theme.fontSizeExtraSmall
-                            color: Theme.secondaryHighlightColor
-                            visible: showDateRange
-                        }
-
-                        Label {
-                            text: dateRange
-                            font.pixelSize: Theme.fontSizeExtraSmall
-                            color: Theme.secondaryHighlightColor
-                            visible: showDateRange
-                        }
-                    }
-                }
+                text: page.getTitle()
+                font.pixelSize: Theme.fontSizeExtraLarge
+                font.bold: true
+                color: Theme.primaryColor
+                truncationMode: TruncationMode.Fade
             }
 
-            Column {
+            Label {
+                visible: page.getDescription() !== ""
                 width: parent.width
-                visible: heroAssetIds.length === 0
+                text: page.getDescription()
+                font.pixelSize: Theme.fontSizeSmall
+                color: Theme.secondaryColor
+                truncationMode: TruncationMode.Fade
+            }
 
-                PageHeader {
-                    title: page.getTitle()
+            Row {
+                spacing: Theme.paddingMedium
+
+                Label {
+                    text: model.totalCount === 1
+                        //% "1 asset"
+                        ? qsTrId("albumShareDetailPage.asset")
+                        //% "%1 assets"
+                        : qsTrId("albumShareDetailPage.assets").arg(model.totalCount)
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryHighlightColor
                 }
 
                 Label {
-                    visible: page.getDescription() !== ""
-                    x: Theme.horizontalPageMargin
-                    width: parent.width - 2 * Theme.horizontalPageMargin
-                    text: page.getDescription()
+                    text: "·"
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryHighlightColor
+                    visible: page.showDateRange
+                }
+
+                Label {
+                    text: page.dateRange
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryHighlightColor
+                    visible: page.showDateRange
+                }
+            }
+        }
+    }
+
+    heroFallbackContent: Component {
+        Column {
+            width: parent.width
+
+            Label {
+                visible: page.getDescription() !== ""
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                text: page.getDescription()
+                font.pixelSize: Theme.fontSizeSmall
+                color: Theme.secondaryColor
+                wrapMode: Text.WordWrap
+                maximumLineCount: 2
+            }
+
+            Row {
+                x: Theme.horizontalPageMargin
+                spacing: Theme.paddingMedium
+
+                Label {
+                    text: model.totalCount === 1 ? qsTrId("albumShareDetailPage.asset") : qsTrId("albumShareDetailPage.assets").arg(model.totalCount)
                     font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.secondaryColor
-                    wrapMode: Text.WordWrap
-                    maximumLineCount: 2
+                    color: Theme.secondaryHighlightColor
                 }
 
-                Row {
-                    x: Theme.horizontalPageMargin
-                    spacing: Theme.paddingMedium
+                Label {
+                    text: "·"
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.secondaryHighlightColor
+                    visible: page.showDateRange
+                }
 
-                    Label {
-                        text: sharedLinkModel.totalCount === 1 ? qsTrId("albumShareDetailPage.asset") : qsTrId("albumShareDetailPage.assets").arg(sharedLinkModel.totalCount)
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.secondaryHighlightColor
-                    }
-
-                    Label {
-                        text: "·"
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.secondaryHighlightColor
-                        visible: showDateRange
-                    }
-
-                    Label {
-                        text: dateRange
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: Theme.secondaryHighlightColor
-                        visible: showDateRange
-                    }
+                Label {
+                    text: page.dateRange
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.secondaryHighlightColor
+                    visible: page.showDateRange
                 }
             }
-
-            FilterBar {
-                activeFilter: page.activeFilter
-                sortOrder: page.sortOrder
-                showFavorites: page.showFavorites
-                onFilterActivated: {
-                    page.activeFilter = filter
-                    page.refresh()
-                }
-                onFilterFavorites: {
-                    page.showFavorites = showFavorites
-                    page.refresh()
-                }
-                onSortOrderToggled: {
-                    page.sortOrder = order
-                    page.refresh()
-                }
-            }
-
-            Item {
-                width: parent.width
-                height: Theme.paddingSmall
-            }
         }
-
-        }
-
-        onAssetClicked: {
-            pageStack.push(Qt.resolvedUrl("AssetDetailPage.qml"), {
-                assetId: assetId,
-                isFavorite: isFavorite,
-                isVideo: isVideo,
-                thumbhash: thumbhash,
-                assetModel: sharedLinkModel,
-                currentIndex: currentIndex
-            })
-        }
-
-        onColumnsSettled: {
-            settingsManager.assetsPerRow = isPortrait ? columns : Math.ceil(columns / 2)
-        }
-    }
-
-    LoadingIndicator {
-        anchors {
-            left: bucketsList.left
-            right: bucketsList.right
-            bottom: bucketsList.bottom
-            top: bucketsList.top
-            topMargin: heroAssetIds.length > 0 ? page.height / 2 : 0
-        }
-        loading: page.loading || (sharedLinkModel.loading && sharedLinkModel.bucketCount === 0)
-    }
-
-    EmptyState {
-        anchors {
-            left: bucketsList.left
-            right: bucketsList.right
-            bottom: bucketsList.bottom
-            top: bucketsList.top
-            topMargin: heroAssetIds.length > 0 ? page.height / 2 : 0
-        }
-        visible: !page.loading && !sharedLinkModel.loading && sharedLinkModel.totalCount === 0
-        iconSource: "image://theme/icon-m-link"
-        //% "No assets in this share"
-        message: qsTrId("albumShareDetailPage.noAssets")
-    }
-
-    SelectionActionBar {
-        id: selectionActionBar
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        selectedCount: sharedLinkModel.selectedCount
-        allAreFavorites: sharedLinkModel.selectedCount > 0 && sharedLinkModel.areAllSelectedFavorites()
-        hasAnyFavorites: sharedLinkModel.selectedCount > 0 && sharedLinkModel.areAnySelectedFavorites()
-        canStack: sharedLinkModel.selectedCount > 1 && !sharedLinkModel.isAnySelectedAStack() && !sharedLinkModel.hasSelectedOtherOwner()
-        hasSelectedOtherOwner: sharedLinkModel.selectedCount > 0 && sharedLinkModel.hasSelectedOtherOwner()
-        showArchive: true
-
-        onStackSelected: {
-            var selectedIds = sharedLinkModel.getSelectedAssetIds()
-            immichApi.createStack(selectedIds)
-        }
-        onAddToFavorites: {
-            var selectedIds = sharedLinkModel.getSelectedAssetIds()
-            immichApi.toggleFavorite(selectedIds, true)
-        }
-        onRemoveFromFavorites: {
-            var selectedIds = sharedLinkModel.getSelectedAssetIds()
-            immichApi.toggleFavorite(selectedIds, false)
-        }
-        onShare: {
-            var selectedIds = sharedLinkModel.getSelectedAssetIds()
-            pageStack.push(Qt.resolvedUrl("SharePage.qml"), {
-                assetIds: selectedIds,
-                shareType: "INDIVIDUAL"
-            })
-        }
-        onAddToAlbum: {
-            var dialog = pageStack.push(Qt.resolvedUrl("AlbumPickerPage.qml"), {
-                assetIds: sharedLinkModel.getSelectedAssetIds()
-            })
-            dialog.accepted.connect(function() {
-                sharedLinkModel.clearSelection()
-            })
-        }
-        onDownload: {
-            var selectedIds = sharedLinkModel.getSelectedAssetIds()
-            for (var i = 0; i < selectedIds.length; i++) {
-                immichApi.downloadAsset(selectedIds[i])
-            }
-            sharedLinkModel.clearSelection()
-            notification.show(selectedIds.length === 1
-                //% "Downloading asset"
-                ? qsTrId("notification.downloadingAsset")
-                //% "Downloading %1 assets"
-                : qsTrId("notification.downloadingAssets").arg(selectedIds.length))
-        }
-        onDeleteSelected: {
-            var selectedIds = sharedLinkModel.getSelectedAssetIds()
-            deleteRemorse.execute(selectedIds.length === 1
-                //% "Deleting asset"
-                ? qsTrId("notification.deletingAsset")
-                //% "Deleting %1 assets"
-                : qsTrId("notification.deletingAssets").arg(selectedIds.length), function() {
-                    immichApi.deleteAssets(selectedIds)
-                    sharedLinkModel.clearSelection()
-            })
-        }
-        onMoveToArchive: {
-            var selectedIds = sharedLinkModel.getSelectedAssetIds()
-            immichApi.changeAssetVisibility(selectedIds, "archive")
-            sharedLinkModel.clearSelection()
-        }
-        onMoveToLockedFolder: {
-            var selectedIds = sharedLinkModel.getSelectedAssetIds()
-            immichApi.changeAssetVisibility(selectedIds, "locked")
-            sharedLinkModel.clearSelection()
-        }
-        onClearSelection: sharedLinkModel.clearSelection()
-    }
-
-    RemorsePopup {
-        id: deleteRemorse
-    }
-
-    ScrollToTopButton {
-        targetFlickable: bucketsList
-        actionBarHeight: selectionActionBar.visible ? selectionActionBar.contentHeight : 0
-        forceHidden: selectionActionBar.activeMenuType !== ""
-    }
-
-    SelectedCountButton {
-        selectedCount: sharedLinkModel.selectedCount
-        actionBarHeight: selectionActionBar.visible ? selectionActionBar.contentHeight : 0
-        forceHidden: (selectionActionBar.landscape && selectionActionBar.shown) || selectionActionBar.activeMenuType !== ""
-        onClearSelection: sharedLinkModel.clearSelection()
-    }
-
-    NotificationBanner {
-        id: notification
-        anchors.bottom: parent.bottom
-    }
-
-    Component.onCompleted: {
-        sharedLinkModel.setUserId(authManager.userId)
-        page.refresh()
     }
 
     Connections {
@@ -365,12 +160,12 @@ Page {
             if (linkId !== link.id) return
             linkData = link
             loading = false
-            page.reloadFromLinkData()
+            page.reload()
         }
     }
 
     Connections {
-        target: sharedLinkModel
+        target: model
         onBucketsLoaded: page.updateDateRange()
     }
 }

@@ -1,50 +1,36 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
-import harbour.immich.models 1.0
 import "../components"
 
-Page {
+TimelineAssetPage {
     id: page
+    objectName: "partnerAssetsPage"
 
-    property string partnerId
-    property string partnerName
+    property string partnerId: ""
+    property string partnerName: ""
     property bool inTimeline: false
 
-    property int assetsPerRow: isPortrait ? settingsManager.assetsPerRow : (settingsManager.assetsPerRow * 2)
-    property real cellSize: width / assetsPerRow
-    property string activeFilter: "taken"
-    property string sortOrder: "desc"
-    property string contextId: "partner-" + partnerId
-    property var queryParams: ({"order": sortOrder})
-    readonly property var heroAssetIds: partnerModel.heroAssetIds
-
-    TimelineModel {
-        id: partnerModel
-        context: page.contextId
-        queryParams: page.queryParams
+    contextId: "partner-" + partnerId
+    baseQueryParams: {
+        "personIds": [page.partnerId],
+        "order": page.sortOrder
     }
+    favoritesButtonVisible: false
 
-    function refresh() {
-        bucketsList.resetScroll()
-        partnerModel.clear()
-        partnerModel.setLoading(true)
-        var showCreatedAt = page.activeFilter === "created"
-        var params = {"order": sortOrder}
-        queryParams = params
-        partnerModel.fetchBuckets()
-    }
+    //% "%1's assets"
+    pageTitle: qsTrId("partnerAssetsPage.title").arg(partnerName)
+    //% "Loading partner assets..."
+    loadingMessage: qsTrId("partnerAssetsPage.loading")
+    //% "No shared assets"
+    emptyMessage: qsTrId("partnerAssetsPage.noAssets")
+    //% "Your sharing partner hasn't shared any assets yet"
+    emptyHint: qsTrId("partnerAssetsPage.noAssetsInfo")
 
-    TimelineGrid {
-        id: bucketsList
-        anchors.top: parent.top
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: selectionActionBar.visible ? selectionActionBar.top : parent.bottom
-        assetModel: partnerModel
-        columns: page.assetsPerRow
+    assetDetailExtraProps: ({ "partnerShowInTimeline": page.inTimeline })
 
+    pullDownMenu: Component {
         PullDownMenu {
-            enabled: partnerModel.selectedCount === 0
+            enabled: page.pullDownEnabled
 
             MenuItem {
                 //% "Refresh"
@@ -53,203 +39,60 @@ Page {
             }
 
             MenuItem {
-                text: inTimeline
+                text: page.inTimeline
                     //% "Hide from timeline"
                     ? qsTrId("pullDownMenu.hideFromTimeline")
                     //% "Show in timeline"
                     : qsTrId("pullDownMenu.showOnTimeline")
                 onClicked: {
-                    inTimeline = !inTimeline
-                    immichApi.updatePartner(partnerId, inTimeline)
+                    page.inTimeline = !page.inTimeline
+                    immichApi.updatePartner(page.partnerId, page.inTimeline)
                 }
             }
         }
+    }
 
-        headerComponent: Component {
-            Column {
-                width: bucketsList.width
+    heroOverlayContent: Component {
+        Column {
+            anchors {
+                left: parent.left
+                right: parent.right
+                bottom: parent.bottom
+                leftMargin: Theme.horizontalPageMargin
+                rightMargin: Theme.horizontalPageMargin
+                bottomMargin: Theme.paddingLarge
+            }
+            spacing: Theme.paddingSmall / 2
 
-            HeroImageRotator {
+            Label {
                 width: parent.width
-                height: heroAssetIds.length > 0 ? page.height / 2 : 0
-                assetIds: heroAssetIds
-                active: page.status === PageStatus.Active && heroAssetIds.length > 0
-                visible: heroAssetIds.length > 0
-
-                Column {
-                    anchors {
-                        left: parent.left
-                        right: parent.right
-                        bottom: parent.bottom
-                        leftMargin: Theme.horizontalPageMargin
-                        rightMargin: Theme.horizontalPageMargin
-                        bottomMargin: Theme.paddingLarge
-                    }
-                    spacing: Theme.paddingSmall / 2
-
-                    Label {
-                        width: parent.width
-                        //% "%1's assets"
-                        text: qsTrId("partnerAssetsPage.title").arg(partnerName)
-                        font.pixelSize: Theme.fontSizeExtraLarge
-                        font.bold: true
-                        color: Theme.primaryColor
-                        truncationMode: TruncationMode.Fade
-                    }
-
-                    Label {
-                        text: partnerModel.totalCount === 1
-                            //% "1 asset"
-                            ? qsTrId("partnerAssetsPage.asset")
-                            //% "%1 assets"
-                            : qsTrId("partnerAssetsPage.assets").arg(partnerModel.totalCount)
-                        font.pixelSize: Theme.fontSizeExtraSmall
-                        color: Theme.secondaryHighlightColor
-                    }
-                }
+                text: page.pageTitle
+                font.pixelSize: Theme.fontSizeExtraLarge
+                font.bold: true
+                color: Theme.primaryColor
+                truncationMode: TruncationMode.Fade
             }
 
-            Column {
-                width: parent.width
-                visible: heroAssetIds.length === 0
-
-                PageHeader {
-                    title: qsTrId("partnerAssetsPage.title").arg(partnerName)
-                }
-
-                Label {
-                    x: Theme.horizontalPageMargin
-                    width: parent.width - 2 * Theme.horizontalPageMargin
-                    visible: partnerModel.totalCount > 0
-                    text: partnerModel.totalCount === 1 ? qsTrId("partnerAssetsPage.asset") : qsTrId("partnerAssetsPage.assets").arg(partnerModel.totalCount)
-                    font.pixelSize: Theme.fontSizeSmall
-                    color: Theme.secondaryHighlightColor
-                }
-            }
-
-            FilterBar {
-                favoritesButtonVisible: false
-                activeFilter: page.activeFilter
-                sortOrder: page.sortOrder
-                onFilterActivated: {
-                    page.activeFilter = filter
-                    page.refresh()
-                }
-                onSortOrderToggled: {
-                    page.sortOrder = order
-                    page.refresh()
-                }
-            }
-
-            Item {
-                width: parent.width
-                height: Theme.paddingSmall
+            Label {
+                text: page.model.totalCount === 1
+                    //% "1 asset"
+                    ? qsTrId("partnerAssetsPage.asset")
+                    //% "%1 assets"
+                    : qsTrId("partnerAssetsPage.assets").arg(page.model.totalCount)
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.secondaryHighlightColor
             }
         }
+    }
 
+    heroFallbackContent: Component {
+        Label {
+            x: Theme.horizontalPageMargin
+            width: page.width - 2 * Theme.horizontalPageMargin
+            visible: page.model.totalCount > 0
+            text: page.model.totalCount === 1 ? qsTrId("partnerAssetsPage.asset") : qsTrId("partnerAssetsPage.assets").arg(page.model.totalCount)
+            font.pixelSize: Theme.fontSizeSmall
+            color: Theme.secondaryHighlightColor
         }
-
-        onAssetClicked: {
-            pageStack.push(Qt.resolvedUrl("AssetDetailPage.qml"), {
-                assetId: assetId,
-                isFavorite: isFavorite,
-                isVideo: isVideo,
-                thumbhash: thumbhash,
-                assetModel: partnerModel,
-                currentIndex: currentIndex,
-                partnerShowInTimeline: inTimeline
-            })
-        }
-
-        onColumnsSettled: {
-            settingsManager.assetsPerRow = isPortrait ? columns : Math.ceil(columns / 2)
-        }
-    }
-
-    // Loading
-    LoadingIndicator {
-        anchors {
-            left: bucketsList.left
-            right: bucketsList.right
-            bottom: bucketsList.bottom
-            top: bucketsList.top
-            topMargin: heroAssetIds.length > 0 ? page.height / 2 : 0
-        }
-        loading: partnerModel.loading && partnerModel.bucketCount === 0
-        //% "Loading assets..."
-        message: qsTrId("partnerAssetsPage.loading")
-    }
-
-    // Empty state
-    EmptyState {
-        anchors {
-            left: bucketsList.left
-            right: bucketsList.right
-            bottom: bucketsList.bottom
-            top: bucketsList.top
-            topMargin: heroAssetIds.length > 0 ? page.height / 2 : 0
-        }
-        visible: !partnerModel.loading && partnerModel.totalCount === 0
-        //% "No assets"
-        message: qsTrId("partnerAssetsPage.noAssets")
-    }
-
-    SelectionActionBar {
-        id: selectionActionBar
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        visible: partnerModel.selectedCount > 0
-        selectedCount: partnerModel.selectedCount
-        allAreFavorites: partnerModel.selectedCount > 0 && partnerModel.areAllSelectedFavorites()
-        hasSelectedOtherOwner: partnerModel.selectedCount > 0 && partnerModel.hasSelectedOtherOwner()
-
-        onShare: pageStack.push(Qt.resolvedUrl("SharePage.qml"), {
-            assetIds: partnerModel.getSelectedAssetIds(),
-            shareType: "INDIVIDUAL"
-        })
-        onAddToAlbum: pageStack.push(Qt.resolvedUrl("AlbumPickerPage.qml"), {
-            assetIds: partnerModel.getSelectedAssetIds()
-        })
-        onDownload: {
-            var ids = partnerModel.getSelectedAssetIds()
-            for (var i = 0; i < ids.length; i++) {
-                immichApi.downloadAsset(ids[i])
-            }
-            partnerModel.clearSelection()
-            notification.show(ids.length === 1
-                //% "Downloading asset"
-                ? qsTrId("notification.downloadingAsset")
-                //% "Downloading %1 assets"
-                : qsTrId("notification.downloadingAssets").arg(ids.length))
-        }
-        onClearSelection: partnerModel.clearSelection()
-    }
-
-    RemorsePopup {
-        id: deleteRemorse
-    }
-
-    ScrollToTopButton {
-        targetFlickable: bucketsList
-        actionBarHeight: selectionActionBar.visible ? selectionActionBar.contentHeight : 0
-        forceHidden: selectionActionBar.activeMenuType !== ""
-    }
-
-    SelectedCountButton {
-        selectedCount: partnerModel.selectedCount
-        actionBarHeight: selectionActionBar.visible ? selectionActionBar.contentHeight : 0
-        forceHidden: (selectionActionBar.landscape && selectionActionBar.shown) || selectionActionBar.activeMenuType !== ""
-        onClearSelection: partnerModel.clearSelection()
-    }
-
-    NotificationBanner {
-        id: notification
-        anchors.bottom: partnerModel.selectedCount > 0 ? selectionActionBar.top : parent.bottom
-    }
-
-    Component.onCompleted: {
-        partnerModel.setUserId(authManager.userId)
-        page.refresh()
     }
 }
