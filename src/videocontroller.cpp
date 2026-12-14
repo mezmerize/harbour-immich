@@ -98,20 +98,7 @@ void VideoController::load(const QString &assetId, bool autoPlay)
         return;
     }
 
-    m_assetId = assetId;
-    m_localPath.clear();
-    m_autoPlay = autoPlay;
-    m_sourcePending = true;
-    m_loadedEmitted = false;
-    m_retryCount = 0;
-    m_retryPosition = 0;
-    m_loadGeneration++;
-    setFailed(false);
-    m_suppressErrors = true;
-    if (failIfUnavailable())
-        return;
-    m_player->stop();
-    applyPendingSource();
+    beginLoad(assetId, QString(), autoPlay);
 }
 
 void VideoController::loadLocalFile(const QString &filePath, bool autoPlay)
@@ -121,8 +108,13 @@ void VideoController::loadLocalFile(const QString &filePath, bool autoPlay)
         return;
     }
 
-    m_localPath = filePath;
-    m_assetId.clear();
+    beginLoad(QString(), filePath, autoPlay);
+}
+
+void VideoController::beginLoad(const QString &assetId, const QString &localPath, bool autoPlay)
+{
+    m_assetId = assetId;
+    m_localPath = localPath;
     m_autoPlay = autoPlay;
     m_sourcePending = true;
     m_loadedEmitted = false;

@@ -92,6 +92,7 @@ private slots:
 
 private:
     void applyPendingSource();
+    void beginLoad(const QString &assetId, const QString &localPath, bool autoPlay);
     bool failIfUnavailable();
     void setFailed(bool failed);
 
