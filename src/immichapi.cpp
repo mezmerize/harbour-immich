@@ -1,4 +1,5 @@
 #include "immichapi.h"
+#include "networkutils.h"
 #include "authmanager.h"
 #include "clientcertmanager.h"
 #include "settingsmanager.h"
@@ -28,6 +29,9 @@
 #include <QLocale>
 
 namespace {
+const double UPLOAD_PROGRESS_DELTA = 0.01; // min progress change before notifying QML
+const qint64 UPLOAD_PROGRESS_INTERVAL_MS = 250; // max notification rate during upload
+
 QJsonArray toJsonStringArray(const QStringList &values)
 {
     QJsonArray array;
@@ -45,9 +49,9 @@ QBuffer *createJsonBuffer(const QJsonObject &json) {
 }
 }
 
-ImmichApi::ImmichApi(AuthManager *authManager, QObject *parent)
+ImmichApi::ImmichApi(AuthManager *authManager, QNetworkAccessManager *networkManager, QObject *parent)
     : QObject(parent)
-    , m_networkManager(new TlsNetworkAccessManager(this))
+    , m_networkManager(networkManager)
     , m_authManager(authManager)
     , m_settingsManager(nullptr)
     , m_uploadIndex(0)
@@ -65,10 +69,34 @@ void ImmichApi::setSettingsManager(SettingsManager *settingsManager)
 
 QNetworkRequest ImmichApi::createAuthenticatedRequest(const QUrl &url) const
 {
-    QNetworkRequest request(url);
-    request.setRawHeader("Authorization", QString("Bearer %1").arg(m_authManager->getAccessToken()).toUtf8());
-    request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
-    return request;
+    return authorizedRequest(url, m_authManager->getAccessToken());
+}
+
+QUrl ImmichApi::apiUrl(const QString &path) const
+{
+    return QUrl(m_authManager->serverUrl() + QStringLiteral("/api") + path);
+}
+
+QNetworkReply *ImmichApi::send(const QByteArray &verb, const QString &path, const QJsonObject &body, bool hasBody)
+{
+    QNetworkRequest request = createAuthenticatedRequest(apiUrl(path));
+    if (verb == "GET") {
+        return m_networkManager->get(request);
+    }
+    if (verb == "DELETE" && !hasBody) {
+        return m_networkManager->deleteResource(request);
+    }
+    if (verb == "DELETE" || verb == "PATCH") {
+        QBuffer *buffer = createJsonBuffer(body);
+        QNetworkReply *reply = m_networkManager->sendCustomRequest(request, verb, buffer);
+        buffer->setParent(reply);
+        return reply;
+    }
+    const QByteArray data = hasBody ? QJsonDocument(body).toJson() : QByteArray();
+    if (verb == "PUT") {
+        return m_networkManager->put(request, data);
+    }
+    return m_networkManager->post(request, data);
 }
 
 void ImmichApi::fetchAlbums(const QString &filter)
@@ -176,9 +204,6 @@ void ImmichApi::populateBaseSearchParams(QJsonObject &json, const QVariantMap &s
 
 void ImmichApi::searchByParameters(const QVariantMap &searchParams)
 {
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/search/metadata"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-
     QJsonObject json;
     populateBaseSearchParams(json, searchParams);
 
@@ -196,17 +221,8 @@ void ImmichApi::searchByParameters(const QVariantMap &searchParams)
 
     QJsonDocument doc(json);
     qInfo().noquote() << "ImmichApi: Fetching search for params:" << doc.toJson(QJsonDocument::Compact);
-    QNetworkReply *reply = m_networkManager->post(request, doc.toJson());
-    connect(reply, &QNetworkReply::finished, this, &ImmichApi::onSearchByParametersReplyFinished);
-}
-
-void ImmichApi::onSearchByParametersReplyFinished()
-{
-    QNetworkReply *reply = qobject_cast<QNetworkReply*>(sender());
-    if (!reply) return;
-
-    if (reply->error() == QNetworkReply::NoError) {
-        QByteArray response = reply->readAll();
+    QNetworkReply *reply = send("POST", QStringLiteral("/search/metadata"), json);
+    connectReply(reply, [this](const QByteArray &response) {
         QJsonDocument doc = QJsonDocument::fromJson(response);
         QJsonObject obj = doc.object();
 
@@ -219,18 +235,11 @@ void ImmichApi::onSearchByParametersReplyFinished()
         }
         qInfo() << "ImmichApi: Search results received, count:" << results.size();
         emit searchResultsReceived(results);
-    } else {
-        handleNetworkError(reply);
-    }
-
-    reply->deleteLater();
+    }, 120000);
 }
 
 void ImmichApi::searchSmartByParameters(const QVariantMap &searchParams)
 {
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/search/smart"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-
     QJsonObject json;
     populateBaseSearchParams(json, searchParams);
 
@@ -249,8 +258,21 @@ void ImmichApi::searchSmartByParameters(const QVariantMap &searchParams)
 
     QJsonDocument doc(json);
     qInfo().noquote() << "ImmichApi: Fetching search (smart) for params:" << doc.toJson(QJsonDocument::Compact);
-    QNetworkReply *reply = m_networkManager->post(request, doc.toJson());
-    connect(reply, &QNetworkReply::finished, this, &ImmichApi::onSearchByParametersReplyFinished);
+    QNetworkReply *reply = send("POST", QStringLiteral("/search/smart"), json);
+    connectReply(reply, [this](const QByteArray &response) {
+        QJsonDocument doc = QJsonDocument::fromJson(response);
+        QJsonObject obj = doc.object();
+
+        QJsonArray results;
+        if (obj.contains("assets")) {
+            QJsonObject assetsObj = obj["assets"].toObject();
+            if (assetsObj.contains("items")) {
+                results = assetsObj["items"].toArray();
+            }
+        }
+        qInfo() << "ImmichApi: Search results received, count:" << results.size();
+        emit searchResultsReceived(results);
+    }, 120000);
 }
 
 void ImmichApi::fetchPeople(bool withHidden)
@@ -274,59 +296,23 @@ void ImmichApi::fetchSearchSuggestions(const QString &type)
 
     QNetworkRequest request = createAuthenticatedRequest(url);
     QNetworkReply *reply = m_networkManager->get(request);
-    reply->setProperty("suggestionType", type);
-    connect(reply, &QNetworkReply::finished, this, &ImmichApi::onSearchSuggestionsReplyFinished);
-}
-
-void ImmichApi::onSearchSuggestionsReplyFinished()
-{
-    QNetworkReply *reply = qobject_cast<QNetworkReply*>(sender());
-    if (!reply) return;
-
-    if (reply->error() == QNetworkReply::NoError) {
-        QByteArray response = reply->readAll();
+    connectReply(reply, [this, type](const QByteArray &response) {
         QJsonDocument doc = QJsonDocument::fromJson(response);
-        QJsonArray suggestions = doc.array();
-        QString type = reply->property("suggestionType").toString();
-        emit searchSuggestionsReceived(type, suggestions);
-    } else {
-        handleNetworkError(reply);
-    }
-
-    reply->deleteLater();
+        emit searchSuggestionsReceived(type, doc.array());
+    }, 120000);
 }
 
 void ImmichApi::toggleFavorite(const QStringList &assetIds, bool isFavorite)
 {
     qInfo() << "ImmichApi: Updating assets, size:" << assetIds.size() << "isFavorite:" << isFavorite;
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/assets"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-
     QJsonObject json;
     json["ids"] = toJsonStringArray(assetIds);
     json["isFavorite"] = isFavorite;
-    QJsonDocument doc(json);
 
-    QNetworkReply *reply = m_networkManager->put(request, doc.toJson());
-    reply->setProperty("assetIds", assetIds);
-    reply->setProperty("isFavorite", isFavorite);
-    connect(reply, &QNetworkReply::finished, this, &ImmichApi::onFavoriteReplyFinished);
-}
-
-void ImmichApi::onFavoriteReplyFinished()
-{
-    QNetworkReply *reply = qobject_cast<QNetworkReply*>(sender());
-    if (!reply) return;
-
-    if (reply->error() == QNetworkReply::NoError) {
-        QStringList assetIds = reply->property("assetIds").toStringList();
-        bool isFavorite = reply->property("isFavorite").toBool();
+    QNetworkReply *reply = send("PUT", QStringLiteral("/assets"), json);
+    connectReply(reply, [this, assetIds, isFavorite](const QByteArray &) {
         emit favoritesToggled(assetIds, isFavorite);
-    } else {
-        handleNetworkError(reply);
-    }
-
-    reply->deleteLater();
+    });
 }
 
 void ImmichApi::getAssetInfo(const QString &assetId)
@@ -338,9 +324,7 @@ void ImmichApi::getAssetInfo(const QString &assetId)
         return;
     }
     // Fallback - asset not in catalog
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/assets/") + assetId);
-    QNetworkRequest request = createAuthenticatedRequest(url);
-    QNetworkReply *reply = m_networkManager->get(request);
+    QNetworkReply *reply = send("GET", QStringLiteral("/assets/") + assetId);
     connectReply(reply, [this](const QByteArray &response) {
         QJsonDocument doc = QJsonDocument::fromJson(response);
         emit assetInfoReceived(doc.object());
@@ -350,9 +334,6 @@ void ImmichApi::getAssetInfo(const QString &assetId)
 void ImmichApi::updateAsset(const QString &assetId, const QString &description, double latitude, double longitude, bool updateLocation)
 {
     qInfo() << "ImmichApi: Updating asset:" << assetId;
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/assets/") + assetId);
-    QNetworkRequest request = createAuthenticatedRequest(url);
-
     QJsonObject json;
     json["description"] = description;
     if (updateLocation) {
@@ -360,8 +341,7 @@ void ImmichApi::updateAsset(const QString &assetId, const QString &description, 
         json["longitude"] = longitude;
     }
 
-    QJsonDocument doc(json);
-    QNetworkReply *reply = m_networkManager->put(request, doc.toJson());
+    QNetworkReply *reply = send("PUT", QStringLiteral("/assets/") + assetId, json);
     QString savedId = assetId;
     QString savedDesc = description;
     double savedLat = latitude;
@@ -379,9 +359,6 @@ QString ImmichApi::serverUrl() const
 void ImmichApi::createSharedLink(const QString &type, const QVariant &ids, const QString &password, const QString &expiresAt, bool allowDownload, bool allowUpload, bool showMetadata, const QString &description, const QString &slug)
 {
     qInfo() << "ImmichApi: Creating shared link";
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/shared-links"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-
     QJsonObject json;
     json["type"] = type;
     json["allowDownload"] = showMetadata ? allowDownload : false;
@@ -418,11 +395,18 @@ void ImmichApi::createSharedLink(const QString &type, const QVariant &ids, const
         json["slug"] = slug;
     }
 
-    QJsonDocument doc(json);
-    QByteArray data = doc.toJson();
+    QNetworkReply *reply = send("POST", QStringLiteral("/shared-links"), json);
+    connectReply(reply, [this](const QByteArray &response) {
+        QJsonDocument doc = QJsonDocument::fromJson(response);
+        QJsonObject obj = doc.object();
 
-    QNetworkReply *reply = m_networkManager->post(request, data);
-    connect(reply, &QNetworkReply::finished, this, &ImmichApi::onSharedLinkReplyFinished);
+        QString shareKey = obj["slug"].toString();
+        bool isSlug = !shareKey.isEmpty();
+        if (shareKey.isEmpty()) {
+            shareKey = obj["key"].toString();
+        }
+        emit sharedLinkCreated(QUrl::toPercentEncoding(shareKey), isSlug);
+    });
 }
 
 void ImmichApi::handleNetworkError(QNetworkReply *reply)
@@ -549,8 +533,7 @@ void ImmichApi::uploadNextFile()
     QHttpMultiPart *multiPart = buildUploadMultiPart(file, fileInfo);
 
     QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/assets"));
-    QNetworkRequest request(url);
-    request.setRawHeader("Authorization", QString("Bearer %1").arg(m_authManager->getAccessToken()).toUtf8());
+    QNetworkRequest request = authorizedRequest(url, m_authManager->getAccessToken(), false);
 
     qInfo() << "ImmichApi: Uploading file" << (m_uploadIndex + 1) << "/" << m_uploadQueue.size() << "-" << fileInfo.fileName();
 
@@ -561,7 +544,20 @@ void ImmichApi::uploadNextFile()
     int currentFileIndex = m_uploadIndex;
     int totalFiles = m_uploadQueue.size();
 
+    m_uploadLastProgress = 0;
+    m_uploadLastEmitMs = 0;
+
     connect(reply, &QNetworkReply::uploadProgress, this, [this, currentFileIndex, totalFiles](qint64 bytesSent, qint64 bytesTotal) {
+        if (bytesTotal <= 0) {
+            return;
+        }
+        const double progress = static_cast<double>(bytesSent) / bytesTotal;
+        const qint64 now = QDateTime::currentMSecsSinceEpoch();
+        if (bytesSent != bytesTotal && progress - m_uploadLastProgress < UPLOAD_PROGRESS_DELTA && now - m_uploadLastEmitMs < UPLOAD_PROGRESS_INTERVAL_MS) {
+            return;
+        }
+        m_uploadLastProgress = progress;
+        m_uploadLastEmitMs = now;
         emit uploadFileProgress(currentFileIndex, totalFiles, bytesSent, bytesTotal);
     });
 
@@ -598,35 +594,14 @@ void ImmichApi::uploadNextFile()
 
 void ImmichApi::deleteAssets(const QStringList &assetIds, bool force)
 {
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/assets"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-
     QJsonObject json;
     json["ids"] = toJsonStringArray(assetIds);
     json["force"] = force;
 
-    QBuffer *buffer = createJsonBuffer(json);
-
-    QNetworkReply *reply = m_networkManager->sendCustomRequest(request, "DELETE", buffer);
-    buffer->setParent(reply);
-    reply->setProperty("assetIds", assetIds);
-    reply->setProperty("force", force);
-    connect(reply, &QNetworkReply::finished, this, &ImmichApi::onDeleteReplyFinished);
-}
-
-void ImmichApi::onDeleteReplyFinished()
-{
-    QNetworkReply *reply = qobject_cast<QNetworkReply*>(sender());
-    if (!reply) return;
-
-    if (reply->error() == QNetworkReply::NoError) {
-        QStringList assetIds = reply->property("assetIds").toStringList();
-        emit assetsDeleted(assetIds, reply->property("force").toBool());
-    } else {
-        handleNetworkError(reply);
-    }
-
-    reply->deleteLater();
+    QNetworkReply *reply = send("DELETE", QStringLiteral("/assets"), json);
+    connectReply(reply, [this, assetIds, force](const QByteArray &) {
+        emit assetsDeleted(assetIds, force);
+    });
 }
 
 void ImmichApi::downloadAsset(const QString &assetId)
@@ -634,9 +609,7 @@ void ImmichApi::downloadAsset(const QString &assetId)
     qInfo() << "ImmichApi: Downloading asset:" << assetId;
 
     // First fetch asset info to get the original filename
-    QUrl infoUrl(m_authManager->serverUrl() + QStringLiteral("/api/assets/") + assetId);
-    QNetworkRequest infoRequest = createAuthenticatedRequest(infoUrl);
-    QNetworkReply *infoReply = m_networkManager->get(infoRequest);
+    QNetworkReply *infoReply = send("GET", QStringLiteral("/assets/") + assetId);
 
     connectReply(infoReply, [this, assetId](const QByteArray &response) {
         QJsonDocument doc = QJsonDocument::fromJson(response);
@@ -650,8 +623,7 @@ void ImmichApi::downloadAsset(const QString &assetId)
 
 void ImmichApi::startAssetDownload(const QString &assetId, const QString &fileName)
 {
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/assets/") + assetId + QStringLiteral("/original"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
+    QNetworkRequest request = createAuthenticatedRequest(apiUrl(QStringLiteral("/assets/") + assetId + QStringLiteral("/original")));
     request.setAttribute(QNetworkRequest::FollowRedirectsAttribute, true);
 
     QString downloadPath = m_settingsManager ? m_settingsManager->downloadFolder() : QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
@@ -716,50 +688,13 @@ void ImmichApi::startAssetDownload(const QString &assetId, const QString &fileNa
 void ImmichApi::addAssetsToAlbum(const QString &albumId, const QStringList &assetIds)
 {
     qInfo() << "ImmichApi: Adding" << assetIds.size() << "assets to album:" << albumId;
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/albums/") + albumId + QStringLiteral("/assets"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-
-    QJsonObject json;
-    json["ids"] = toJsonStringArray(assetIds);
-    QJsonDocument doc(json);
-
-    QNetworkReply *reply = m_networkManager->put(request, doc.toJson());
-    reply->setProperty("albumId", albumId);
-    reply->setProperty("assetIds", assetIds);
-    connect(reply, &QNetworkReply::finished, this, &ImmichApi::onAddToAlbumReplyFinished);
-}
-
-void ImmichApi::removeAssetsFromAlbum(const QString &albumId, const QStringList &assetIds)
-{
-    qInfo() << "ImmichApi: Removing" << assetIds.size() << "assets from album:" << albumId;
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/albums/") + albumId + QStringLiteral("/assets"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-
     QJsonObject json;
     json["ids"] = toJsonStringArray(assetIds);
 
-    QBuffer *buffer = createJsonBuffer(json);
-
-    QNetworkReply *reply = m_networkManager->sendCustomRequest(request, "DELETE", buffer);
-    buffer->setParent(reply);
-    QString savedAlbumId = albumId;
-    QStringList savedAssetIds = assetIds;
-    connectReply(reply, [this, savedAlbumId, savedAssetIds](const QByteArray &) {
-        emit assetsRemovedFromAlbum(savedAlbumId, savedAssetIds);
-    });
-}
-
-void ImmichApi::onAddToAlbumReplyFinished()
-{
-    QNetworkReply *reply = qobject_cast<QNetworkReply*>(sender());
-    if (!reply) return;
-
-    if (reply->error() == QNetworkReply::NoError) {
-        QString albumId = reply->property("albumId").toString();
-        QStringList assetIds = reply->property("assetIds").toStringList();
-
+    QNetworkReply *reply = send("PUT", QStringLiteral("/albums/") + albumId + QStringLiteral("/assets"), json);
+    connectReply(reply, [this, albumId, assetIds](const QByteArray &response) {
         QStringList applied;
-        const QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
+        const QJsonDocument doc = QJsonDocument::fromJson(response);
         if (doc.isArray()) {
             const QJsonArray results = doc.array();
             for (const QJsonValue &v : results) {
@@ -773,34 +708,21 @@ void ImmichApi::onAddToAlbumReplyFinished()
             applied = assetIds;
         }
         emit assetsAddedToAlbum(albumId, applied);
-    } else {
-        handleNetworkError(reply);
-    }
-
-    reply->deleteLater();
+    });
 }
 
-void ImmichApi::onSharedLinkReplyFinished()
+void ImmichApi::removeAssetsFromAlbum(const QString &albumId, const QStringList &assetIds)
 {
-    QNetworkReply *reply = qobject_cast<QNetworkReply*>(sender());
-    if (!reply) return;
+    qInfo() << "ImmichApi: Removing" << assetIds.size() << "assets from album:" << albumId;
+    QJsonObject json;
+    json["ids"] = toJsonStringArray(assetIds);
 
-    if (reply->error() == QNetworkReply::NoError) {
-        QByteArray response = reply->readAll();
-        QJsonDocument doc = QJsonDocument::fromJson(response);
-        QJsonObject obj = doc.object();
-
-        QString shareKey = obj["slug"].toString();
-        bool isSlug = !shareKey.isEmpty();
-        if (shareKey.isEmpty()) {
-            shareKey = obj["key"].toString();
-        }
-        emit sharedLinkCreated(QUrl::toPercentEncoding(shareKey), isSlug);
-    } else {
-        handleNetworkError(reply);
-    }
-
-    reply->deleteLater();
+    QNetworkReply *reply = send("DELETE", QStringLiteral("/albums/") + albumId + QStringLiteral("/assets"), json);
+    QString savedAlbumId = albumId;
+    QStringList savedAssetIds = assetIds;
+    connectReply(reply, [this, savedAlbumId, savedAssetIds](const QByteArray &) {
+        emit assetsRemovedFromAlbum(savedAlbumId, savedAssetIds);
+    });
 }
 
 QJsonArray ImmichApi::catalogUsers() const
@@ -835,9 +757,6 @@ void ImmichApi::fetchUsers()
 void ImmichApi::addUsersToAlbum(const QString &albumId, const QStringList &userIds, const QString &role)
 {
     qInfo() << "ImmichApi: Adding" << userIds.size() << "users to album:" << albumId << "role:" << role;
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/albums/") + albumId + QStringLiteral("/users"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-
     QJsonArray albumUsers;
     for (const QString &userId : userIds) {
         QJsonObject userObj;
@@ -848,8 +767,7 @@ void ImmichApi::addUsersToAlbum(const QString &albumId, const QStringList &userI
     QJsonObject json;
     json["albumUsers"] = albumUsers;
 
-    QJsonDocument doc(json);
-    QNetworkReply *reply = m_networkManager->put(request, doc.toJson());
+    QNetworkReply *reply = send("PUT", QStringLiteral("/albums/") + albumId + QStringLiteral("/users"), json);
     QString savedAlbumId = albumId;
     connectReply(reply, [this, savedAlbumId](const QByteArray &) {
         emit usersAddedToAlbum(savedAlbumId);
@@ -859,14 +777,10 @@ void ImmichApi::addUsersToAlbum(const QString &albumId, const QStringList &userI
 void ImmichApi::updateAlbumUserRole(const QString &albumId, const QString &userId, const QString &role)
 {
     qInfo() << "ImmichApi: Updating user" << userId << "role to" << role << "in album:" << albumId;
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/albums/") + albumId + QStringLiteral("/user/") + userId);
-    QNetworkRequest request = createAuthenticatedRequest(url);
-
     QJsonObject json;
     json["role"] = role;
 
-    QJsonDocument doc(json);
-    QNetworkReply *reply = m_networkManager->put(request, doc.toJson());
+    QNetworkReply *reply = send("PUT", QStringLiteral("/albums/") + albumId + QStringLiteral("/user/") + userId, json);
     QString savedAlbumId = albumId;
     connectReply(reply, [this, savedAlbumId](const QByteArray &) {
         emit albumUserRoleUpdated(savedAlbumId);
@@ -876,10 +790,7 @@ void ImmichApi::updateAlbumUserRole(const QString &albumId, const QString &userI
 void ImmichApi::removeAlbumUser(const QString &albumId, const QString &userId)
 {
     qInfo() << "ImmichApi: Removing user" << userId << "from album:" << albumId;
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/albums/") + albumId + QStringLiteral("/user/") + userId);
-    QNetworkRequest request = createAuthenticatedRequest(url);
-
-    QNetworkReply *reply = m_networkManager->deleteResource(request);
+    QNetworkReply *reply = send("DELETE", QStringLiteral("/albums/") + albumId + QStringLiteral("/user/") + userId, QJsonObject(), false);
     QString savedAlbumId = albumId;
     connectReply(reply, [this, savedAlbumId](const QByteArray &) {
         emit albumUserRemoved(savedAlbumId);
@@ -897,12 +808,8 @@ void ImmichApi::fetchMemories(const QVariantMap &params)
 void ImmichApi::updateMemory(const QString &memoryId, const QVariantMap &fields)
 {
     qInfo() << "ImmichApi: Updating memory:" << memoryId << "fields:" << fields.keys();
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/memories/") + memoryId);
-    QNetworkRequest request = createAuthenticatedRequest(url);
-
     QJsonObject json = QJsonObject::fromVariantMap(fields);
-    QJsonDocument doc(json);
-    QNetworkReply *reply = m_networkManager->put(request, doc.toJson());
+    QNetworkReply *reply = send("PUT", QStringLiteral("/memories/") + memoryId, json);
     QString savedId = memoryId;
     connectReply(reply, [this, savedId](const QByteArray &response) {
         QJsonObject obj = QJsonDocument::fromJson(response).object();
@@ -914,9 +821,7 @@ void ImmichApi::updateMemory(const QString &memoryId, const QVariantMap &fields)
 void ImmichApi::fetchServerStatistics()
 {
     qInfo() << "ImmichApi: Fetching server statistics";
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/server/statistics"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-    QNetworkReply *reply = m_networkManager->get(request);
+    QNetworkReply *reply = send("GET", QStringLiteral("/server/statistics"));
     connectReply(reply, [this](const QByteArray &response) {
         QJsonDocument doc = QJsonDocument::fromJson(response);
         qInfo() << "ImmichApi: Server statistics received";
@@ -927,9 +832,7 @@ void ImmichApi::fetchServerStatistics()
 void ImmichApi::fetchServerAbout()
 {
     qInfo() << "ImmichApi: Fetching server about";
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/server/about"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-    QNetworkReply *reply = m_networkManager->get(request);
+    QNetworkReply *reply = send("GET", QStringLiteral("/server/about"));
     connectReply(reply, [this](const QByteArray &response) {
         QJsonDocument doc = QJsonDocument::fromJson(response);
         qInfo() << "ImmichApi: Server about received";
@@ -939,9 +842,6 @@ void ImmichApi::fetchServerAbout()
 
 void ImmichApi::createAlbum(const QString &albumName, const QString &description)
 {
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/albums"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-
     QJsonObject json;
     json["albumName"] = albumName;
     if (!description.isEmpty()) {
@@ -949,7 +849,7 @@ void ImmichApi::createAlbum(const QString &albumName, const QString &description
     }
 
     QJsonDocument doc(json);
-    QNetworkReply *reply = m_networkManager->post(request, doc.toJson());
+    QNetworkReply *reply = send("POST", QStringLiteral("/albums"), json);
     connectReply(reply, [this](const QByteArray &response) {
         QJsonDocument doc = QJsonDocument::fromJson(response);
         QJsonObject obj = doc.object();
@@ -962,9 +862,6 @@ void ImmichApi::createAlbum(const QString &albumName, const QString &description
 void ImmichApi::updateAlbum(const QString &albumId, const QString &albumName, const QString &description, bool isActivityEnabled, const QString &albumThumbnailAssetId)
 {
     qInfo() << "ImmichApi: Updating album information";
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/albums/") + albumId);
-    QNetworkRequest request = createAuthenticatedRequest(url);
-
     QJsonObject json;
     json["albumName"] = albumName;
     json["description"] = description;
@@ -973,10 +870,7 @@ void ImmichApi::updateAlbum(const QString &albumId, const QString &albumName, co
         json["albumThumbnailAssetId"] = albumThumbnailAssetId;
     }
 
-    QBuffer *buffer = createJsonBuffer(json);
-
-    QNetworkReply *reply = m_networkManager->sendCustomRequest(request, "PATCH", buffer);
-    buffer->setParent(reply);
+    QNetworkReply *reply = send("PATCH", QStringLiteral("/albums/") + albumId, json);
     QString savedAlbumId = albumId;
     QString savedAlbumName = albumName;
     QString savedDescription = description;
@@ -990,9 +884,7 @@ void ImmichApi::updateAlbum(const QString &albumId, const QString &albumName, co
 void ImmichApi::removeAlbum(const QString &albumId)
 {
     qInfo() << "ImmichApi: Removing album:" << albumId;
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/albums/") + albumId);
-    QNetworkRequest request = createAuthenticatedRequest(url);
-    QNetworkReply *reply = m_networkManager->deleteResource(request);
+    QNetworkReply *reply = send("DELETE", QStringLiteral("/albums/") + albumId, QJsonObject(), false);
     QString savedAlbumId = albumId;
     connectReply(reply, [this, savedAlbumId](const QByteArray &) {
         qInfo() << "ImmichApi: Album removed:" << savedAlbumId;
@@ -1003,14 +895,11 @@ void ImmichApi::removeAlbum(const QString &albumId)
 void ImmichApi::bulkUploadCheck(const QJsonArray &assets, const QString &token)
 {
     qInfo() << "ImmichApi: Bulk upload check for" << assets.size() << "assets";
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/assets/bulk-upload-check"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-
     QJsonObject json;
     json["assets"] = assets;
 
     QJsonDocument doc(json);
-    QNetworkReply *reply = m_networkManager->post(request, doc.toJson());
+    QNetworkReply *reply = send("POST", QStringLiteral("/assets/bulk-upload-check"), json);
     connectReply(reply, [this, token](const QByteArray &response) {
         QJsonDocument doc = QJsonDocument::fromJson(response);
         QJsonObject obj = doc.object();
@@ -1061,14 +950,11 @@ void ImmichApi::getStack(const QString &stackId)
 void ImmichApi::createStack(const QStringList &assetIds)
 {
     qInfo() << "ImmichApi: Creating stack with" << assetIds.size() << "assets";
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/stacks"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-
     QJsonObject json;
     json["assetIds"] = toJsonStringArray(assetIds);
 
     QJsonDocument doc(json);
-    QNetworkReply *reply = m_networkManager->post(request, doc.toJson());
+    QNetworkReply *reply = send("POST", QStringLiteral("/stacks"), json);
     connectReply(reply, [this, assetIds](const QByteArray &response) {
         QJsonDocument doc = QJsonDocument::fromJson(response);
         QJsonObject obj = doc.object();
@@ -1093,9 +979,7 @@ void ImmichApi::createStack(const QStringList &assetIds)
 void ImmichApi::deleteStack(const QString &stackId)
 {
     qInfo() << "ImmichApi: Deleting stack:" << stackId;
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/stacks/") + stackId);
-    QNetworkRequest request = createAuthenticatedRequest(url);
-    QNetworkReply *reply = m_networkManager->deleteResource(request);
+    QNetworkReply *reply = send("DELETE", QStringLiteral("/stacks/") + stackId, QJsonObject(), false);
     QString savedStackId = stackId;
     connectReply(reply, [this, savedStackId](const QByteArray &) {
         qInfo() << "ImmichApi: Stack deleted:" << savedStackId;
@@ -1106,15 +990,11 @@ void ImmichApi::deleteStack(const QString &stackId)
 void ImmichApi::changeAssetVisibility(const QStringList &assetIds, const QString &visibility)
 {
     qInfo() << "ImmichApi: Changing visibility to" << visibility << "for" << assetIds.size() << "assets";
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/assets"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-
     QJsonObject json;
     json["ids"] = toJsonStringArray(assetIds);
     json["visibility"] = visibility;
-    QJsonDocument doc(json);
 
-    QNetworkReply *reply = m_networkManager->put(request, doc.toJson());
+    QNetworkReply *reply = send("PUT", QStringLiteral("/assets"), json);
     QStringList savedIds = assetIds;
     QString savedVisibility = visibility;
     connectReply(reply, [this, savedIds, savedVisibility](const QByteArray &) {
@@ -1125,14 +1005,10 @@ void ImmichApi::changeAssetVisibility(const QStringList &assetIds, const QString
 void ImmichApi::restoreFromTrash(const QStringList &assetIds)
 {
     qInfo() << "ImmichApi: Restoring" << assetIds.size() << "assets from trash";
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/trash/restore/assets"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-
     QJsonObject json;
     json["ids"] = toJsonStringArray(assetIds);
-    QJsonDocument doc(json);
 
-    QNetworkReply *reply = m_networkManager->post(request, doc.toJson());
+    QNetworkReply *reply = send("POST", QStringLiteral("/trash/restore/assets"), json);
     QStringList savedIds = assetIds;
     connectReply(reply, [this, savedIds](const QByteArray &) {
         emit trashRestored(savedIds);
@@ -1142,9 +1018,7 @@ void ImmichApi::restoreFromTrash(const QStringList &assetIds)
 void ImmichApi::emptyTrash()
 {
     qInfo() << "ImmichApi: Emptying trash";
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/trash/empty"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-    QNetworkReply *reply = m_networkManager->post(request, QByteArray());
+    QNetworkReply *reply = send("POST", QStringLiteral("/trash/empty"), QJsonObject(), false);
     connectReply(reply, [this](const QByteArray &) {
         emit trashEmptied();
     });
@@ -1153,9 +1027,7 @@ void ImmichApi::emptyTrash()
 void ImmichApi::restoreAllTrash()
 {
     qInfo() << "ImmichApi: Restoring all trash";
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/trash/restore"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-    QNetworkReply *reply = m_networkManager->post(request, QByteArray());
+    QNetworkReply *reply = send("POST", QStringLiteral("/trash/restore"), QJsonObject(), false);
     connectReply(reply, [this](const QByteArray &) {
         emit allTrashRestored();
     });
@@ -1164,9 +1036,7 @@ void ImmichApi::restoreAllTrash()
 void ImmichApi::fetchSharedLinks()
 {
     qInfo() << "ImmichApi: Fetching shared links";
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/shared-links"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-    QNetworkReply *reply = m_networkManager->get(request);
+    QNetworkReply *reply = send("GET", QStringLiteral("/shared-links"));
     connectReply(reply, [this](const QByteArray &response) {
         QJsonDocument doc = QJsonDocument::fromJson(response);
         QJsonArray links = doc.array();
@@ -1178,9 +1048,7 @@ void ImmichApi::fetchSharedLinks()
 void ImmichApi::fetchSharedLink(const QString &id)
 {
     qInfo() << "ImmichApi: Fetching shared link" << id;
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/shared-links/") + id);
-    QNetworkRequest request = createAuthenticatedRequest(url);
-    QNetworkReply *reply = m_networkManager->get(request);
+    QNetworkReply *reply = send("GET", QStringLiteral("/shared-links/") + id);
     connectReply(reply, [this](const QByteArray &response) {
         QJsonDocument doc = QJsonDocument::fromJson(response);
         QJsonObject link = doc.object();
@@ -1192,9 +1060,7 @@ void ImmichApi::fetchSharedLink(const QString &id)
 void ImmichApi::deleteSharedLink(const QString &id)
 {
     qInfo() << "ImmichApi: Deleting shared link:" << id;
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/shared-links/") + id);
-    QNetworkRequest request = createAuthenticatedRequest(url);
-    QNetworkReply *reply = m_networkManager->deleteResource(request);
+    QNetworkReply *reply = send("DELETE", QStringLiteral("/shared-links/") + id, QJsonObject(), false);
     QString savedId = id;
     connectReply(reply, [this, savedId](const QByteArray &) {
         emit sharedLinkDeleted(savedId);
@@ -1204,9 +1070,6 @@ void ImmichApi::deleteSharedLink(const QString &id)
 void ImmichApi::updateSharedLink(const QString &id, const QString &description, const QString &password, bool changePassword, const QString &expiresAt, bool allowDownload, bool allowUpload, bool showMetadata, const QString &slug)
 {
     qInfo() << "ImmichApi: Updating shared link:" << id;
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/shared-links/") + id);
-    QNetworkRequest request = createAuthenticatedRequest(url);
-
     QJsonObject json;
     json["description"] = description;
     json["allowDownload"] = allowDownload;
@@ -1228,9 +1091,7 @@ void ImmichApi::updateSharedLink(const QString &id, const QString &description, 
         json["slug"] = slug;
     }
 
-    QBuffer *buffer = createJsonBuffer(json);
-    QNetworkReply *reply = m_networkManager->sendCustomRequest(request, "PATCH", buffer);
-    buffer->setParent(reply);
+    QNetworkReply *reply = send("PATCH", QStringLiteral("/shared-links/") + id, json);
     QString savedId = id;
     connectReply(reply, [this, savedId](const QByteArray &) {
         emit sharedLinkUpdated(savedId);
@@ -1240,9 +1101,6 @@ void ImmichApi::updateSharedLink(const QString &id, const QString &description, 
 void ImmichApi::updatePerson(const QString &personId, const QVariantMap &fields)
 {
     qInfo() << "ImmichApi: Updating person:" << personId << "fields:" << fields.keys();
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/people/") + personId);
-    QNetworkRequest request = createAuthenticatedRequest(url);
-
     QJsonObject json;
     for (auto it = fields.constBegin(); it != fields.constEnd(); ++it) {
         if (it.key() == QStringLiteral("birthDate") && it.value().toString().isEmpty()) {
@@ -1252,8 +1110,7 @@ void ImmichApi::updatePerson(const QString &personId, const QVariantMap &fields)
         }
     }
 
-    QJsonDocument doc(json);
-    QNetworkReply *reply = m_networkManager->put(request, doc.toJson());
+    QNetworkReply *reply = send("PUT", QStringLiteral("/people/") + personId, json);
     QString savedId = personId;
     connectReply(reply, [this, savedId](const QByteArray &) {
         emit personUpdated(savedId);
@@ -1282,9 +1139,7 @@ QString ImmichApi::personUpdateStrategy() const
 
 void ImmichApi::fetchPersonShares()
 {
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/people/users"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-    QNetworkReply *reply = m_networkManager->get(request);
+    QNetworkReply *reply = send("GET", QStringLiteral("/people/users"));
     connectReply(reply, [this](const QByteArray &response) {
         emit personSharesReceived(QJsonDocument::fromJson(response).array());
     });
@@ -1297,9 +1152,7 @@ void ImmichApi::fetchClusterGroupUsers(const QString &groupId)
         emit clusterGroupUsersReceived(QJsonArray(), gid);
         return;
     }
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/cluster-groups/") + gid + QStringLiteral("/users"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-    QNetworkReply *reply = m_networkManager->get(request);
+    QNetworkReply *reply = send("GET", QStringLiteral("/cluster-groups/") + gid + QStringLiteral("/users"));
     connectReply(reply, [this, gid](const QByteArray &response) {
         const QString me = m_authManager->userId();
         AssetDatabase *db = AssetDatabase::instance();
@@ -1334,9 +1187,7 @@ void ImmichApi::fetchClusterGroupUsers(const QString &groupId)
 void ImmichApi::fetchClusterGroupRequests()
 {
     qInfo() << "ImmichApi: Fetching received cluster group requests";
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/cluster-groups/requests"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-    QNetworkReply *reply = m_networkManager->get(request);
+    QNetworkReply *reply = send("GET", QStringLiteral("/cluster-groups/requests"));
     connectReply(reply, [this](const QByteArray &response) {
         emit clusterGroupRequestsReceived(QJsonDocument::fromJson(response).array());
     });
@@ -1350,9 +1201,7 @@ void ImmichApi::fetchClusterGroupSentRequests()
         emit clusterGroupSentRequestsReceived(QJsonArray());
         return;
     }
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/cluster-groups/") + groupId + QStringLiteral("/requests"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-    QNetworkReply *reply = m_networkManager->get(request);
+    QNetworkReply *reply = send("GET", QStringLiteral("/cluster-groups/") + groupId + QStringLiteral("/requests"));
     connectReply(reply, [this](const QByteArray &response) {
         emit clusterGroupSentRequestsReceived(QJsonDocument::fromJson(response).array());
     });
@@ -1369,13 +1218,11 @@ void ImmichApi::inviteToClusterGroup(const QStringList &userIds)
         emit clusterGroupInvitesSent();
         return;
     }
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/cluster-groups/") + groupId + QStringLiteral("/requests"));
     QSharedPointer<int> remaining(new int(userIds.size()));
     for (const QString &userId : userIds) {
-        QNetworkRequest request = createAuthenticatedRequest(url);
         QJsonObject json;
         json[QStringLiteral("userId")] = userId;
-        QNetworkReply *reply = m_networkManager->put(request, QJsonDocument(json).toJson());
+        QNetworkReply *reply = send("PUT", QStringLiteral("/cluster-groups/") + groupId + QStringLiteral("/requests"), json);
         auto done = [this, remaining]() {
             *remaining -= 1;
             if (*remaining == 0) {
@@ -1391,9 +1238,7 @@ void ImmichApi::inviteToClusterGroup(const QStringList &userIds)
 void ImmichApi::acceptClusterGroupRequest(const QString &requestId)
 {
     qInfo() << "ImmichApi: Accepting cluster group request:" << requestId;
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/cluster-groups/requests/") + requestId + QStringLiteral("/accept"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-    QNetworkReply *reply = m_networkManager->post(request, QByteArray());
+    QNetworkReply *reply = send("POST", QStringLiteral("/cluster-groups/requests/") + requestId + QStringLiteral("/accept"), QJsonObject(), false);
     connectReply(reply, [this](const QByteArray &) {
         m_authManager->fetchCurrentUser();
         emit clusterGroupJoined();
@@ -1403,9 +1248,7 @@ void ImmichApi::acceptClusterGroupRequest(const QString &requestId)
 void ImmichApi::declineClusterGroupRequest(const QString &requestId)
 {
     qInfo() << "ImmichApi: Deleting cluster group request:" << requestId;
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/cluster-groups/requests/") + requestId);
-    QNetworkRequest request = createAuthenticatedRequest(url);
-    QNetworkReply *reply = m_networkManager->deleteResource(request);
+    QNetworkReply *reply = send("DELETE", QStringLiteral("/cluster-groups/requests/") + requestId, QJsonObject(), false);
     connectReply(reply, [this, requestId](const QByteArray &) {
         emit clusterGroupRequestDeleted(requestId);
     });
@@ -1418,9 +1261,7 @@ void ImmichApi::leaveClusterGroup()
     if (groupId.isEmpty()) {
         return;
     }
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/cluster-groups/") + groupId + QStringLiteral("/leave"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-    QNetworkReply *reply = m_networkManager->post(request, QByteArray());
+    QNetworkReply *reply = send("POST", QStringLiteral("/cluster-groups/") + groupId + QStringLiteral("/leave"), QJsonObject(), false);
     connectReply(reply, [this](const QByteArray &) {
         m_authManager->fetchCurrentUser();
         emit clusterGroupLeft();
@@ -1434,9 +1275,7 @@ void ImmichApi::regenerateClusterGroupPeople()
     if (groupId.isEmpty()) {
         return;
     }
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/cluster-groups/") + groupId + QStringLiteral("/regenerate-people"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-    QNetworkReply *reply = m_networkManager->post(request, QByteArray());
+    QNetworkReply *reply = send("POST", QStringLiteral("/cluster-groups/") + groupId + QStringLiteral("/regenerate-people"), QJsonObject(), false);
     connectReply(reply, [this](const QByteArray &) {
         emit clusterGroupPeopleRegenerated();
     });
@@ -1445,15 +1284,12 @@ void ImmichApi::regenerateClusterGroupPeople()
 void ImmichApi::sharePeople(const QStringList &personIds, const QStringList &userIds)
 {
     qInfo() << "ImmichApi: Sharing" << personIds.size() << "people with" << userIds.size() << "users";
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/people/users"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-
     QJsonObject json;
     json[QStringLiteral("personIds")] = toJsonStringArray(personIds);
     json[QStringLiteral("sharedWithIds")] = toJsonStringArray(userIds);
     json[QStringLiteral("role")] = QStringLiteral("admin");
 
-    QNetworkReply *reply = m_networkManager->put(request, QJsonDocument(json).toJson());
+    QNetworkReply *reply = send("PUT", QStringLiteral("/people/users"), json);
     connectReply(reply, [this, personIds](const QByteArray &) {
         emit peopleShared(personIds);
     });
@@ -1461,9 +1297,7 @@ void ImmichApi::sharePeople(const QStringList &personIds, const QStringList &use
 
 QNetworkReply *ImmichApi::sendPeopleUsersDeleteRequest(const QJsonArray &items)
 {
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/people/users"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-
+    QNetworkRequest request = createAuthenticatedRequest(apiUrl(QStringLiteral("/people/users")));
     const QByteArray payload = QJsonDocument(items).toJson(QJsonDocument::Compact);
     auto *buffer = new QBuffer();
     buffer->setData(payload);
@@ -1523,9 +1357,7 @@ QString ImmichApi::currentUserName() const
 void ImmichApi::fetchCities()
 {
     qInfo() << "ImmichApi: Fetching cities";
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/search/cities"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-    QNetworkReply *reply = m_networkManager->get(request);
+    QNetworkReply *reply = send("GET", QStringLiteral("/search/cities"));
     connectReply(reply, [this](const QByteArray &response) {
         QJsonDocument doc = QJsonDocument::fromJson(response);
         QJsonArray cities = doc.array();
@@ -1537,9 +1369,7 @@ void ImmichApi::fetchCities()
 void ImmichApi::fetchUniqueFolderPaths()
 {
     qInfo() << "ImmichApi: Fetching unique folder paths";
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/view/folder/unique-paths"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-    QNetworkReply *reply = m_networkManager->get(request);
+    QNetworkReply *reply = send("GET", QStringLiteral("/view/folder/unique-paths"));
     connectReply(reply, [this](const QByteArray &response) {
         QJsonDocument doc = QJsonDocument::fromJson(response);
         QJsonArray paths = doc.array();
@@ -1600,12 +1430,9 @@ void ImmichApi::fetchPartners(const QString &direction)
 void ImmichApi::createPartner(const QString &userId)
 {
     qInfo() << "ImmichApi: Creating partner:" << userId;
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/partners"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-
     QJsonObject json;
     json[QStringLiteral("sharedWithId")] = userId;
-    QNetworkReply *reply = m_networkManager->post(request, QJsonDocument(json).toJson());
+    QNetworkReply *reply = send("POST", QStringLiteral("/partners"), json);
     QString savedId = userId;
     connectReply(reply, [this, savedId](const QByteArray &) {
         emit partnerCreated(savedId);
@@ -1615,9 +1442,7 @@ void ImmichApi::createPartner(const QString &userId)
 void ImmichApi::removePartner(const QString &userId)
 {
     qInfo() << "ImmichApi: Removing partner:" << userId;
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/partners/") + userId);
-    QNetworkRequest request = createAuthenticatedRequest(url);
-    QNetworkReply *reply = m_networkManager->deleteResource(request);
+    QNetworkReply *reply = send("DELETE", QStringLiteral("/partners/") + userId, QJsonObject(), false);
     QString savedId = userId;
     connectReply(reply, [this, savedId](const QByteArray &) {
         emit partnerRemoved(savedId);
@@ -1627,14 +1452,10 @@ void ImmichApi::removePartner(const QString &userId)
 void ImmichApi::updatePartner(const QString &userId, bool inTimeline)
 {
     qInfo() << "ImmichApi: Updating partner:" << userId << "inTimeline:" << inTimeline;
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/partners/") + userId);
-    QNetworkRequest request = createAuthenticatedRequest(url);
-
     QJsonObject json;
     json["inTimeline"] = inTimeline;
-    QJsonDocument doc(json);
 
-    QNetworkReply *reply = m_networkManager->put(request, doc.toJson());
+    QNetworkReply *reply = send("PUT", QStringLiteral("/partners/") + userId, json);
     QString savedId = userId;
     connectReply(reply, [this, savedId, inTimeline](const QByteArray &) {
         emit partnerUpdated(savedId, inTimeline);
@@ -1644,14 +1465,10 @@ void ImmichApi::updatePartner(const QString &userId, bool inTimeline)
 void ImmichApi::createPinCode(const QString &pin)
 {
     qInfo() << "ImmichApi: Creating PIN code";
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/auth/pin-code"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-
     QJsonObject json;
     json["pinCode"] = pin;
-    QJsonDocument doc(json);
 
-    QNetworkReply *reply = m_networkManager->post(request, doc.toJson());
+    QNetworkReply *reply = send("POST", QStringLiteral("/auth/pin-code"), json);
     connectReply(reply, [this](const QByteArray &) {
         emit pinCodeCreated();
     });
@@ -1660,9 +1477,6 @@ void ImmichApi::createPinCode(const QString &pin)
 void ImmichApi::changePinCode(const QString &newPin, const QString &currentPin, const QString &password)
 {
     qInfo() << "ImmichApi: Changing PIN code";
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/auth/pin-code"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-
     QJsonObject json;
     json["newPinCode"] = newPin;
     if (!currentPin.isEmpty()) {
@@ -1670,9 +1484,8 @@ void ImmichApi::changePinCode(const QString &newPin, const QString &currentPin, 
     } else {
         json["password"] = password;
     }
-    QJsonDocument doc(json);
 
-    QNetworkReply *reply = m_networkManager->put(request, doc.toJson());
+    QNetworkReply *reply = send("PUT", QStringLiteral("/auth/pin-code"), json);
     connectReply(reply, [this](const QByteArray &) {
         emit pinCodeChanged();
     });
@@ -1681,18 +1494,13 @@ void ImmichApi::changePinCode(const QString &newPin, const QString &currentPin, 
 void ImmichApi::resetPinCode(const QString &currentPin, const QString &password)
 {
     qInfo() << "ImmichApi: Resetting PIN code";
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/auth/pin-code"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-
     QJsonObject json;
     if (!currentPin.isEmpty()) {
         json["pinCode"] = currentPin;
     } else {
         json["password"] = password;
     }
-    auto *buffer = createJsonBuffer(json);
-    QNetworkReply *reply = m_networkManager->sendCustomRequest(request, "DELETE", buffer);
-    buffer->setParent(reply);
+    QNetworkReply *reply = send("DELETE", QStringLiteral("/auth/pin-code"), json);
     connectReply(reply, [this](const QByteArray &) {
         emit pinCodeReset();
     });
@@ -1701,14 +1509,10 @@ void ImmichApi::resetPinCode(const QString &currentPin, const QString &password)
 void ImmichApi::verifyPinCode(const QString &pin)
 {
     qInfo() << "ImmichApi: Unlocking session with PIN code";
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/auth/session/unlock"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-
     QJsonObject json;
     json["pinCode"] = pin;
-    QJsonDocument doc(json);
 
-    QNetworkReply *reply = m_networkManager->post(request, doc.toJson());
+    QNetworkReply *reply = send("POST", QStringLiteral("/auth/session/unlock"), json);
     connect(reply, &QNetworkReply::finished, this, [this, reply]() {
         bool success = reply->error() == QNetworkReply::NoError;
         if (!success) {
@@ -1722,9 +1526,7 @@ void ImmichApi::verifyPinCode(const QString &pin)
 void ImmichApi::fetchAuthStatus()
 {
     qInfo() << "ImmichApi: Fetching auth status";
-    QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/auth/status"));
-    QNetworkRequest request = createAuthenticatedRequest(url);
-    QNetworkReply *reply = m_networkManager->get(request);
+    QNetworkReply *reply = send("GET", QStringLiteral("/auth/status"));
     connectReply(reply, [this](const QByteArray &response) {
         QJsonDocument doc = QJsonDocument::fromJson(response);
         QJsonObject obj = doc.object();
@@ -1814,13 +1616,14 @@ QJsonArray ImmichApi::albumsFromCatalog(const QString &filter) const
     const QString sql = QStringLiteral(
         "SELECT * FROM ("
         " SELECT a.id, a.name, a.description, a.created_at, a.updated_at, a.thumbnail_asset_id,"
-        " (SELECT COUNT(*) FROM album_to_asset x WHERE x.album_id = a.id) AS asset_count,"
-        " (SELECT MIN(ra.created_at) FROM album_to_asset x JOIN remote_asset ra ON ra.id = x.asset_id WHERE x.album_id = a.id) AS start_date,"
-        " (SELECT MAX(ra.created_at) FROM album_to_asset x JOIN remote_asset ra ON ra.id = x.asset_id WHERE x.album_id = a.id) AS end_date,"
+        " COALESCE(st.asset_count, 0) AS asset_count, st.start_date, st.end_date,"
         " o.user_id AS owner_id,"
         " COALESCE(NULLIF(su.name, ''), su.email) AS owner_name,"
-        " (o.user_id IS NOT %1 OR (SELECT COUNT(*) FROM album_user u WHERE u.album_id = a.id) > 1) AS shared"
+        " (o.user_id IS NOT %1 OR COALESCE(uc.user_count, 0) > 1) AS shared"
         " FROM album a"
+        " LEFT JOIN (SELECT x.album_id, COUNT(*) AS asset_count, MIN(ra.created_at) AS start_date, MAX(ra.created_at) AS end_date"
+        " FROM album_to_asset x LEFT JOIN remote_asset ra ON ra.id = x.asset_id GROUP BY x.album_id) st ON st.album_id = a.id"
+        " LEFT JOIN (SELECT album_id, COUNT(*) AS user_count FROM album_user GROUP BY album_id) uc ON uc.album_id = a.id"
         " LEFT JOIN album_user o ON o.album_id = a.id AND o.role = 'owner'"
         " LEFT JOIN sync_user su ON su.id = o.user_id"
         ")%2 ORDER BY name").arg(me, where);
@@ -1930,6 +1733,14 @@ QJsonArray ImmichApi::memoriesFromCatalog(const QVariantMap &params) const
     if (!q.exec()) {
         return memories;
     }
+    QSqlQuery aq(db->db());
+    aq.prepare(QStringLiteral(
+        "SELECT ra.id, ra.thumb_hash, ra.type, ra.live_photo_video_id,"
+        " ra.local_date_time, ra.created_at"
+        " FROM memory_to_asset mta"
+        " JOIN remote_asset ra ON mta.asset_id = ra.id"
+        " WHERE mta.memory_id = ? AND ra.deleted_at IS NULL"
+        " ORDER BY ra.created_at"));
     while (q.next()) {
         QJsonObject m;
         const QString memoryId = q.value(0).toString();
@@ -1940,16 +1751,7 @@ QJsonArray ImmichApi::memoriesFromCatalog(const QVariantMap &params) const
         m[QStringLiteral("data")] = data;
         m[QStringLiteral("isSaved")] = q.value(3).toInt() != 0;
         m[QStringLiteral("memoryAt")] = q.value(4).toString();
-
         QJsonArray assets;
-        QSqlQuery aq(db->db());
-        aq.prepare(QStringLiteral(
-            "SELECT ra.id, ra.thumb_hash, ra.type, ra.live_photo_video_id,"
-            " ra.local_date_time, ra.created_at"
-            " FROM memory_to_asset mta"
-            " JOIN remote_asset ra ON mta.asset_id = ra.id"
-            " WHERE mta.memory_id = ? AND ra.deleted_at IS NULL"
-            " ORDER BY ra.created_at"));
         aq.addBindValue(memoryId);
         if (aq.exec()) {
             while (aq.next()) {
@@ -1964,6 +1766,7 @@ QJsonArray ImmichApi::memoriesFromCatalog(const QVariantMap &params) const
                 assets.append(a);
             }
         }
+        aq.finish();
         m[QStringLiteral("assets")] = assets;
         memories.append(m);
     }

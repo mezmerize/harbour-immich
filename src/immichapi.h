@@ -19,7 +19,7 @@ class ImmichApi : public QObject
     Q_OBJECT
 
 public:
-    explicit ImmichApi(AuthManager *authManager, QObject *parent = nullptr);
+    explicit ImmichApi(AuthManager *authManager, QNetworkAccessManager *networkManager, QObject *parent = nullptr);
     void setSettingsManager(SettingsManager *settingsManager);
 
     QNetworkRequest authenticatedRequest(const QUrl &url) const {
@@ -171,20 +171,14 @@ signals:
     void pinCodeVerified(bool success);
     void authStatusReceived(bool pinCodeExists, bool hasPassword);
 
-private slots:
-    void onSearchByParametersReplyFinished();
-    void onSearchSuggestionsReplyFinished();
-    void onFavoriteReplyFinished();
-    void onDeleteReplyFinished();
-    void onAddToAlbumReplyFinished();
-    void onSharedLinkReplyFinished();
-
 private:
     QNetworkAccessManager *m_networkManager;
     AuthManager *m_authManager;
     SettingsManager *m_settingsManager;
 
     QNetworkRequest createAuthenticatedRequest(const QUrl &url) const;
+    QUrl apiUrl(const QString &path) const;
+    QNetworkReply *send(const QByteArray &verb, const QString &path, const QJsonObject &body = QJsonObject(), bool hasBody = true);
     void handleNetworkError(QNetworkReply *reply);
 
     QJsonArray albumsFromCatalog(const QString &filter) const;
@@ -207,6 +201,8 @@ private:
     int m_uploadFailCount;
     bool m_uploadCancelled;
     QNetworkReply *m_currentUploadReply;
+    double m_uploadLastProgress;
+    qint64 m_uploadLastEmitMs;
 };
 
 #endif

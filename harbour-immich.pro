@@ -69,7 +69,8 @@ HEADERS += \
     src/localthumbnailprovider.h \
     src/thumbhashprovider.h \
     src/timelinemodel.h \
-    src/videocontroller.h
+    src/videocontroller.h \
+    src/networkutils.h
 
 icons.files = \
     icons/cover-icon.png \
