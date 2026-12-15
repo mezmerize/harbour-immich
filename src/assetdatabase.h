@@ -6,6 +6,7 @@
 #include <QString>
 #include <QSet>
 #include <QVariantMap>
+#include <QVariantList>
 
 class QThread;
 
@@ -54,6 +55,7 @@ public:
     void removeAlbumAssets(const QString &albumId, const QStringList &assetIds);
     void upsertPartner(const QString &sharedById, const QString &sharedWithId, bool inTimeline);
     void removePartner(const QString &sharedById, const QString &sharedWithId);
+    bool execForEach(QSqlDatabase conn, const QString &sql, const QStringList &ids, const QVariantList &extraBindsBefore = QVariantList());
     void clearTrashedRemoteAssets();
     void restoreAllTrashedRemoteAssets();
     void notifyChanged(int mask);

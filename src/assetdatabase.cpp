@@ -250,6 +250,24 @@ QVariantMap AssetDatabase::localAssetInfo(const QString &path) const
     return info;
 }
 
+bool AssetDatabase::execForEach(QSqlDatabase conn, const QString &sql, const QStringList &ids, const QVariantList &extraBindsBefore)
+{
+    QSqlQuery q(conn);
+    if (!q.prepare(sql)) {
+        qWarning() << "AssetDatabase: prepare failed:" << q.lastError().text();
+        return false;
+    }
+    for (const QString &id : ids) {
+        for (const QVariant &bind : extraBindsBefore) {
+            q.addBindValue(bind);
+        }
+        q.addBindValue(id);
+        q.exec();
+        q.finish();
+    }
+    return true;
+}
+
 void AssetDatabase::patchRemoteAssets(const QStringList &ids, const QString &column, const QVariant &value)
 {
     static const QSet<QString> allowed = {
@@ -262,14 +280,10 @@ void AssetDatabase::patchRemoteAssets(const QStringList &ids, const QString &col
     if (ids.isEmpty() || !allowed.contains(column)) {
         return;
     }
-    QSqlQuery q(db());
-    q.prepare(QStringLiteral("UPDATE remote_asset SET %1 = ? WHERE id = ?").arg(column));
-    for (const QString &id : ids) {
-        q.addBindValue(value);
-        q.addBindValue(id);
-        q.exec();
-        q.finish();
-    }
+    QSqlDatabase conn = db();
+    conn.transaction();
+    execForEach(conn, QStringLiteral("UPDATE remote_asset SET %1 = ? WHERE id = ?").arg(column), ids, {value});
+    conn.commit();
     notifyChanged(Assets);
 }
 
@@ -290,13 +304,7 @@ void AssetDatabase::applyStack(const QString &stackId, const QString &primaryAss
         qWarning() << "AssetDatabase: Failed applyStack insert:" << q.lastError().text();
     }
     q.finish();
-    q.prepare(QStringLiteral("UPDATE remote_asset SET stack_id = ? WHERE id = ?"));
-    for (const QString &id : assetIds) {
-        q.addBindValue(stackId);
-        q.addBindValue(id);
-        q.exec();
-        q.finish();
-    }
+    execForEach(conn, QStringLiteral("UPDATE remote_asset SET stack_id = ? WHERE id = ?"), assetIds, {stackId});
     if (!conn.commit()) {
         conn.rollback();
         return;
@@ -328,29 +336,14 @@ void AssetDatabase::removeStack(const QString &stackId)
 
 void AssetDatabase::deleteRemoteAssets(const QStringList &ids)
 {
-    m_db.transaction();
-    QSqlQuery q(db());
-    q.prepare(QStringLiteral("DELETE FROM remote_asset_exif WHERE asset_id = ?"));
-    for (const QString &id : ids) {
-        q.addBindValue(id);
-        q.exec();
-        q.finish();
-    }
-    q.prepare(QStringLiteral("DELETE FROM album_to_asset WHERE asset_id = ?"));
-    for (const QString &id : ids) {
-        q.addBindValue(id);
-        q.exec();
-        q.finish();
-    }
-    q.prepare(QStringLiteral("DELETE FROM remote_asset WHERE id = ?"));
-    for (const QString &id : ids) {
-        q.addBindValue(id);
-        q.exec();
-        q.finish();
-    }
-    if (!m_db.commit()) {
-        qWarning() << "AssetDatabase: Force-delete commit failed:" << m_db.lastError().text();
-        m_db.rollback();
+    QSqlDatabase conn = db();
+    conn.transaction();
+    execForEach(conn, QStringLiteral("DELETE FROM remote_asset_exif WHERE asset_id = ?"), ids);
+    execForEach(conn, QStringLiteral("DELETE FROM album_to_asset WHERE asset_id = ?"), ids);
+    execForEach(conn, QStringLiteral("DELETE FROM remote_asset WHERE id = ?"), ids);
+    if (!conn.commit()) {
+        qWarning() << "AssetDatabase: Force-delete commit failed:" << conn.lastError().text();
+        conn.rollback();
         return;
     }
     notifyChanged(Assets | Exif | Albums);
@@ -365,14 +358,7 @@ void AssetDatabase::addAlbumAssets(const QString &albumId, const QStringList &as
     if (!conn.transaction()) {
         return;
     }
-    QSqlQuery q(conn);
-    q.prepare(QStringLiteral("INSERT OR IGNORE INTO album_to_asset (album_id, asset_id) VALUES (?, ?)"));
-    for (const QString &id : assetIds) {
-        q.addBindValue(albumId);
-        q.addBindValue(id);
-        q.exec();
-        q.finish();
-    }
+    execForEach(conn, QStringLiteral("INSERT OR IGNORE INTO album_to_asset (album_id, asset_id) VALUES (?, ?)"), assetIds, {albumId});
     if (!conn.commit()) {
         conn.rollback();
         return;
@@ -420,14 +406,7 @@ void AssetDatabase::removeAlbumAssets(const QString &albumId, const QStringList 
     if (!conn.transaction()) {
         return;
     }
-    QSqlQuery q(conn);
-    q.prepare(QStringLiteral("DELETE FROM album_to_asset WHERE album_id = ? AND asset_id = ?"));
-    for (const QString &id : assetIds) {
-        q.addBindValue(albumId);
-        q.addBindValue(id);
-        q.exec();
-        q.finish();
-    }
+    execForEach(conn, QStringLiteral("DELETE FROM album_to_asset WHERE album_id = ? AND asset_id = ?"), assetIds, {albumId});
     if (!conn.commit()) {
         conn.rollback();
         return;
