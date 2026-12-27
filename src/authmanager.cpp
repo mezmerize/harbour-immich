@@ -1,4 +1,5 @@
 #include "authmanager.h"
+#include "networkutils.h"
 #include "clientcertmanager.h"
 #include <QDebug>
 #include <QNetworkAccessManager>
@@ -9,9 +10,9 @@
 #include <QUrl>
 #include <QTimer>
 
-AuthManager::AuthManager(SecureStorage *storage, QObject *parent)
+AuthManager::AuthManager(SecureStorage *storage, QNetworkAccessManager *networkManager, QObject *parent)
     : QObject(parent)
-    , m_networkManager(new TlsNetworkAccessManager(this))
+    , m_networkManager(networkManager)
     , m_storage(storage)
     , m_isAuthenticated(false)
     , m_serverSupported(true)
@@ -308,6 +309,7 @@ void AuthManager::logout()
     setAuthenticated(false);
     emit emailChanged();
     emit userIdChanged();
+    emit loggedOut();
 }
 
 void AuthManager::setOAuthCredentials(const QString &serverUrl, const QString &accessToken, const QString &userEmail)
@@ -340,9 +342,7 @@ QString AuthManager::getAccessToken() const
 void AuthManager::validateToken()
 {
     QUrl url(m_serverUrl + QStringLiteral("/api/auth/validateToken"));
-    QNetworkRequest request(url);
-    request.setRawHeader("Authorization", QString("Bearer %1").arg(m_accessToken).toUtf8());
-    request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
+    QNetworkRequest request = authorizedRequest(url, m_accessToken);
 
     QNetworkReply *reply = m_networkManager->post(request, QByteArray());
     connect(reply, &QNetworkReply::finished, this, &AuthManager::onValidateTokenReplyFinished);
@@ -386,8 +386,7 @@ void AuthManager::onValidateTokenReplyFinished()
 void AuthManager::fetchCurrentUser()
 {
     QUrl url(m_serverUrl + QStringLiteral("/api/users/me"));
-    QNetworkRequest request(url);
-    request.setRawHeader("Authorization", QString("Bearer %1").arg(m_accessToken).toUtf8());
+    QNetworkRequest request = authorizedRequest(url, m_accessToken, false);
 
     QNetworkReply *reply = m_networkManager->get(request);
     connect(reply, &QNetworkReply::finished, this, &AuthManager::onUserMeReplyFinished);

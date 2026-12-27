@@ -42,6 +42,10 @@ public:
 
     Q_INVOKABLE void initialize();
 
+    void setHeadless(bool headless);
+    int lastErrorCode() const;
+    QString lastErrorMessage() const;
+
 signals:
     void initialized();
     void error(const QString &message);
@@ -53,8 +57,12 @@ private:
     void deleteSecret(const QString &name);
 
     Sailfish::Secrets::SecretManager m_secretManager;
+    Sailfish::Secrets::SecretManager::UserInteractionMode m_interactionMode;
     QString m_collectionName;
     bool m_initialized;
+    bool m_identityLogged;
+    mutable int m_lastErrorCode;
+    mutable QString m_lastErrorMessage;
 
     // Cache for synchronous access (loaded at init)
     mutable QString m_cachedServerUrl;

@@ -22,7 +22,7 @@ class AuthManager : public QObject
     Q_PROPERTY(bool checkingServer READ checkingServer NOTIFY checkingServerChanged)
 
 public:
-    explicit AuthManager(SecureStorage *storage, QObject *parent = nullptr);
+    explicit AuthManager(SecureStorage *storage, QNetworkAccessManager *networkManager, QObject *parent = nullptr);
 
     bool isAuthenticated() const;
     QString serverUrl() const;
@@ -53,6 +53,7 @@ signals:
     void userIdChanged();
     void loginSucceeded();
     void loginFailed(const QString &error);
+    void loggedOut();
     void serverCheckSucceeded();
     void serverCheckFailed(const QString &error);
     void serverVersionChanged();

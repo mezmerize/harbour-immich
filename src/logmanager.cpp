@@ -13,7 +13,7 @@ LogManager *LogManager::instance()
     return s_instance;
 }
 
-LogManager::LogManager(QObject *parent)
+LogManager::LogManager(QObject *parent, const QString &baseName)
     : QObject(parent)
     , m_maxEntries(1000)
     , m_pendingEmit(false)
@@ -25,16 +25,29 @@ LogManager::LogManager(QObject *parent)
         m_pendingEmit = false;
         emit logsChanged();
     });
-    initLogFile();
+    m_flushTimer.setSingleShot(true);
+    m_flushTimer.setInterval(1000);
+    connect(&m_flushTimer, &QTimer::timeout, this, &LogManager::flushLog);
+    initLogFile(baseName);
 }
 
-void LogManager::initLogFile()
+LogManager::~LogManager()
+{
+    flushLog();
+}
+
+void LogManager::initLogFile(const QString &baseName)
 {
     QString dataDir = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     QDir().mkpath(dataDir);
 
-    m_logFilePath = dataDir + QStringLiteral("/current.log");
-    m_previousLogPath = dataDir + QStringLiteral("/previous.log");
+    if (baseName.isEmpty()) {
+        m_logFilePath = dataDir + QStringLiteral("/current.log");
+        m_previousLogPath = dataDir + QStringLiteral("/previous.log");
+    } else {
+        m_logFilePath = dataDir + QLatin1Char('/') + baseName + QStringLiteral(".log");
+        m_previousLogPath = dataDir + QLatin1Char('/') + baseName + QStringLiteral("-previous.log");
+    }
 
     // Rotate current.log to previous.log
     if (QFile::exists(m_logFilePath)) {
@@ -43,7 +56,9 @@ void LogManager::initLogFile()
     }
 
     m_logFile.setFileName(m_logFilePath);
-    m_logFile.open(QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text);
+    if (m_logFile.open(QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text)) {
+        m_logStream.setDevice(&m_logFile);
+    }
 }
 
 QStringList LogManager::logs() const
@@ -69,7 +84,7 @@ void LogManager::clear()
     emit logsChanged();
 }
 
-void LogManager::addEntry(const QString &entry)
+void LogManager::addEntry(const QString &entry, QtMsgType type)
 {
     {
         QMutexLocker locker(&m_mutex);
@@ -77,11 +92,18 @@ void LogManager::addEntry(const QString &entry)
         while (m_logs.size() > m_maxEntries) {
             m_logs.removeFirst();
         }
-        // Write to file immediately
         if (m_logFile.isOpen()) {
-            QTextStream stream (&m_logFile);
-            stream << entry << "\n";
-            stream.flush();
+            m_logStream << entry << "\n";
+            if (type >= QtWarningMsg) {
+                m_logStream.flush();
+            }
+        }
+    }
+    if (type < QtWarningMsg) {
+        if (QThread::currentThread() != thread()) {
+            QMetaObject::invokeMethod(this, "scheduleFlush", Qt::QueuedConnection);
+        } else {
+            scheduleFlush();
         }
     }
     // Throttle notifications
@@ -90,6 +112,19 @@ void LogManager::addEntry(const QString &entry)
         return;
     }
     scheduleEmit();
+}
+
+void LogManager::scheduleFlush()
+{
+    if (!m_flushTimer.isActive()) {
+        m_flushTimer.start();
+    }
+}
+
+void LogManager::flushLog()
+{
+    QMutexLocker locker(&m_mutex);
+    m_logStream.flush();
 }
 
 void LogManager::scheduleEmit()
@@ -128,6 +163,6 @@ void LogManager::messageHandler(QtMsgType type, const QMessageLogContext &, cons
 #endif
 
     if (s_instance) {
-        s_instance->addEntry(entry);
+        s_instance->addEntry(entry, type);
     }
 }

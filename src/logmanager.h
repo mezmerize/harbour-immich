@@ -7,6 +7,7 @@
 #include <QDateTime>
 #include <QFile>
 #include <QTimer>
+#include <QTextStream>
 
 class LogManager : public QObject
 {
@@ -16,7 +17,8 @@ class LogManager : public QObject
 
 public:
     static LogManager *instance();
-    explicit LogManager(QObject *parent = nullptr);
+    explicit LogManager(QObject *parent = nullptr, const QString &baseName = QString());
+    ~LogManager() override;
 
     QStringList logs() const;
     int count() const;
@@ -24,7 +26,7 @@ public:
     Q_INVOKABLE void clear();
     Q_INVOKABLE QString previousLogContents() const;
 
-    void addEntry(const QString &entry);
+    void addEntry(const QString &entry, QtMsgType type = QtDebugMsg);
 
     static void messageHandler(QtMsgType type, const QMessageLogContext &context, const QString &msg);
 
@@ -33,18 +35,22 @@ signals:
 
 private slots:
     void scheduleEmit();
+    void scheduleFlush();
+    void flushLog();
 
 private:
-    void initLogFile();
+    void initLogFile(const QString &baseName);
 
     static LogManager *s_instance;
     QStringList m_logs;
     mutable QMutex m_mutex;
     int m_maxEntries;
     QFile m_logFile;
+    QTextStream m_logStream;
     QString m_logFilePath;
     QString m_previousLogPath;
     QTimer m_emitTimer;
+    QTimer m_flushTimer;
     bool m_pendingEmit;
 };
 
