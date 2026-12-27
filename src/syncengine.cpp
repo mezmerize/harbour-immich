@@ -1,4 +1,5 @@
 #include "syncengine.h"
+#include "networkutils.h"
 #include "authmanager.h"
 #include "assetdatabase.h"
 #include "clientcertmanager.h"
@@ -145,6 +146,7 @@ void SyncEngine::startSync(bool fullReset)
     }
 
     m_syncing = true;
+    m_lastSyncWasFullReset = fullReset;
     m_syncStartedAtMs = QDateTime::currentMSecsSinceEpoch();
     m_cancelled.store(0);
     emit syncingChanged();
@@ -162,12 +164,13 @@ void SyncEngine::cancel()
     QMetaObject::invokeMethod(m_worker, "cancel", Qt::QueuedConnection);
 }
 
-void SyncEngine::onWorkerFinished(bool ok)
+void SyncEngine::onWorkerFinished(bool ok, bool changed)
 {
     m_syncing = false;
+    m_lastFinishedMs = QDateTime::currentMSecsSinceEpoch();
     m_cancelled.store(0);
     emit syncingChanged();
-    emit syncFinished(ok);
+    emit syncFinished(ok, changed);
     if (m_syncQueued) {
         const bool queuedFull = m_queuedFullReset;
         m_syncQueued = false;
@@ -192,10 +195,7 @@ TlsNetworkAccessManager *SyncWorker::nam()
 
 QNetworkRequest SyncWorker::authenticatedRequest(const QUrl &url) const
 {
-    QNetworkRequest request(url);
-    request.setRawHeader("Authorization", QStringLiteral("Bearer %1").arg(m_accessToken).toUtf8());
-    request.setHeader(QNetworkRequest::ContentTypeHeader, QStringLiteral("application/json"));
-    return request;
+    return authorizedRequest(url, m_accessToken);
 }
 
 void SyncWorker::start(const QString &serverUrl, const QString &accessToken, const QString &userId, const QString &session, bool fullReset)
@@ -440,61 +440,71 @@ void SyncWorker::flushGroup()
     emitProgress(maskForType(type));
 }
 
+const QHash<QString, SyncWorker::HandlerEntry> &SyncWorker::handlerTable()
+{
+    static const QHash<QString, HandlerEntry> table = [] {
+        QHash<QString, HandlerEntry> t;
+        t.insert(QStringLiteral("AssetV2"), HandlerEntry(&SyncWorker::upsertRemoteAssetsUnfiltered, AssetDatabase::Assets));
+        t.insert(QStringLiteral("PartnerAssetV2"), HandlerEntry(&SyncWorker::upsertRemoteAssetsUnfiltered, AssetDatabase::Assets));
+        t.insert(QStringLiteral("PartnerAssetBackfillV2"), HandlerEntry(&SyncWorker::upsertRemoteAssetsUnfiltered, AssetDatabase::Assets));
+        t.insert(QStringLiteral("AlbumAssetUpdateV2"), HandlerEntry(&SyncWorker::upsertRemoteAssetsUnfiltered, AssetDatabase::Assets | AssetDatabase::AlbumAssets));
+        t.insert(QStringLiteral("AlbumAssetCreateV2"), HandlerEntry(&SyncWorker::upsertRemoteAssetsSkipSeen, AssetDatabase::Assets | AssetDatabase::AlbumAssets));
+        t.insert(QStringLiteral("AlbumAssetBackfillV2"), HandlerEntry(&SyncWorker::upsertRemoteAssetsSkipSeen, AssetDatabase::Assets | AssetDatabase::AlbumAssets));
+        t.insert(QStringLiteral("AssetDeleteV1"), HandlerEntry(&SyncWorker::deleteRemoteAssets, AssetDatabase::Assets));
+        t.insert(QStringLiteral("PartnerAssetDeleteV1"), HandlerEntry(&SyncWorker::deleteRemoteAssets, AssetDatabase::Assets));
+        t.insert(QStringLiteral("AssetExifV1"), HandlerEntry(&SyncWorker::upsertAssetExifsUnfiltered, AssetDatabase::Exif));
+        t.insert(QStringLiteral("PartnerAssetExifV1"), HandlerEntry(&SyncWorker::upsertAssetExifsUnfiltered, AssetDatabase::Exif));
+        t.insert(QStringLiteral("PartnerAssetExifBackfillV1"), HandlerEntry(&SyncWorker::upsertAssetExifsUnfiltered, AssetDatabase::Exif));
+        t.insert(QStringLiteral("AlbumAssetExifUpdateV1"), HandlerEntry(&SyncWorker::upsertAssetExifsUnfiltered, AssetDatabase::Exif));
+        t.insert(QStringLiteral("AlbumAssetExifCreateV1"), HandlerEntry(&SyncWorker::upsertAssetExifsSkipSeen, AssetDatabase::Exif));
+        t.insert(QStringLiteral("AlbumAssetExifBackfillV1"), HandlerEntry(&SyncWorker::upsertAssetExifsSkipSeen, AssetDatabase::Exif));
+        t.insert(QStringLiteral("StackV1"), HandlerEntry(&SyncWorker::upsertStacks, AssetDatabase::Stacks));
+        t.insert(QStringLiteral("PartnerStackV1"), HandlerEntry(&SyncWorker::upsertStacks, AssetDatabase::Stacks));
+        t.insert(QStringLiteral("PartnerStackBackfillV1"), HandlerEntry(&SyncWorker::upsertStacks, AssetDatabase::Stacks));
+        t.insert(QStringLiteral("StackDeleteV1"), HandlerEntry(&SyncWorker::deleteStacks, AssetDatabase::Stacks));
+        t.insert(QStringLiteral("PartnerStackDeleteV1"), HandlerEntry(&SyncWorker::deleteStacks, AssetDatabase::Stacks));
+        t.insert(QStringLiteral("UserV1"), HandlerEntry(&SyncWorker::upsertUsers, AssetDatabase::Users));
+        t.insert(QStringLiteral("UserDeleteV1"), HandlerEntry(&SyncWorker::deleteUsers, AssetDatabase::Users));
+        t.insert(QStringLiteral("AuthUserV1"), HandlerEntry(&SyncWorker::upsertAuthUsers, AssetDatabase::Users));
+        t.insert(QStringLiteral("AuthUserV2"), HandlerEntry(&SyncWorker::upsertAuthUsers, AssetDatabase::Users));
+        t.insert(QStringLiteral("PartnerV1"), HandlerEntry(&SyncWorker::upsertPartners, AssetDatabase::Partners));
+        t.insert(QStringLiteral("PartnerDeleteV1"), HandlerEntry(&SyncWorker::deletePartners, AssetDatabase::Partners));
+        t.insert(QStringLiteral("AlbumV2"), HandlerEntry(&SyncWorker::upsertAlbums, AssetDatabase::Albums));
+        t.insert(QStringLiteral("AlbumDeleteV1"), HandlerEntry(&SyncWorker::deleteAlbums, AssetDatabase::Albums));
+        t.insert(QStringLiteral("AlbumUserV1"), HandlerEntry(&SyncWorker::upsertAlbumUsers, AssetDatabase::Albums));
+        t.insert(QStringLiteral("AlbumUserBackfillV1"), HandlerEntry(&SyncWorker::upsertAlbumUsers, AssetDatabase::Albums));
+        t.insert(QStringLiteral("AlbumUserDeleteV1"), HandlerEntry(&SyncWorker::deleteAlbumUsers, AssetDatabase::Albums));
+        t.insert(QStringLiteral("AlbumToAssetV1"), HandlerEntry(&SyncWorker::insertAlbumToAssets, AssetDatabase::Albums));
+        t.insert(QStringLiteral("AlbumToAssetBackfillV1"), HandlerEntry(&SyncWorker::insertAlbumToAssets, AssetDatabase::Albums));
+        t.insert(QStringLiteral("AlbumToAssetDeleteV1"), HandlerEntry(&SyncWorker::deleteAlbumToAssets, AssetDatabase::Albums));
+        t.insert(QStringLiteral("MemoryV1"), HandlerEntry(&SyncWorker::upsertMemories, AssetDatabase::Memories));
+        t.insert(QStringLiteral("MemoryV2"), HandlerEntry(&SyncWorker::upsertMemories, AssetDatabase::Memories));
+        t.insert(QStringLiteral("MemoryDeleteV1"), HandlerEntry(&SyncWorker::deleteMemories, AssetDatabase::Memories));
+        t.insert(QStringLiteral("MemoryToAssetV1"), HandlerEntry(&SyncWorker::insertMemoryAssets, AssetDatabase::Memories));
+        t.insert(QStringLiteral("MemoryToAssetV2"), HandlerEntry(&SyncWorker::insertMemoryAssets, AssetDatabase::Memories));
+        t.insert(QStringLiteral("MemoryToAssetDeleteV1"), HandlerEntry(&SyncWorker::deleteMemoryAssets, AssetDatabase::Memories));
+        t.insert(QStringLiteral("PersonV1"), HandlerEntry(&SyncWorker::upsertPersons, AssetDatabase::People));
+        t.insert(QStringLiteral("PersonDeleteV1"), HandlerEntry(&SyncWorker::deletePersons, AssetDatabase::People));
+        t.insert(QStringLiteral("AssetFaceV2"), HandlerEntry(&SyncWorker::upsertAssetFaces, AssetDatabase::People));
+        t.insert(QStringLiteral("AssetFaceV3"), HandlerEntry(&SyncWorker::upsertAssetFaces, AssetDatabase::People));
+        t.insert(QStringLiteral("AssetFaceDeleteV1"), HandlerEntry(&SyncWorker::deleteAssetFaces, AssetDatabase::People));
+        t.insert(QStringLiteral("AssetEditV1"), HandlerEntry(&SyncWorker::upsertAssetEdits, AssetDatabase::Other));
+        t.insert(QStringLiteral("AssetEditDeleteV1"), HandlerEntry(&SyncWorker::deleteAssetEdits, AssetDatabase::Other));
+        t.insert(QStringLiteral("AssetMetadataV1"), HandlerEntry(&SyncWorker::upsertAssetMetadata, AssetDatabase::Other));
+        t.insert(QStringLiteral("AssetMetadataDeleteV1"), HandlerEntry(&SyncWorker::deleteAssetMetadata, AssetDatabase::Other));
+        t.insert(QStringLiteral("AssetOcrV1"), HandlerEntry(&SyncWorker::upsertAssetOcr, AssetDatabase::Other));
+        t.insert(QStringLiteral("AssetOcrDeleteV1"), HandlerEntry(&SyncWorker::deleteAssetOcr, AssetDatabase::Other));
+        t.insert(QStringLiteral("UserMetadataV1"), HandlerEntry(&SyncWorker::upsertUserMetadata, AssetDatabase::Users));
+        t.insert(QStringLiteral("UserMetadataDeleteV1"), HandlerEntry(&SyncWorker::deleteUserMetadata, AssetDatabase::Users));
+        return t;
+    }();
+    return table;
+}
+
 int SyncWorker::maskForType(const QString &type) const
 {
-    if (type == QLatin1String("AssetV2")
-        || type == QLatin1String("PartnerAssetV2")
-        || type == QLatin1String("PartnerAssetBackfillV2")
-        || type == QLatin1String("AssetDeleteV1")
-        || type == QLatin1String("PartnerAssetDeleteV1")) {
-        return AssetDatabase::Assets;
-    }
-    if (type == QLatin1String("AssetExifV1")
-        || type == QLatin1String("PartnerAssetExifV1")
-        || type == QLatin1String("PartnerAssetExifBackfillV1")
-        || type == QLatin1String("AlbumAssetExifCreateV1")
-        || type == QLatin1String("AlbumAssetExifUpdateV1")
-        || type == QLatin1String("AlbumAssetExifBackfillV1")) {
-        return AssetDatabase::Exif;
-    }
-    if (type == QLatin1String("AlbumAssetCreateV2")
-        || type == QLatin1String("AlbumAssetUpdateV2")
-        || type == QLatin1String("AlbumAssetBackfillV2")) {
-        return AssetDatabase::Assets | AssetDatabase::AlbumAssets;
-    }
-    if (type == QLatin1String("AlbumV2")
-        || type == QLatin1String("AlbumDeleteV1")
-        || type == QLatin1String("AlbumUserV1")
-        || type == QLatin1String("AlbumUserBackfillV1")
-        || type == QLatin1String("AlbumUserDeleteV1")
-        || type == QLatin1String("AlbumToAssetV1")
-        || type == QLatin1String("AlbumToAssetBackfillV1")
-        || type == QLatin1String("AlbumToAssetDeleteV1")) {
-        return AssetDatabase::Albums;
-    }
-    if (type == QLatin1String("StackV1")
-        || type == QLatin1String("StackDeleteV1")
-        || type == QLatin1String("PartnerStackV1")
-        || type == QLatin1String("PartnerStackBackfillV1")
-        || type == QLatin1String("PartnerStackDeleteV1")) {
-        return AssetDatabase::Stacks;
-    }
-    if (type == QLatin1String("PartnerV1")
-        || type == QLatin1String("PartnerDeleteV1")) {
-        return AssetDatabase::Partners;
-    }
-    if (type.startsWith(QLatin1String("User"))
-        || type.startsWith(QLatin1String("AuthUser"))) {
-        return AssetDatabase::Users;
-    }
-    if (type.startsWith(QLatin1String("Person"))
-        || type.startsWith(QLatin1String("AssetFace"))) {
-        return AssetDatabase::People;
-    }
-    if (type.startsWith(QLatin1String("Memory"))) {
-        return AssetDatabase::Memories;
-    }
-    return AssetDatabase::Other;
+    const HandlerEntry e = handlerTable().value(type);
+    return e.handler ? e.mask : static_cast<int>(AssetDatabase::Other);
 }
 
 void SyncWorker::emitProgress(int mask)
@@ -682,123 +692,39 @@ void SyncWorker::finish(bool ok)
         emit catalogChanged(m_pendingMask);
         m_pendingMask = 0;
     }
-    emit finished(ok);
+    emit finished(ok, m_eventsThisSync > 0 || m_fullReset || m_resetRestarted);
 }
 
 void SyncWorker::handleBatch(const QString &type, const QList<QJsonObject> &records)
 {
-    if (type == QLatin1String("AssetV2")
-        || type == QLatin1String("PartnerAssetV2")
-        || type == QLatin1String("PartnerAssetBackfillV2")
-        || type == QLatin1String("AlbumAssetUpdateV2")) {
-        upsertRemoteAssets(records, false);
-    } else if (type == QLatin1String("AlbumAssetCreateV2")
-        || type == QLatin1String("AlbumAssetBackfillV2")) {
-        upsertRemoteAssets(records, true);
-    } else if (type == QLatin1String("AssetDeleteV1")
-        || type == QLatin1String("PartnerAssetDeleteV1")) {
-        deleteRemoteAssets(records);
-    } else if (type == QLatin1String("AssetExifV1")
-        || type == QLatin1String("PartnerAssetExifV1")
-        || type == QLatin1String("PartnerAssetExifBackfillV1")
-        || type == QLatin1String("AlbumAssetExifUpdateV1")) {
-        upsertAssetExifs(records, false);
-    } else if (type == QLatin1String("AlbumAssetExifCreateV1")
-        || type == QLatin1String("AlbumAssetExifBackfillV1")) {
-        upsertAssetExifs(records, true);
-    } else if (type == QLatin1String("StackV1")
-        || type == QLatin1String("PartnerStackV1")
-        || type == QLatin1String("PartnerStackBackfillV1")) {
-        upsertStacks(records);
-    } else if (type == QLatin1String("StackDeleteV1")
-        || type == QLatin1String("PartnerStackDeleteV1")) {
-        deleteStacks(records);
-    } else if (type == QLatin1String("UserV1")) {
-        upsertUsers(records);
-    } else if (type == QLatin1String("UserDeleteV1")) {
-        deleteUsers(records);
-    } else if (type == QLatin1String("AuthUserV1")
-        || type == QLatin1String("AuthUserV2")) {
-        upsertAuthUsers(records);
-    } else if (type == QLatin1String("PartnerV1")) {
-        upsertPartners(records);
-    } else if (type == QLatin1String("PartnerDeleteV1")) {
-        deletePartners(records);
-    } else if (type == QLatin1String("AlbumV2")) {
-        upsertAlbums(records);
-    } else if (type == QLatin1String("AlbumDeleteV1")) {
-        deleteAlbums(records);
-    } else if (type == QLatin1String("AlbumUserV1")
-        || type == QLatin1String("AlbumUserBackfillV1")) {
-        upsertAlbumUsers(records);
-    } else if (type == QLatin1String("AlbumUserDeleteV1")) {
-        deleteAlbumUsers(records);
-    } else if (type == QLatin1String("AlbumToAssetV1")
-        || type == QLatin1String("AlbumToAssetBackfillV1")) {
-        insertAlbumToAssets(records);
-    } else if (type == QLatin1String("AlbumToAssetDeleteV1")) {
-        deleteAlbumToAssets(records);
-    } else if (type == QLatin1String("MemoryV1")
-        || type == QLatin1String("MemoryV2")) {
-        upsertMemories(records);
-    } else if (type == QLatin1String("MemoryDeleteV1")) {
-        deleteMemories(records);
-    } else if (type == QLatin1String("MemoryToAssetV1")
-        || type == QLatin1String("MemoryToAssetV2")) {
-        insertMemoryAssets(records);
-    } else if (type == QLatin1String("MemoryToAssetDeleteV1")) {
-        deleteMemoryAssets(records);
-    } else if (type == QLatin1String("PersonV1")) {
-        upsertPersons(records);
-    } else if (type == QLatin1String("PersonDeleteV1")) {
-        deletePersons(records);
-    } else if (type == QLatin1String("AssetFaceV2")
-        || type == QLatin1String("AssetFaceV3")) {
-        upsertAssetFaces(records);
-    } else if (type == QLatin1String("AssetFaceDeleteV1")) {
-        deleteAssetFaces(records);
-    } else if (type == QLatin1String("AssetEditV1")) {
-        upsertAssetEdits(records);
-    } else if (type == QLatin1String("AssetEditDeleteV1")) {
-        deleteAssetEdits(records);
-    } else if (type == QLatin1String("AssetMetadataV1")) {
-        upsertAssetMetadata(records);
-    } else if (type == QLatin1String("AssetMetadataDeleteV1")) {
-        deleteAssetMetadata(records);
-    } else if (type == QLatin1String("AssetOcrV1")) {
-        upsertAssetOcr(records);
-    } else if (type == QLatin1String("AssetOcrDeleteV1")) {
-        deleteAssetOcr(records);
-    } else if (type == QLatin1String("UserMetadataV1")) {
-        upsertUserMetadata(records);
-    } else if (type == QLatin1String("UserMetadataDeleteV1")) {
-        deleteUserMetadata(records);
-    } else if (!m_loggedUnknownTypes.contains(type)) {
-        m_loggedUnknownTypes.insert(type);
-        qWarning() << "SyncEngine: Unhandled sync entity type" << type;
+    const HandlerEntry e = handlerTable().value(type);
+    if (!e.handler) {
+        if (!m_loggedUnknownTypes.contains(type)) {
+            m_loggedUnknownTypes.insert(type);
+            qWarning() << "SyncEngine: Unhandled sync entity type" << type;
+        }
+        return;
     }
+    (this->*e.handler)(records);
 }
 
 void SyncWorker::upsertRemoteAssets(const QList<QJsonObject> &records, bool skipSeen)
 {
-    QSqlDatabase db = m_db->db();
-    db.transaction();
+    QList<QJsonObject> filtered;
+    for (const QJsonObject &a : records) {
+        if (!skipSeen || !m_assetIdsWritten.contains(a.value(QStringLiteral("id")).toString())) {
+            filtered.append(a);
+        }
+    }
 
-    QSqlQuery q(db);
-    q.prepare(QStringLiteral(
+    batchExec(QStringLiteral(
         "INSERT OR REPLACE INTO remote_asset ("
         " id, owner_id, name, type, checksum, visibility, is_favorite, is_edited,"
         " width, height, duration_ms, created_at, updated_at, uploaded_at,"
         " local_date_time, deleted_at, thumb_hash, stack_id,"
         " live_photo_video_id, library_id"
-        ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"));
-
-    for (const QJsonObject &a : records) {
-        const QString id = a.value(QStringLiteral("id")).toString();
-        if (skipSeen && m_assetIdsWritten.contains(id)) {
-            continue;
-        }
-        q.addBindValue(id);
+        ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"), filtered, [](QSqlQuery &q, const QJsonObject &a) {
+        q.addBindValue(a.value(QStringLiteral("id")).toString());
         q.addBindValue(a.value(QStringLiteral("ownerId")).toString());
         q.addBindValue(textIfMissing(a, "originalFileName"));
         q.addBindValue(textIfMissing(a, "type", QStringLiteral("IMAGE")));
@@ -819,49 +745,27 @@ void SyncWorker::upsertRemoteAssets(const QList<QJsonObject> &records, bool skip
         q.addBindValue(nullIfMissing(a, "stackId"));
         q.addBindValue(nullIfMissing(a, "livePhotoVideoId"));
         q.addBindValue(nullIfMissing(a, "libraryId"));
-        if (!q.exec()) {
-            qWarning() << "SyncEngine: remote_asset upsert failed:" << q.lastError().text();
-        } else {
-            m_assetIdsWritten.insert(id);
-        }
-        q.finish();
-    }
-
-    if (!db.commit()) {
-        qWarning() << "SyncEngine: Failed remote_asset batch commit:" << db.lastError().text();
-        db.rollback();
-    }
+    }, [this](const QJsonObject &a) {
+        m_assetIdsWritten.insert(a.value(QStringLiteral("id")).toString());
+    });
 }
 
 void SyncWorker::deleteRemoteAssets(const QList<QJsonObject> &records)
 {
-    QSqlDatabase db = m_db->db();
-    db.transaction();
-
-    QSqlQuery q(db);
     QStringList deletedIds;
-    for (const QJsonObject &r : records) {
+    batchExec(QStringLiteral("DELETE FROM remote_asset WHERE id = ?"), records, [](QSqlQuery &q, const QJsonObject &r) {
+        q.addBindValue(r.value(QStringLiteral("assetId")).toString());
+    }, [this, &deletedIds](const QJsonObject &r) {
         const QString id = r.value(QStringLiteral("assetId")).toString();
         m_assetIdsWritten.remove(id);
         m_exifIdsWritten.remove(id);
-        q.prepare(QStringLiteral("DELETE FROM remote_asset WHERE id = ?"));
-        q.addBindValue(id);
-        q.exec();
-        q.finish();
-        q.prepare(QStringLiteral("DELETE FROM remote_asset_exif WHERE asset_id = ?"));
-        q.addBindValue(id);
-        q.exec();
-        q.finish();
         if (!id.isEmpty()) {
             deletedIds.append(id);
         }
-    }
-
-    if (!db.commit()) {
-        qWarning() << "SyncEngine: Failed asset delete commit:" << db.lastError().text();
-        db.rollback();
-        return;
-    }
+    });
+    batchExec(QStringLiteral("DELETE FROM remote_asset_exif WHERE asset_id = ?"), records, [](QSqlQuery &q, const QJsonObject &r) {
+        q.addBindValue(r.value(QStringLiteral("assetId")).toString());
+    });
     if (!deletedIds.isEmpty()) {
         emit remoteAssetsDeleted(deletedIds);
     }
@@ -869,25 +773,22 @@ void SyncWorker::deleteRemoteAssets(const QList<QJsonObject> &records)
 
 void SyncWorker::upsertAssetExifs(const QList<QJsonObject> &records, bool skipSeen)
 {
-    QSqlDatabase db = m_db->db();
-    db.transaction();
+    QList<QJsonObject> filtered;
+    for (const QJsonObject &e : records) {
+        if (!skipSeen || !m_exifIdsWritten.contains(e.value(QStringLiteral("assetId")).toString())) {
+            filtered.append(e);
+        }
+    }
 
-    QSqlQuery q(db);
-    q.prepare(QStringLiteral(
+    batchExec(QStringLiteral(
         "INSERT OR REPLACE INTO remote_asset_exif ("
         " asset_id, description, exif_image_width, exif_image_height, file_size,"
         " orientation, date_time_original, modify_date, time_zone,"
         " latitude, longitude, projection_type, city, state, country,"
         " make, model, lens_model, f_number, focal_length, iso, exposure_time,"
         " rating, fps, profile_description"
-        ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"));
-
-    for (const QJsonObject &e : records) {
-        const QString assetId = e.value(QStringLiteral("assetId")).toString();
-        if (skipSeen && m_exifIdsWritten.contains(assetId)) {
-            continue;
-        }
-        q.addBindValue(assetId);
+        ") VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"), filtered, [](QSqlQuery &q, const QJsonObject &e) {
+        q.addBindValue(e.value(QStringLiteral("assetId")).toString());
         q.addBindValue(nullIfMissing(e, "description"));
         q.addBindValue(nullIfMissing(e, "exifImageWidth"));
         q.addBindValue(nullIfMissing(e, "exifImageHeight"));
@@ -912,82 +813,37 @@ void SyncWorker::upsertAssetExifs(const QList<QJsonObject> &records, bool skipSe
         q.addBindValue(nullIfMissing(e, "rating"));
         q.addBindValue(nullIfMissing(e, "fps"));
         q.addBindValue(nullIfMissing(e, "profileDescription"));
-        if (!q.exec()) {
-            qWarning() << "SyncEngine: Failed exif upsert:" << q.lastError().text();
-        } else {
-            m_exifIdsWritten.insert(assetId);
-        }
-        q.finish();
-    }
-
-    if (!db.commit()) {
-        qWarning() << "SyncEngine: Failed exif batch commit:" << db.lastError().text();
-        db.rollback();
-    }
+    }, [this](const QJsonObject &e) {
+        m_exifIdsWritten.insert(e.value(QStringLiteral("assetId")).toString());
+    });
 }
 
 void SyncWorker::upsertStacks(const QList<QJsonObject> &records)
 {
-    QSqlDatabase db = m_db->db();
-    db.transaction();
-
-    QSqlQuery q(db);
-    q.prepare(QStringLiteral("INSERT OR REPLACE INTO stack (id, owner_id, primary_asset_id, created_at, updated_at) VALUES (?,?,?,?,?)"));
-
-    for (const QJsonObject &s : records) {
+    batchExec(QStringLiteral("INSERT OR REPLACE INTO stack (id, owner_id, primary_asset_id, created_at, updated_at) VALUES (?,?,?,?,?)"), records, [](QSqlQuery &q, const QJsonObject &s) {
         q.addBindValue(s.value(QStringLiteral("id")).toString());
         q.addBindValue(s.value(QStringLiteral("ownerId")).toString());
         q.addBindValue(s.value(QStringLiteral("primaryAssetId")).toString());
         q.addBindValue(nullIfMissing(s, "createdAt"));
         q.addBindValue(nullIfMissing(s, "updatedAt"));
-        if (!q.exec()) {
-            qWarning() << "SyncEngine: Failed stack upsert:" << q.lastError().text();
-        }
-        q.finish();
-    }
-
-    if (!db.commit()) {
-        qWarning() << "SyncEngine: Failed stack batch commit:" << db.lastError().text();
-        db.rollback();
-    }
+    });
 }
 
 void SyncWorker::deleteStacks(const QList<QJsonObject> &records)
 {
-    QSqlDatabase db = m_db->db();
-    db.transaction();
-
-    QSqlQuery q(db);
-    for (const QJsonObject &r : records) {
-        const QString stackId = r.value(QStringLiteral("stackId")).toString();
-        q.prepare(QStringLiteral("UPDATE remote_asset SET stack_id = NULL WHERE stack_id = ?"));
-        q.addBindValue(stackId);
-        q.exec();
-        q.finish();
-        q.prepare(QStringLiteral("DELETE FROM stack WHERE id = ?"));
-        q.addBindValue(stackId);
-        q.exec();
-        q.finish();
-    }
-
-    if (!db.commit()) {
-        qWarning() << "SyncEngine: Failed stack delete commit:" << db.lastError().text();
-        db.rollback();
-    }
+    const std::function<void(QSqlQuery &, const QJsonObject &)> bindStackId = [](QSqlQuery &q, const QJsonObject &r) {
+        q.addBindValue(r.value(QStringLiteral("stackId")).toString());
+    };
+    batchExec(QStringLiteral("UPDATE remote_asset SET stack_id = NULL WHERE stack_id = ?"), records, bindStackId);
+    batchExec(QStringLiteral("DELETE FROM stack WHERE id = ?"), records, bindStackId);
 }
 
 void SyncWorker::upsertUsers(const QList<QJsonObject> &records)
 {
-    QSqlDatabase db = m_db->db();
-    db.transaction();
-
-    QSqlQuery q(db);
-    q.prepare(QStringLiteral(
+    batchExec(QStringLiteral(
         "INSERT OR REPLACE INTO sync_user (id, name, email, avatar_color,"
         " has_profile_image, profile_changed_at, deleted_at)"
-        " VALUES (?,?,?,?,?,?,?)"));
-
-    for (const QJsonObject &u : records) {
+        " VALUES (?,?,?,?,?,?,?)"), records, [](QSqlQuery &q, const QJsonObject &u) {
         q.addBindValue(u.value(QStringLiteral("id")).toString());
         q.addBindValue(u.value(QStringLiteral("name")).toString());
         q.addBindValue(u.value(QStringLiteral("email")).toString());
@@ -995,44 +851,23 @@ void SyncWorker::upsertUsers(const QList<QJsonObject> &records)
         q.addBindValue(u.value(QStringLiteral("hasProfileImage")).toBool() ? 1 : 0);
         q.addBindValue(nullIfMissing(u, "profileChangedAt"));
         q.addBindValue(nullIfMissing(u, "deletedAt"));
-        if (!q.exec()) {
-            qWarning() << "SyncEngine: Failed user upsert:" << q.lastError().text();
-        }
-        q.finish();
-    }
-
-    db.commit();
+    });
 }
 
 void SyncWorker::deleteUsers(const QList<QJsonObject> &records)
 {
-    QSqlDatabase db = m_db->db();
-    db.transaction();
-
-    QSqlQuery q(db);
-    q.prepare(QStringLiteral("DELETE FROM sync_user WHERE id = ?"));
-    for (const QJsonObject &r : records) {
+    batchExec(QStringLiteral("DELETE FROM sync_user WHERE id = ?"), records, [](QSqlQuery &q, const QJsonObject &r) {
         q.addBindValue(r.value(QStringLiteral("userId")).toString());
-        q.exec();
-        q.finish();
-    }
-
-    db.commit();
+    });
 }
 
 void SyncWorker::upsertAuthUsers(const QList<QJsonObject> &records)
 {
-    QSqlDatabase db = m_db->db();
-    db.transaction();
-
-    QSqlQuery q(db);
-    q.prepare(QStringLiteral(
+    batchExec(QStringLiteral(
         "INSERT OR REPLACE INTO auth_user (id, name, email, avatar_color,"
         " has_profile_image, profile_changed_at, is_admin, pin_code, oauth_id,"
         " storage_label, quota_size_in_bytes, quota_usage_in_bytes, deleted_at)"
-        " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)"));
-
-    for (const QJsonObject &u : records) {
+        " VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)"), records, [this](QSqlQuery &q, const QJsonObject &u) {
         const QString id = u.value(QStringLiteral("id")).toString();
         m_db->setMetaValue(QStringLiteral("current_user_id"), id);
         q.addBindValue(id);
@@ -1048,37 +883,39 @@ void SyncWorker::upsertAuthUsers(const QList<QJsonObject> &records)
         q.addBindValue(nullIfMissing(u, "quotaSizeInBytes"));
         q.addBindValue(nullIfMissing(u, "quotaUsageInBytes"));
         q.addBindValue(nullIfMissing(u, "deletedAt"));
-        if (!q.exec()) {
-            qWarning() << "SyncEngine: Failed auth_user upsert:" << q.lastError().text();
-        }
-        q.finish();
-    }
-
-    db.commit();
+    });
 }
 
-void SyncWorker::batchExec(const QString &sql, const QList<QJsonObject> &records, const std::function<void(QSqlQuery &, const QJsonObject &)> &bind)
+void SyncWorker::batchExec(const QString &sql, const QList<QJsonObject> &records, const std::function<void(QSqlQuery &, const QJsonObject &)> &bind, const std::function<void(const QJsonObject &)> &onSuccess, bool ownTransaction)
 {
     QSqlDatabase db = m_db->db();
-    db.transaction();
+    if (ownTransaction) {
+        db.transaction();
+    }
     QSqlQuery q(db);
     if (!q.prepare(sql)) {
         qWarning() << "SyncEngine: Failed batch prepare:" << q.lastError().text() << "SQL:" << sql;
-        db.rollback();
+        if (ownTransaction) {
+            db.rollback();
+        }
         return;
     }
     int failures = 0;
     for (const QJsonObject &r : records) {
         bind(q, r);
-        if (!q.exec() && failures++ == 0) {
-            qWarning() << "SyncEngine: Failed batch exec:" << q.lastError().text() << "SQL:" << sql;
+        if (!q.exec()) {
+            if (failures++ == 0) {
+                qWarning() << "SyncEngine: Failed batch exec:" << q.lastError().text() << "SQL:" << sql;
+            }
+        } else if (onSuccess) {
+            onSuccess(r);
         }
         q.finish();
     }
     if (failures > 1) {
         qWarning() << "SyncEngine:" << failures << "of" << records.size() << "rows failed in batch";
     }
-    if (!db.commit()) {
+    if (ownTransaction && !db.commit()) {
         qWarning() << "SyncEngine: Failed batch commit:" << db.lastError().text();
         db.rollback();
     }
@@ -1117,12 +954,18 @@ void SyncWorker::upsertAlbums(const QList<QJsonObject> &records)
 
 void SyncWorker::deleteAlbums(const QList<QJsonObject> &records)
 {
-    auto bindAlbumId = [](QSqlQuery &q, const QJsonObject &r) {
+    const std::function<void(QSqlQuery &, const QJsonObject &)> bindAlbumId = [](QSqlQuery &q, const QJsonObject &r) {
         q.addBindValue(r.value(QStringLiteral("albumId")).toString());
     };
-    batchExec(QStringLiteral("DELETE FROM album_to_asset WHERE album_id = ?"), records, bindAlbumId);
-    batchExec(QStringLiteral("DELETE FROM album_user WHERE album_id = ?"), records, bindAlbumId);
-    batchExec(QStringLiteral("DELETE FROM album WHERE id = ?"), records, bindAlbumId);
+    QSqlDatabase db = m_db->db();
+    db.transaction();
+    batchExec(QStringLiteral("DELETE FROM album_to_asset WHERE album_id = ?"), records, bindAlbumId, {}, false);
+    batchExec(QStringLiteral("DELETE FROM album_user WHERE album_id = ?"), records, bindAlbumId, {}, false);
+    batchExec(QStringLiteral("DELETE FROM album WHERE id = ?"), records, bindAlbumId, {}, false);
+    if (!db.commit()) {
+        qWarning() << "SyncEngine: Failed album delete commit:" << db.lastError().text();
+        db.rollback();
+    }
 }
 
 void SyncWorker::upsertAlbumUsers(const QList<QJsonObject> &records)
@@ -1179,12 +1022,17 @@ void SyncWorker::upsertMemories(const QList<QJsonObject> &records)
 
 void SyncWorker::deleteMemories(const QList<QJsonObject> &records)
 {
-    batchExec(QStringLiteral("DELETE FROM memory WHERE id = ?"), records, [](QSqlQuery &q, const QJsonObject &r) {
+    const std::function<void(QSqlQuery &, const QJsonObject &)> bindMemoryId = [](QSqlQuery &q, const QJsonObject &r) {
         q.addBindValue(r.value(QStringLiteral("memoryId")).toString());
-    });
-    batchExec(QStringLiteral("DELETE FROM memory_to_asset WHERE memory_id = ?"), records, [](QSqlQuery &q, const QJsonObject &r) {
-        q.addBindValue(r.value(QStringLiteral("memoryId")).toString());
-    });
+    };
+    QSqlDatabase db = m_db->db();
+    db.transaction();
+    batchExec(QStringLiteral("DELETE FROM memory WHERE id = ?"), records, bindMemoryId, {}, false);
+    batchExec(QStringLiteral("DELETE FROM memory_to_asset WHERE memory_id = ?"), records, bindMemoryId, {}, false);
+    if (!db.commit()) {
+        qWarning() << "SyncEngine: Failed memory delete commit:" << db.lastError().text();
+        db.rollback();
+    }
 }
 
 void SyncWorker::insertMemoryAssets(const QList<QJsonObject> &records)
@@ -1221,12 +1069,17 @@ void SyncWorker::upsertPersons(const QList<QJsonObject> &records)
 
 void SyncWorker::deletePersons(const QList<QJsonObject> &records)
 {
-    batchExec(QStringLiteral("DELETE FROM person WHERE id = ?"), records, [](QSqlQuery &q, const QJsonObject &r) {
+    const std::function<void(QSqlQuery &, const QJsonObject &)> bindPersonId = [](QSqlQuery &q, const QJsonObject &r) {
         q.addBindValue(r.value(QStringLiteral("personId")).toString());
-    });
-    batchExec(QStringLiteral("UPDATE asset_face SET person_id = NULL WHERE person_id = ?"), records, [](QSqlQuery &q, const QJsonObject &r) {
-        q.addBindValue(r.value(QStringLiteral("personId")).toString());
-    });
+    };
+    QSqlDatabase db = m_db->db();
+    db.transaction();
+    batchExec(QStringLiteral("DELETE FROM person WHERE id = ?"), records, bindPersonId, {}, false);
+    batchExec(QStringLiteral("UPDATE asset_face SET person_id = NULL WHERE person_id = ?"), records, bindPersonId, {}, false);
+    if (!db.commit()) {
+        qWarning() << "SyncEngine: Failed person delete commit:" << db.lastError().text();
+        db.rollback();
+    }
 }
 
 void SyncWorker::upsertAssetFaces(const QList<QJsonObject> &records)

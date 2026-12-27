@@ -243,7 +243,7 @@ Page {
 
     Connections {
         target: syncEngine
-        onSyncFinished: if (ok) page.refresh()
+        onSyncFinished: if (ok && changed) page.refresh()
     }
 
     Connections {

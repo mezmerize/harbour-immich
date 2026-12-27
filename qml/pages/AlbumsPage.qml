@@ -43,7 +43,7 @@ Page {
 
     Connections {
         target: syncEngine
-        onSyncFinished: if (ok) page.applyFilter()
+        onSyncFinished: if (ok && changed) page.applyFilter()
     }
 
     function applyFilter() {

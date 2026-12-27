@@ -85,6 +85,7 @@ DISTFILES += qml/harbour-immich.qml \
     qml/components/ActionButtonRow.qml \
     qml/components/AlbumFilterBar.qml \
     qml/components/AssetGridItem.qml \
+    qml/components/AssetViewer.qml \
     qml/components/AssetInfoPeek.qml \
     qml/components/EditPersonDialog.qml \
     qml/components/EditSharedLinkDialog.qml \

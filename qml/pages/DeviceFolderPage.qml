@@ -97,6 +97,7 @@ Page {
                     clip: true
 
                     HeroImageRotator {
+                        flickable: gridView
                         anchors.fill: parent
                         assetIds: page.heroPaths
                         sourcePrefix: "image://localthumbnail/crop/"

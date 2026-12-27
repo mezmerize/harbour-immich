@@ -47,7 +47,7 @@ Item {
 
     Connections {
         target: syncEngine
-        onSyncFinished: if (ok) memoriesBar.loadMemories()
+        onSyncFinished: if (ok && (changed || !memoriesBar.memoriesLoaded)) memoriesBar.loadMemories()
     }
 
     Connections {

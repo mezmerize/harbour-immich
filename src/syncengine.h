@@ -39,14 +39,20 @@ public:
     qint64 syncStartedAtMs() const {
         return m_syncStartedAtMs;
     }
+    qint64 lastFinishedMs() const {
+        return m_lastFinishedMs;
+    }
+    bool lastSyncWasFullReset() const {
+        return m_lastSyncWasFullReset;
+    }
 
 signals:
     void syncingChanged();
-    void syncFinished(bool ok);
+    void syncFinished(bool ok, bool changed);
     void remoteAssetsDeleted(const QStringList &assetIds);
 
 private slots:
-    void onWorkerFinished(bool ok);
+    void onWorkerFinished(bool ok, bool changed);
 
 private:
     void startSync(bool fullReset);
@@ -59,6 +65,8 @@ private:
     QAtomicInt m_cancelled;
     bool m_syncing = false;
     qint64 m_syncStartedAtMs = 0;
+    qint64 m_lastFinishedMs = 0;
+    bool m_lastSyncWasFullReset = false;
     bool m_syncQueued = false;
     bool m_queuedFullReset = false;
 };
@@ -73,7 +81,7 @@ public:
     Q_INVOKABLE void cancel();
 
 signals:
-    void finished(bool ok);
+    void finished(bool ok, bool changed);
     void catalogChanged(int mask);
     void remoteAssetsDeleted(const QStringList &assetIds);
 
@@ -98,9 +106,21 @@ private:
     int maskForType(const QString &type) const;
     void emitProgress(int mask);
 
-    void batchExec(const QString &sql, const QList<QJsonObject> &records, const std::function<void(QSqlQuery &, const QJsonObject &)> &bind);
+    void batchExec(const QString &sql, const QList<QJsonObject> &records, const std::function<void(QSqlQuery &, const QJsonObject &)> &bind, const std::function<void(const QJsonObject &)> &onSuccess = std::function<void(const QJsonObject &)>(), bool ownTransaction = true);
+
+    struct HandlerEntry {
+        void (SyncWorker::*handler)(const QList<QJsonObject> &);
+        int mask;
+        HandlerEntry() : handler(nullptr), mask(0) {}
+        HandlerEntry(void (SyncWorker::*h)(const QList<QJsonObject> &), int m) : handler(h), mask(m) {}
+    };
+    static const QHash<QString, HandlerEntry> &handlerTable();
 
     void handleBatch(const QString &type, const QList<QJsonObject> &records);
+    void upsertRemoteAssetsUnfiltered(const QList<QJsonObject> &records) { upsertRemoteAssets(records, false); }
+    void upsertRemoteAssetsSkipSeen(const QList<QJsonObject> &records) { upsertRemoteAssets(records, true); }
+    void upsertAssetExifsUnfiltered(const QList<QJsonObject> &records) { upsertAssetExifs(records, false); }
+    void upsertAssetExifsSkipSeen(const QList<QJsonObject> &records) { upsertAssetExifs(records, true); }
     void upsertRemoteAssets(const QList<QJsonObject> &records, bool skipSeen);
     void deleteRemoteAssets(const QList<QJsonObject> &records);
     void upsertAssetExifs(const QList<QJsonObject> &records, bool skipSeen);
