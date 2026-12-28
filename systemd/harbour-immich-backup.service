@@ -1,0 +1,12 @@
+[Unit]
+Description=Immich background backup
+ConditionPathExists=%h/.local/share/mezmerize/harbour-immich/backup-service.enabled
+
+[Service]
+Type=simple
+Environment=HARBOUR_IMMICH_BACKUP_SERVICE=1
+ExecStart=/usr/bin/sailjail -p harbour-immich.desktop -- /usr/bin/harbour-immich
+Restart=on-failure
+RestartSec=60
+KillMode=mixed
+TimeoutStopSec=15

@@ -1,0 +1,9 @@
+[Unit]
+Description=Start Immich background backup when enabled
+
+[Path]
+PathExists=%h/.local/share/mezmerize/harbour-immich/backup-service.enabled
+Unit=harbour-immich-backup.service
+
+[Install]
+WantedBy=post-user-session.target
