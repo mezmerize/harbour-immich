@@ -23,6 +23,10 @@ BuildRequires:  pkgconfig(Qt5Sql)
 BuildRequires:  pkgconfig(Qt5Multimedia)
 BuildRequires:  pkgconfig(Qt5DBus)
 BuildRequires:  pkgconfig(sailfishsecrets)
+%if %{without harbour}
+BuildRequires:  pkgconfig(keepalive)
+BuildRequires:  pkgconfig(nemonotifications-qt5)
+%endif
 BuildRequires:  desktop-file-utils
 
 %description

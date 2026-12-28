@@ -13,6 +13,7 @@
 
 class BackupManager;
 class ImmichApi;
+class ServerPresenceCheck;
 
 class DeviceFolderModel : public QAbstractListModel
 {
@@ -105,9 +106,7 @@ signals:
 private slots:
     void onAssetUploaded(const QString &assetId, const QString &filePath, const QString &status);
     void onBackupStatusChanged();
-    void onBulkUploadCheckCompleted(const QJsonArray &results, const QString &token);
-    void onBulkUploadCheckFailed(const QString &token);
-    void onChecksumsDone(quint64 token, const QVariantList &entries);
+    void onPresenceCheckFinished();
     void onScanDone(quint64 token, const QVariantList &files);
 
 private:
@@ -140,10 +139,10 @@ private:
 
     BackupManager *m_backupManager;
     ImmichApi *m_immichApi;
+    ServerPresenceCheck *m_presenceCheck = nullptr;
     QString m_folderPath;
     QString m_folderName;
     QString m_sortOrder;
-    QString m_checkToken;
     QString m_folderFingerprint;
     bool m_checking;
     bool m_loading;
@@ -156,16 +155,9 @@ private:
     QVector<int> m_entryAssetRow;
     QVector<int> m_entryDayRow;
 
-    QMap<QString, QString> m_checkDeviceIdToPath;
-    QSet<QString> m_checkSeenIds;
-    quint64 m_checkHashToken;
     quint64 m_scanToken = 0;
     bool m_scanPending = false;
     QStringList m_pendingSelection;
-    int m_checkBatchesPending;
-    int m_checkBatchesSucceeded;
-    int m_checkMatched;
-    bool m_checkHadFailures;
 
     void rebuildEntries(const QVariantList &files);
     void applySelection(const QStringList &paths);
@@ -176,7 +168,6 @@ private:
     void recomputeStatuses();
     void runServerCheck();
     void startServerCheck(const QStringList &paths);
-    void finishServerCheck();
     void executeAutoCheck();
     QString computeFingerprint() const;
     void setChecking(bool checking);

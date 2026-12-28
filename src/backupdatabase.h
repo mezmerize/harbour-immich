@@ -6,6 +6,7 @@
 #include <QHash>
 #include <QStringList>
 #include <QSet>
+#include <QVariantList>
 
 class BackupDatabase : public QObject
 {
@@ -25,6 +26,7 @@ public:
         qint64 modified;
         int status;
         QString remoteAssetId;
+        QString checksum;
     };
 
     explicit BackupDatabase(QObject *parent = nullptr);
@@ -33,9 +35,9 @@ public:
     bool initialize();
 
     // File tracking
-    bool addFile(const QString &filePath, qint64 fileSize, qint64 fileModified);
+    bool insertFile(const QString &filePath, qint64 fileSize, qint64 fileModified, Status status, const QString &remoteAssetId = QString(), bool replace = false, const QString &checksum = QString());
     bool hasFile(const QString &filePath) const;
-    bool hasFileChanged(const QString &filePath, qint64 fileSize, qint64 fileModified) const;
+    bool isBackedUpUnchanged(const QString &filePath, qint64 fileSize, qint64 fileModified) const;
     bool removeFile(const QString &filePath);
 
     QHash<QString, FileRecord> allRecords() const;
@@ -44,20 +46,16 @@ public:
     // Status updates
     bool setStatus(const QString &filePath, Status status, const QString &remoteAssetId = QString(), const QString &errorMessage = QString());
     Status fileStatus(const QString &filePath) const;
+    void setChecksums(const QVariantList &entries);
 
     // Queries
     QStringList pendingFiles(int limit = 100) const;
     QStringList failedFiles() const;
-    QStringList allFilePaths() const;
-    int countByStatus(Status status) const;
-    int totalTrackedFiles() const;
+    QHash<int, int> countsByStatus() const;
 
     // Remote asset
     QSet<QString> allBackedUpRemoteAssetIds() const;
     QString remoteAssetIdForFile(const QString &filePath) const;
-
-    // Manual upload
-    bool registerManualUpload(const QString &filePath, qint64 fileSize, qint64 fileModified, const QString &remoteAssetId);
 
     // Server deletion
     bool removeByRemoteAssetIds(const QStringList &ids);
@@ -66,16 +64,17 @@ public:
     static QString makeDeviceAssetId(const QString &fileName, qint64 lastModifiedMs);
 
     // Retry failed uploads
-    bool resetFile(const QString &filePath);
+    bool resetFile(const QString &filePath, bool clearChecksum = false);
 
     // Issue during upload - back to pending
     int resetStuckUploads();
 
+    // Batched writes; do not nest around removeByRemoteAssetIds/removeMissingRemoteAssets
+    bool beginBatch();
+    bool commitBatch();
+
     // Database management
     bool clearAll();
-
-    // Pre-build from server comparison
-    bool addFileAsBackedUp(const QString &filePath, qint64 fileSize, qint64 fileModified, const QString &remoteAssetId = QString());
 
 private:
     QSqlDatabase m_db;

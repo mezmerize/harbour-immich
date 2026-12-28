@@ -1,10 +1,16 @@
 #include "backgroundtasks.h"
 #include "backupmanager.h"
+#include "networkutils.h"
 #include "backupdatabase.h"
 #include "authmanager.h"
 #include "settingsmanager.h"
 #include "immichapi.h"
+#include "serverpresencecheck.h"
 #include "clientcertmanager.h"
+#include "assetdatabase.h"
+#include <QSqlQuery>
+#include <QSqlError>
+#include <QThread>
 #include <QNetworkRequest>
 #include <QNetworkReply>
 #include <QNetworkConfiguration>
@@ -19,6 +25,7 @@
 #include <QDirIterator>
 #include <QDateTime>
 #include <QThreadPool>
+#include <QStandardPaths>
 #include <QDebug>
 
 static const int STARTUP_DELAY_MS = 30 * 1000; // 30 seconds before first scan
@@ -26,23 +33,26 @@ static const int PROCESS_DELAY_MS = 2000; // 2 seconds between uploads
 static const int UPLOAD_WAIT_RETRY_MS = 30 * 60 * 1000; // fallback re-check of upload conditions
 static const int SETTINGS_CHANGE_DEBOUNCE_MS = 30 * 1000; // rescan 30s after last backup settings change
 static const int DIR_CHANGE_DEBOUNCE_MS = 3000; // 3 seconds debounce for dir changes
+static const double UPLOAD_PROGRESS_DELTA = 0.01; // min progress change before notifying QML
+static const qint64 UPLOAD_PROGRESS_INTERVAL_MS = 250; // max notification rate during upload
 static const int AUTO_SCAN_MERGE_MS = 5 * 60 * 1000; // collapse schedulers around the interval
 static const int MAX_WATCHED_SUBDIRS = 50; // limit watches
-static const QString SYNC_CHECK_TOKEN = QStringLiteral("backup-sync"); // token for our bulkUploadCheck requests
 
-BackupManager::BackupManager(AuthManager *authManager, SettingsManager *settingsManager, ImmichApi *immichApi, QObject *parent)
+BackupManager::BackupManager(AuthManager *authManager, SettingsManager *settingsManager, ImmichApi *immichApi, QNetworkAccessManager *networkManager, QObject *parent)
     : QObject(parent)
     , m_authManager(authManager)
     , m_settingsManager(settingsManager)
     , m_immichApi(immichApi)
     , m_database(new BackupDatabase(this))
-    , m_networkManager(new TlsNetworkAccessManager(this))
+    , m_networkManager(networkManager)
     , m_netConfigManager(new QNetworkConfigurationManager(this))
     , m_fileWatcher(new QFileSystemWatcher(this))
     , m_processTimer(new QTimer(this))
     , m_dirChangeDebounce(new QTimer(this))
     , m_retryWaitTimer(new QTimer(this))
     , m_settingsChangeDebounce(new QTimer(this))
+    , m_lockRetryTimer(new QTimer(this))
+    , m_engineLock(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + QStringLiteral("/backup.lock"))
     , m_running(false)
     , m_uploading(false)
     , m_syncing(false)
@@ -51,9 +61,7 @@ BackupManager::BackupManager(AuthManager *authManager, SettingsManager *settings
     , m_changeCheckQueued(false)
     , m_scanIsFull(false)
     , m_scanToken(0)
-    , m_hashToken(0)
     , m_lastAutoScanMs(0)
-    , m_syncBatchesPending(0)
     , m_syncMatched(0)
     , m_syncPending(0)
     , m_currentProgress(0)
@@ -64,11 +72,18 @@ BackupManager::BackupManager(AuthManager *authManager, SettingsManager *settings
     , m_cachedFailed(0)
     , m_cachedTotal(0)
     , m_statsDirty(true)
+    , m_backupStatusPending(false)
+    , m_statsTimer(new QTimer(this))
+    , m_backupStatusVersion(0)
     , m_mediaTypesFetched(false)
     , m_pendingStartAfterMediaTypes(false)
     , m_cancelRequested(false)
     , m_backupCycleActive(false)
     , m_retryOnly(false)
+    , m_headless(false)
+    , m_lockLogged(false)
+    , m_cycleUploaded(0)
+    , m_cycleFailed(0)
 {
     connect(m_settingsManager, &SettingsManager::backupScanIntervalChanged, this, [this]() {
         int minutes = m_settingsManager->backupScanInterval();
@@ -78,7 +93,9 @@ BackupManager::BackupManager(AuthManager *authManager, SettingsManager *settings
     connect(m_settingsManager, &SettingsManager::backupFoldersChanged, this, [this]() {
         if(m_running) {
             qInfo() << "BackupManager: Watched folders changed, scheduling re-check";
-            watchDirectories();
+            if (!m_headless) {
+                watchDirectories();
+            }
             m_settingsChangeDebounce->start();
         }
     });
@@ -109,6 +126,25 @@ BackupManager::BackupManager(AuthManager *authManager, SettingsManager *settings
     m_settingsChangeDebounce->setInterval(SETTINGS_CHANGE_DEBOUNCE_MS);
     m_settingsChangeDebounce->setSingleShot(true);
     connect(m_settingsChangeDebounce, &QTimer::timeout, this, &BackupManager::checkForChanges);
+
+    m_statsTimer->setInterval(0);
+    m_statsTimer->setSingleShot(true);
+    connect(m_statsTimer, &QTimer::timeout, this, [this]() {
+        emit statsChanged();
+        if (m_backupStatusPending) {
+            m_backupStatusPending = false;
+            ++m_backupStatusVersion;
+            emit backupStatusChanged();
+        }
+    });
+
+    m_lockRetryTimer->setInterval(3000);
+    m_lockRetryTimer->setSingleShot(true);
+    connect(m_lockRetryTimer, &QTimer::timeout, this, [this]() {
+        if (m_settingsManager->backupEnabled() && m_authManager->isAuthenticated()) {
+            startBackup();
+        }
+    });
 
     connect(m_fileWatcher, &QFileSystemWatcher::directoryChanged, this, &BackupManager::onDirectoryChanged);
 
@@ -169,8 +205,8 @@ bool BackupManager::initialize()
         }
     });
 
-    connect(m_immichApi, &ImmichApi::bulkUploadCheckCompleted, this, &BackupManager::onBulkUploadCheckCompleted);
-    connect(m_immichApi, &ImmichApi::bulkUploadCheckFailed, this, &BackupManager::onBulkUploadCheckFailed);
+    m_presenceCheck = new ServerPresenceCheck(m_immichApi, m_database, this);
+    connect(m_presenceCheck, &ServerPresenceCheck::finished, this, &BackupManager::onPresenceCheckFinished);
 
     qInfo() << "BackupManager: Initialized";
     return true;
@@ -265,6 +301,19 @@ void BackupManager::startBackup()
         return;
     }
 
+    if (!m_engineLock.tryAcquire()) {
+        emit engineBusy();
+        if (!m_headless) {
+            if (!m_lockLogged) {
+                qInfo() << "BackupManager: Backup engine held by background service, waiting";
+                m_lockLogged = true;
+            }
+            m_lockRetryTimer->start();
+        }
+        return;
+    }
+    m_lockLogged = false;
+
     qInfo() << "BackupManager: Starting backup service";
     m_running = true;
     emit runningChanged();
@@ -279,8 +328,42 @@ void BackupManager::startBackup()
     startScanningAfterMediaTypes();
 }
 
+void BackupManager::setHeadless(bool headless)
+{
+    m_headless = headless;
+}
+
+void BackupManager::reloadState()
+{
+    int stuck = m_database->resetStuckUploads();
+    if (stuck > 0) {
+        qInfo() << "BackupManager: Requeued" << stuck << "interrupted uploads";
+    }
+    refreshBackedUpCache();
+    invalidateStats(true);
+}
+
+void BackupManager::setCycleActive(bool active, bool cancelled)
+{
+    if (m_backupCycleActive == active)
+        return;
+    m_backupCycleActive = active;
+    if (active) {
+        m_cycleUploaded = 0;
+        m_cycleFailed = 0;
+    } else {
+        emit backupCycleFinished(m_cycleUploaded, m_cycleFailed, cancelled);
+    }
+    emit backgroundActiveChanged();
+}
+
 void BackupManager::startScanningAfterMediaTypes()
 {
+    if (m_headless) {
+        emit headlessReady();
+        return;
+    }
+
     watchDirectories();
 
     // Delay first scan to avoid battery drain at startup
@@ -302,11 +385,12 @@ void BackupManager::startScanningAfterMediaTypes()
 
 void BackupManager::stopBackup()
 {
+    m_lockRetryTimer->stop();
     if (!m_running) return;
 
     qInfo() << "BackupManager: Stopping backup service";
     m_running = false;
-    m_backupCycleActive = false;
+    setCycleActive(false, true);
     m_retryOnly = false;
     m_retryQueue.clear();
     m_processTimer->stop();
@@ -325,9 +409,7 @@ void BackupManager::stopBackup()
 
     if (m_syncing) {
         m_syncing = false;
-        m_syncBatchesPending = 0;
-        m_syncDeviceAssetToPath.clear();
-        m_syncMatchedIds.clear();
+        m_presenceCheck->cancel();
         emit syncingChanged();
     }
 
@@ -341,8 +423,8 @@ void BackupManager::stopBackup()
     m_currentProgress = 0;
     emit currentFileChanged();
     emit currentProgressChanged();
-    emit backgroundActiveChanged();
     emit runningChanged();
+    m_engineLock.release();
 }
 
 void BackupManager::scanNow()
@@ -360,10 +442,7 @@ void BackupManager::scanNow()
     m_retryOnly = false;
     m_retryQueue.clear();
 
-    if (!m_backupCycleActive) {
-        m_backupCycleActive = true;
-        emit backgroundActiveChanged();
-    }
+    setCycleActive(true);
 
     m_lastAutoScanMs = QDateTime::currentMSecsSinceEpoch();
     startMediaScan(true);
@@ -445,7 +524,7 @@ bool BackupManager::isValidTrackedFile(const QString &path, const QStringList &f
     return true;
 }
 
-int BackupManager::pruneInvalidFiles(const QHash<QString, BackupDatabase::FileRecord> &records, const QStringList &folders, qint64 fromDateMs, QStringList *pendingToVerify)
+int BackupManager::pruneInvalidFiles(const QHash<QString, BackupDatabase::FileRecord> &records, const QStringList &folders, qint64 fromDateMs, QStringList *pendingToVerify, const QSet<QString> &scannedPaths)
 {
     int removed = 0;
     for (auto it = records.constBegin(); it != records.constEnd(); ++it) {
@@ -454,7 +533,7 @@ int BackupManager::pruneInvalidFiles(const QHash<QString, BackupDatabase::FileRe
         if (status != BackupDatabase::Pending && status != BackupDatabase::Failed && status != BackupDatabase::BackedUp) {
             continue;
         }
-        if (!isValidTrackedFile(path, folders, fromDateMs)) {
+        if (!scannedPaths.contains(path) && !isValidTrackedFile(path, folders, fromDateMs)) {
             m_database->removeFile(path);
             removed++;
             continue;
@@ -480,22 +559,26 @@ void BackupManager::applyScanResults(const QVariantList &files, bool fullScan)
     // Single bulk query instead of per-file lookups
     const QHash<QString, BackupDatabase::FileRecord> records = m_database->allRecords();
 
+    m_database->beginBatch();
+
     int changedFiles = 0;
     int added = 0;
     QStringList newFilePaths;
     QStringList changedPaths;
+    QSet<QString> scannedPaths;
 
     for (const QVariant &v : files) {
         const QVariantMap f = v.toMap();
         const QString filePath = f[QStringLiteral("path")].toString();
         const qint64 fileSize = f[QStringLiteral("size")].toLongLong();
         const qint64 fileMod = f[QStringLiteral("modified")].toLongLong();
+        scannedPaths.insert(filePath);
 
         auto it = records.constFind(filePath);
         if (it != records.constEnd()) {
             if (it->size != fileSize || it->modified != fileMod) {
                 // File changed since tracking - reset to pending and re-verify against the server like the pending ones
-                m_database->resetFile(filePath);
+                m_database->resetFile(filePath, true);
                 changedFiles++;
                 if (fullScan) {
                     changedPaths.append(filePath);
@@ -503,14 +586,16 @@ void BackupManager::applyScanResults(const QVariantList &files, bool fullScan)
             }
         } else if (fullScan) {
             newFilePaths.append(filePath);
-        } else if (m_database->addFile(filePath, fileSize, fileMod)) {
+        } else if (m_database->insertFile(filePath, fileSize, fileMod, BackupDatabase::Pending)) {
             added++;
         }
     }
 
     // Prune tracked files that are no longer valid
     QStringList pendingToVerify;
-    int removed = pruneInvalidFiles(records, folders, fromDateMs, fullScan ? &pendingToVerify : nullptr);
+    int removed = pruneInvalidFiles(records, folders, fromDateMs, fullScan ? &pendingToVerify : nullptr, scannedPaths);
+
+    m_database->commitBatch();
 
     if (removed > 0) {
         qInfo() << "BackupManager: Pruned" << removed << "files (deleted, outside folders, or outside date range)";
@@ -543,12 +628,14 @@ void BackupManager::applyScanResults(const QVariantList &files, bool fullScan)
     if (skipVerification || !m_authManager->isAuthenticated()) {
         // Add all new files directly as pending
         int verified = 0;
+        m_database->beginBatch();
         for (const QString &filePath : newFilePaths) {
             QFileInfo fi(filePath);
-            if (fi.exists() && m_database->addFile(filePath, fi.size(), fi.lastModified().toMSecsSinceEpoch())) {
+            if (fi.exists() && m_database->insertFile(filePath, fi.size(), fi.lastModified().toMSecsSinceEpoch(), BackupDatabase::Pending)) {
                 verified++;
             }
         }
+        m_database->commitBatch();
         if (verified > 0) {
             qInfo() << "BackupManager: Added" << verified << "new files as pending (no verification)";
             invalidateStats();
@@ -575,6 +662,7 @@ void BackupManager::retryFailed()
     // Validate failed files against current settings
     QStringList validPaths;
     int pruned = 0;
+    m_database->beginBatch();
     for (const QString &path : failedPaths) {
         if (!isValidTrackedFile(path, folders, fromDateMs)) {
             m_database->removeFile(path);
@@ -584,6 +672,12 @@ void BackupManager::retryFailed()
         validPaths.append(path);
     }
 
+    // Reset only the valid failed files to pending
+    for (const QString &path : validPaths) {
+        m_database->resetFile(path);
+    }
+    m_database->commitBatch();
+
     if (pruned > 0) {
         qInfo() << "BackupManager: Pruned" << pruned << "invalid failed files";
     }
@@ -591,11 +685,6 @@ void BackupManager::retryFailed()
     if (validPaths.isEmpty()) {
         invalidateStats(pruned > 0);
         return;
-    }
-
-    // Reset only the valid failed files to pending
-    for (const QString &path : validPaths) {
-        m_database->resetFile(path);
     }
     invalidateStats();
 
@@ -605,11 +694,8 @@ void BackupManager::retryFailed()
     m_retryOnly = true;
     m_retryQueue = validPaths;
 
-    if (!m_backupCycleActive) {
-        m_backupCycleActive = true;
-        m_cancelRequested = false;
-        emit backgroundActiveChanged();
-    }
+    m_cancelRequested = false;
+    setCycleActive(true);
 
     if (!skipVerification && m_authManager->isAuthenticated()) {
         verifyNewFiles(validPaths);
@@ -625,20 +711,10 @@ bool BackupManager::isAssetBackedUp(const QString &remoteAssetId) const
 
 void BackupManager::registerManualUpload(const QString &filePath, const QString &remoteAssetId)
 {
-    // Check if this file is in a watched folder
-    QStringList folders = m_settingsManager->backupFolders();
-    bool inWatchedFolder = false;
-    for (const QString &folder : folders) {
-        if (SettingsManager::isPathWithin(filePath, folder)) {
-            inWatchedFolder = true;
-            break;
-        }
-    }
-
-    if (inWatchedFolder) {
+    if (isInWatchedFolder(filePath, m_settingsManager->backupFolders())) {
         QFileInfo fi(filePath);
         if (fi.exists()) {
-            m_database->registerManualUpload(filePath, fi.size(), fi.lastModified().toMSecsSinceEpoch(), remoteAssetId);
+            m_database->insertFile(filePath, fi.size(), fi.lastModified().toMSecsSinceEpoch(), BackupDatabase::BackedUp, remoteAssetId, true);
             m_backedUpAssetIds.insert(remoteAssetId);
             invalidateStats();
             emit fileBackedUp(filePath, remoteAssetId);
@@ -720,9 +796,7 @@ void BackupManager::cancelBackup()
     // Cancel verification if in progress
     if (m_syncing) {
         m_syncing = false;
-        m_syncBatchesPending = 0;
-        m_syncDeviceAssetToPath.clear();
-        m_syncMatchedIds.clear();
+        m_presenceCheck->cancel();
         emit syncingChanged();
     }
 
@@ -735,8 +809,7 @@ void BackupManager::cancelBackup()
     m_retryQueue.clear();
     m_scanQueued = false;
     m_changeCheckQueued = false;
-    m_backupCycleActive = false;
-    emit backgroundActiveChanged();
+    setCycleActive(false, true);
 }
 
 void BackupManager::checkForChanges()
@@ -759,36 +832,19 @@ void BackupManager::verifyNewFiles(const QStringList &newFilePaths)
     m_syncing = true;
     m_syncMatched = 0;
     m_syncPending = 0;
-    m_syncDeviceAssetToPath.clear();
-    m_syncMatchedIds.clear();
     emit syncingChanged();
 
-    ++m_hashToken;
-    ChecksumTask *task = new ChecksumTask(newFilePaths, m_hashToken);
-    connect(task, &ChecksumTask::completed, this, &BackupManager::onChecksumsDone);
-    QThreadPool::globalInstance()->start(task);
+    m_presenceCheck->start(newFilePaths);
 }
 
-void BackupManager::onChecksumsDone(quint64 token, const QVariantList &entries)
+void BackupManager::onPresenceCheckFinished()
 {
-    if (token != m_hashToken || !m_syncing)
+    if (!m_syncing)
         return;
 
-    QJsonArray allAssets;
-    for (const QVariant &v : entries) {
-        const QVariantMap e = v.toMap();
-        const QString filePath = e[QStringLiteral("path")].toString();
-        const qint64 fileMod = e[QStringLiteral("modified")].toLongLong();
-        const QString deviceAssetId = BackupDatabase::makeDeviceAssetId(QFileInfo(filePath).fileName(), fileMod);
-        m_syncDeviceAssetToPath.insert(deviceAssetId, filePath);
-
-        QJsonObject asset;
-        asset["id"] = deviceAssetId;
-        asset["checksum"] = e[QStringLiteral("checksum")].toString();
-        allAssets.append(asset);
-    }
-
-    if (allAssets.isEmpty()) {
+    const QHash<QString, QString> &matched = m_presenceCheck->matched();
+    const QHash<QString, QString> unmatched = m_presenceCheck->unmatched();
+    if (matched.isEmpty() && unmatched.isEmpty() && m_presenceCheck->succeededBatches() == 0) {
         qInfo() << "BackupManager: No files to verify against server";
         m_syncing = false;
         emit syncingChanged();
@@ -805,83 +861,34 @@ void BackupManager::onChecksumsDone(quint64 token, const QVariantList &entries)
         return;
     }
 
-    static const int BATCH_SIZE = 500;
-    m_syncBatchesPending = 0;
-    for (int i = 0; i < allAssets.size(); i += BATCH_SIZE) {
-        QJsonArray batch;
-        for (int j = i; j < qMin(i + BATCH_SIZE, allAssets.size()); j++) {
-            batch.append(allAssets[j]);
-        }
-        m_syncBatchesPending++;
-        m_immichApi->bulkUploadCheck(batch, SYNC_CHECK_TOKEN);
-    }
-}
-
-void BackupManager::onBulkUploadCheckCompleted(const QJsonArray &results, const QString &token)
-{
-    if (token != SYNC_CHECK_TOKEN || !m_syncing)
-        return;
-
-    for (const QJsonValue &val : results) {
-        QJsonObject result = val.toObject();
-        QString deviceAssetId = result["id"].toString();
-        QString action = result["action"].toString();
-        QString remoteAssetId = result["assetId"].toString();
-
-        if (action == QStringLiteral("reject")) {
-            m_syncMatchedIds.insert(deviceAssetId);
-            QString filePath = m_syncDeviceAssetToPath.value(deviceAssetId);
-            if (!filePath.isEmpty()) {
-                QFileInfo fi(filePath);
-                if (fi.exists()) {
-                    if (m_database->hasFile(filePath)) {
-                        // Already tracked - update status to backed up
-                        m_database->setStatus(filePath, BackupDatabase::BackedUp, remoteAssetId);
-                    } else {
-                        // New file - insert as backed up
-                        m_database->addFileAsBackedUp(filePath, fi.size(), fi.lastModified().toMSecsSinceEpoch(), remoteAssetId);
-                    }
-                    if (!remoteAssetId.isEmpty()) {
-                        m_backedUpAssetIds.insert(remoteAssetId);
-                    }
-                    m_syncMatched++;
-                }
+    m_database->beginBatch();
+    for (auto it = matched.constBegin(); it != matched.constEnd(); ++it) {
+        QFileInfo fi(it.key());
+        if (fi.exists()) {
+            if (m_database->hasFile(it.key())) {
+                // Already tracked - update status to backed up
+                m_database->setStatus(it.key(), BackupDatabase::BackedUp, it.value());
+            } else {
+                // New file - insert as backed up
+                m_database->insertFile(it.key(), fi.size(), fi.lastModified().toMSecsSinceEpoch(), BackupDatabase::BackedUp, it.value());
             }
-        }
-    }
-
-    m_syncBatchesPending--;
-    if (m_syncBatchesPending <= 0) {
-        finishSync();
-    }
-}
-
-void BackupManager::onBulkUploadCheckFailed(const QString &token)
-{
-    if (token != SYNC_CHECK_TOKEN || !m_syncing)
-        return;
-
-    qWarning() << "BackupManager: Bulk upload check batch failed";
-    m_syncBatchesPending--;
-    if (m_syncBatchesPending <= 0) {
-        finishSync();
-    }
-}
-
-void BackupManager::finishSync()
-{
-    // All batches processed - add unmatched files as pending
-    for (auto it = m_syncDeviceAssetToPath.constBegin(); it != m_syncDeviceAssetToPath.constEnd(); ++it) {
-        if (!m_syncMatchedIds.contains(it.key())) {
-            QFileInfo fi(it.value());
-            if (fi.exists()) {
-                if (!m_database->hasFile(it.value())) {
-                    m_database->addFile(it.value(), fi.size(), fi.lastModified().toMSecsSinceEpoch());
-                }
-                m_syncPending++;
+            if (!it.value().isEmpty()) {
+                m_backedUpAssetIds.insert(it.value());
             }
+            m_syncMatched++;
         }
     }
+    for (auto it = unmatched.constBegin(); it != unmatched.constEnd(); ++it) {
+        QFileInfo fi(it.key());
+        if (fi.exists()) {
+            if (!m_database->hasFile(it.key())) {
+                m_database->insertFile(it.key(), fi.size(), fi.lastModified().toMSecsSinceEpoch(), BackupDatabase::Pending,
+                                       QString(), false, it.value());
+            }
+            m_syncPending++;
+        }
+    }
+    m_database->commitBatch();
 
     qInfo() << "BackupManager: Server sync complete -" << m_syncMatched << "matched," << m_syncPending << "pending";
 
@@ -890,15 +897,9 @@ void BackupManager::finishSync()
     }
 
     m_syncing = false;
-    m_syncDeviceAssetToPath.clear();
-    m_syncMatchedIds.clear();
-    m_statsDirty = true;
     refreshBackedUpCache();
     emit syncingChanged();
-    emit statsChanged();
-    if (m_syncMatched > 0) {
-        emit backupStatusChanged();
-    }
+    invalidateStats(m_syncMatched > 0);
     emit serverSyncComplete(m_syncMatched, m_syncPending);
 
     // Scan may have been dropped while syncing
@@ -940,10 +941,7 @@ void BackupManager::processQueue()
     if (!m_running || m_uploading || m_syncing)
         return;
     if (!m_authManager->isAuthenticated()) {
-        if (m_backupCycleActive) {
-            m_backupCycleActive = false;
-            emit backgroundActiveChanged();
-        }
+        setCycleActive(false);
         return;
     }
 
@@ -964,16 +962,17 @@ void BackupManager::processQueue()
         }
         if (filePath.isEmpty() && !m_retryQueue.isEmpty()) {
             qDebug() << "BackupManager: Conditions not met for retry uploads, waiting";
+            if (m_headless) {
+                setCycleActive(false);
+                return;
+            }
             waitForUploadConditions();
             return;
         }
         if (filePath.isEmpty()) {
             qDebug() << "BackupManager: Retry queue complete";
             m_retryOnly = false;
-            if (m_backupCycleActive) {
-                m_backupCycleActive = false;
-                emit backgroundActiveChanged();
-            }
+            setCycleActive(false);
             if (m_scanQueued && !m_syncing) {
                 m_scanQueued = false;
                 scanNow();
@@ -987,10 +986,7 @@ void BackupManager::processQueue()
         const QStringList pending = m_database->pendingFiles(64);
         if (pending.isEmpty()) {
             qDebug() << "BackupManager: No pending files";
-            if (m_backupCycleActive) {
-                m_backupCycleActive = false;
-                emit backgroundActiveChanged();
-            }
+            setCycleActive(false);
             if (m_scanQueued && !m_syncing) {
                 m_scanQueued = false;
                 scanNow();
@@ -1009,6 +1005,7 @@ void BackupManager::processQueue()
         }
 
         int removed = 0;
+        m_database->beginBatch();
         for (const QString &candidate : pending) {
             if (!QFile::exists(candidate)) {
                 m_database->removeFile(candidate);
@@ -1020,6 +1017,7 @@ void BackupManager::processQueue()
                 break;
             }
         }
+        m_database->commitBatch();
         if (removed > 0) {
             invalidateStats();
         }
@@ -1027,6 +1025,8 @@ void BackupManager::processQueue()
             qDebug() << "BackupManager: Conditions not met for upload, waiting";
             if (removed > 0 && pending.size() == removed) {
                 scheduleProcessQueue();
+            } else if (m_headless) {
+                setCycleActive(false);
             } else {
                 waitForUploadConditions();
             }
@@ -1057,6 +1057,8 @@ void BackupManager::uploadFile(const QString &filePath)
     m_uploading = true;
     m_currentFile = fi.fileName();
     m_currentProgress = 0;
+    m_lastProgressEmit = 0;
+    m_lastProgressEmitMs = 0;
     emit currentFileChanged();
     emit currentProgressChanged();
 
@@ -1076,8 +1078,7 @@ void BackupManager::uploadFile(const QString &filePath)
     QHttpMultiPart *multiPart = ImmichApi::buildUploadMultiPart(file, fi);
 
     QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/assets"));
-    QNetworkRequest request(url);
-    request.setRawHeader("Authorization", QString("Bearer %1").arg(m_authManager->getAccessToken()).toUtf8());
+    QNetworkRequest request = authorizedRequest(url, m_authManager->getAccessToken(), false);
 
     qInfo() << "BackupManager: Uploading" << fi.fileName();
 
@@ -1086,10 +1087,18 @@ void BackupManager::uploadFile(const QString &filePath)
     m_currentUploadReply = reply;
 
     connect(reply, &QNetworkReply::uploadProgress, this, [this](qint64 bytesSent, qint64 bytesTotal) {
-        if (bytesTotal > 0) {
-            m_currentProgress = static_cast<double>(bytesSent) / bytesTotal;
-            emit currentProgressChanged();
+        if (bytesTotal <= 0) {
+            return;
         }
+        const double progress = static_cast<double>(bytesSent) / bytesTotal;
+        const qint64 now = QDateTime::currentMSecsSinceEpoch();
+        if (bytesSent != bytesTotal && progress - m_lastProgressEmit < UPLOAD_PROGRESS_DELTA && now - m_lastProgressEmitMs < UPLOAD_PROGRESS_INTERVAL_MS) {
+            return;
+        }
+        m_lastProgressEmit = progress;
+        m_lastProgressEmitMs = now;
+        m_currentProgress = progress;
+        emit currentProgressChanged();
     });
 
     connect(reply, &QNetworkReply::finished, this, [this, reply, filePath]() {
@@ -1108,6 +1117,8 @@ void BackupManager::onUploadFinished(QNetworkReply *reply, const QString &filePa
         QJsonObject obj = doc.object();
         QString remoteAssetId = obj["id"].toString();
         QString status = obj["status"].toString();
+
+        ++m_cycleUploaded;
 
         // Both "created" and "duplicate" mean it's on the server
         m_database->setStatus(filePath, BackupDatabase::BackedUp, remoteAssetId);
@@ -1137,10 +1148,12 @@ void BackupManager::onUploadFinished(QNetworkReply *reply, const QString &filePa
             m_database->setStatus(filePath, BackupDatabase::Pending);
             qWarning() << "BackupManager: Auth error, stopping backup";
             reply->deleteLater();
+            emit authFailed();
             stopBackup();
             return;
         }
 
+        ++m_cycleFailed;
         m_database->setStatus(filePath, BackupDatabase::Failed, QString(), errorMsg);
         qWarning() << "BackupManager: Upload failed:" << errorMsg;
     }
@@ -1187,10 +1200,14 @@ void BackupManager::watchDirectories()
 
 void BackupManager::refreshStats()
 {
-    m_cachedPending = m_database->countByStatus(BackupDatabase::Pending);
-    m_cachedBackedUp = m_database->countByStatus(BackupDatabase::BackedUp);
-    m_cachedFailed = m_database->countByStatus(BackupDatabase::Failed);
-    m_cachedTotal = m_database->totalTrackedFiles();
+    const QHash<int, int> counts = m_database->countsByStatus();
+    m_cachedPending = counts.value(BackupDatabase::Pending);
+    m_cachedBackedUp = counts.value(BackupDatabase::BackedUp);
+    m_cachedFailed = counts.value(BackupDatabase::Failed);
+    m_cachedTotal = 0;
+    for (auto it = counts.constBegin(); it != counts.constEnd(); ++it) {
+        m_cachedTotal += it.value();
+    }
     m_statsDirty = false;
 }
 
@@ -1203,9 +1220,8 @@ void BackupManager::refreshBackedUpCache()
 void BackupManager::invalidateStats(bool includeBackupStatus)
 {
     m_statsDirty = true;
-    emit statsChanged();
-    if (includeBackupStatus)
-        emit backupStatusChanged();
+    m_backupStatusPending = m_backupStatusPending || includeBackupStatus;
+    m_statsTimer->start();
 }
 
 void BackupManager::scheduleProcessQueue()
@@ -1266,7 +1282,7 @@ void BackupManager::updateWifiState()
     }
 }
 
-bool BackupManager::isCharging() const
+bool BackupManager::isCharging()
 {
     // Read battery status from sysfs
     QFile statusFile("/sys/class/power_supply/battery/status");
@@ -1285,6 +1301,19 @@ bool BackupManager::isCharging() const
     }
 
     return false; // Unknown - assume not charging
+}
+
+int BackupManager::batteryCapacity()
+{
+    QFile capacityFile("/sys/class/power_supply/battery/capacity");
+    if (capacityFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        bool ok = false;
+        int capacity = QString::fromUtf8(capacityFile.readAll()).trimmed().toInt(&ok);
+        capacityFile.close();
+        if (ok)
+            return capacity;
+    }
+    return -1;
 }
 
 const QStringList BackupManager::photoExtensions() const
@@ -1319,9 +1348,13 @@ bool BackupManager::isMediaFile(const QString &suffix) const
 
 void BackupManager::requestMediaCount(const QString &path)
 {
-    auto *task = new MediaScanTask({path}, mediaExtensions(), 0, 0);
-    connect(task, &MediaScanTask::completed, task, [this, path](quint64, const QVariantList &files) {
-        emit mediaCountReady(path, files.size());
+    if (m_mediaCountInFlight.contains(path))
+        return;
+    m_mediaCountInFlight.insert(path);
+    auto *task = new MediaScanTask({path}, mediaExtensions(), 0, 0, true);
+    connect(task, &MediaScanTask::counted, task, [this, path](quint64, int count) {
+        m_mediaCountInFlight.remove(path);
+        emit mediaCountReady(path, count);
     });
     QThreadPool::globalInstance()->start(task);
 }
@@ -1338,13 +1371,7 @@ bool BackupManager::isVideoFilePath(const QString &filePath) const
 
 bool BackupManager::isDeviceFileBackedUp(const QString &filePath, qint64 fileSize, qint64 fileModified) const
 {
-    if (!m_database->hasFile(filePath))
-        return false;
-    if (m_database->fileStatus(filePath) != BackupDatabase::BackedUp)
-        return false;
-    if (m_database->hasFileChanged(filePath, fileSize, fileModified))
-        return false;
-    return true;
+    return m_database->isBackedUpUnchanged(filePath, fileSize, fileModified);
 }
 
 void BackupManager::markDeviceFileBackedUp(const QString &filePath, const QString &remoteAssetId)
@@ -1352,12 +1379,31 @@ void BackupManager::markDeviceFileBackedUp(const QString &filePath, const QStrin
     QFileInfo fi(filePath);
     if (!fi.exists())
         return;
-    m_database->registerManualUpload(filePath, fi.size(), fi.lastModified().toMSecsSinceEpoch(), remoteAssetId);
+    m_database->insertFile(filePath, fi.size(), fi.lastModified().toMSecsSinceEpoch(), BackupDatabase::BackedUp, remoteAssetId, true);
     if (!remoteAssetId.isEmpty()) {
         m_backedUpAssetIds.insert(remoteAssetId);
     }
     invalidateStats();
     emit fileBackedUp(filePath, remoteAssetId);
+}
+
+void BackupManager::markDeviceFilesBackedUp(const QHash<QString, QString> &pathToRemoteId)
+{
+    m_database->beginBatch();
+    for (auto it = pathToRemoteId.constBegin(); it != pathToRemoteId.constEnd(); ++it) {
+        QFileInfo fi(it.key());
+        if (!fi.exists())
+            continue;
+        m_database->insertFile(it.key(), fi.size(), fi.lastModified().toMSecsSinceEpoch(), BackupDatabase::BackedUp, it.value(), true);
+        if (!it.value().isEmpty()) {
+            m_backedUpAssetIds.insert(it.value());
+        }
+    }
+    m_database->commitBatch();
+    invalidateStats();
+    for (auto it = pathToRemoteId.constBegin(); it != pathToRemoteId.constEnd(); ++it) {
+        emit fileBackedUp(it.key(), it.value());
+    }
 }
 
 int BackupManager::deviceFileStatusOverride(const QString &filePath) const
@@ -1399,23 +1445,23 @@ void BackupManager::handleLocalFileDeletion(const QString &filePath)
     invalidateStats(true);
 }
 
-void BackupManager::pruneDeletedFilesInFolder(const QString &folderPath)
+void BackupManager::pruneDeletedFilesInFolder(const QString &folderPath, const QSet<QString> &presentPaths)
 {
     QString prefix = folderPath;
     if (!prefix.endsWith('/'))
         prefix += '/';
 
     int removed = 0;
-    const QStringList all = m_database->allFilePaths();
-    for (const QString &path : all) {
-        if (!path.startsWith(prefix))
-            continue;
-        if (!QFile::exists(path)) {
-            m_database->removeFile(path);
-            m_deviceStatusOverrides.remove(path);
+    m_database->beginBatch();
+    const auto records = m_database->recordsWithPrefix(prefix);
+    for (auto it = records.constBegin(); it != records.constEnd(); ++it) {
+        if (!presentPaths.contains(it.key())) {
+            m_database->removeFile(it.key());
+            m_deviceStatusOverrides.remove(it.key());
             removed++;
         }
     }
+    m_database->commitBatch();
     if (removed > 0) {
         qInfo() << "BackupManager: Pruned" << removed << "missing files from" << folderPath;
         refreshBackedUpCache();
@@ -1451,13 +1497,12 @@ QVariantMap BackupManager::deviceFileInfo(const QString &filePath) const
 
 void BackupManager::fetchMediaTypes()
 {
-    if (!m_authManager->isAuthenticated())
+    if (!m_authManager->isAuthenticated() || m_mediaTypesFetching)
         return;
+    m_mediaTypesFetching = true;
 
     QUrl url(m_authManager->serverUrl() + QStringLiteral("/api/server/media-types"));
-    QNetworkRequest request(url);
-    request.setRawHeader("Authorization", QString("Bearer %1").arg(m_authManager->getAccessToken()).toUtf8());
-    request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
+    QNetworkRequest request = authorizedRequest(url, m_authManager->getAccessToken());
 
     QNetworkReply *reply = m_networkManager->get(request);
     connect(reply, &QNetworkReply::finished, this, [this, reply]() {
@@ -1467,59 +1512,58 @@ void BackupManager::fetchMediaTypes()
 
 void BackupManager::onMediaTypesFetched(QNetworkReply *reply)
 {
+    m_mediaTypesFetching = false;
+    auto parse = [](const QJsonArray &arr) {
+        QStringList out;
+        for (const QJsonValue &val : arr) {
+            QString ext = val.toString().toLower();
+            if (ext.startsWith("."))
+                ext = ext.mid(1);
+            if (!ext.isEmpty())
+                out.append(ext);
+        }
+        return out;
+    };
+
+    QString failReason;
+    QString stopReason;
+    QStringList photoExts;
+    QStringList videoExts;
     if (reply->error() == QNetworkReply::NoError) {
-        QJsonDocument doc = QJsonDocument::fromJson(reply->readAll());
-        QJsonObject obj = doc.object();
-
-        QStringList photoExts;
-        QJsonArray imageArr = obj["image"].toArray();
-        for (const QJsonValue &val : imageArr) {
-            QString ext = val.toString().toLower();
-            if (ext.startsWith("."))
-                ext = ext.mid(1);
-            if (!ext.isEmpty())
-                photoExts.append(ext);
-        }
-
-        QStringList videoExts;
-        QJsonArray videoArr = obj["video"].toArray();
-        for (const QJsonValue &val : videoArr) {
-            QString ext = val.toString().toLower();
-            if (ext.startsWith("."))
-                ext = ext.mid(1);
-            if (!ext.isEmpty())
-                videoExts.append(ext);
-        }
-
-        if (!photoExts.isEmpty() || !videoExts.isEmpty()) {
-            m_photoExtensions = photoExts;
-            m_videoExtensions = videoExts;
-            m_mediaTypesFetched = true;
-            emit mediaTypesReadyChanged();
-            qInfo() << "BackupManager: Fetched media types from server -" << photoExts.size() << "image types," << videoExts.size() << "video types";
-
-            // Continue startup if we were waiting for media types
-            if (m_pendingStartAfterMediaTypes && m_running) {
-                m_pendingStartAfterMediaTypes = false;
-                startScanningAfterMediaTypes();
-            }
-        } else {
-            qWarning() << "BackupManager: Server returned empty media types";
-            emit mediaTypesFetchFailed();
-            if (m_pendingStartAfterMediaTypes) {
-                m_pendingStartAfterMediaTypes = false;
-                qWarning() << "BackupManager: Cannot start backup - no supported media types from server";
-                stopBackup();
-            }
+        QJsonObject obj = QJsonDocument::fromJson(reply->readAll()).object();
+        photoExts = parse(obj["image"].toArray());
+        videoExts = parse(obj["video"].toArray());
+        if (photoExts.isEmpty() && videoExts.isEmpty()) {
+            failReason = QStringLiteral("Server returned empty media types");
+            stopReason = QStringLiteral("no supported media types from server");
         }
     } else {
-        qWarning() << "BackupManager: Failed to fetch media types from server:" << reply->errorString();
+        failReason = QStringLiteral("Failed to fetch media types from server: ") + reply->errorString();
+        stopReason = QStringLiteral("failed to fetch media types");
+    }
+
+    if (!failReason.isEmpty()) {
+        qWarning() << "BackupManager:" << failReason;
         emit mediaTypesFetchFailed();
         if (m_pendingStartAfterMediaTypes) {
             m_pendingStartAfterMediaTypes = false;
-            qWarning() << "BackupManager: Cannot start backup - failed to fetch media types";
+            qWarning() << "BackupManager: Cannot start backup -" << stopReason;
             stopBackup();
         }
+        reply->deleteLater();
+        return;
+    }
+
+    m_photoExtensions = photoExts;
+    m_videoExtensions = videoExts;
+    m_mediaTypesFetched = true;
+    emit mediaTypesReadyChanged();
+    qInfo() << "BackupManager: Fetched media types from server -" << photoExts.size() << "image types," << videoExts.size() << "video types";
+
+    // Continue startup if we were waiting for media types
+    if (m_pendingStartAfterMediaTypes && m_running) {
+        m_pendingStartAfterMediaTypes = false;
+        startScanningAfterMediaTypes();
     }
 
     reply->deleteLater();

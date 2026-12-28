@@ -6,6 +6,7 @@
 #include <QFileInfo>
 #include <QDebug>
 #include <QDateTime>
+#include <QVariantMap>
 
 BackupDatabase::BackupDatabase(QObject *parent)
     : QObject(parent)
@@ -38,9 +39,29 @@ bool BackupDatabase::initialize()
     QSqlQuery pragma(m_db);
     pragma.exec("PRAGMA journal_mode=WAL");
     pragma.exec("PRAGMA synchronous=NORMAL");
+    pragma.exec("PRAGMA busy_timeout=5000");
 
     if (!createTables()) {
         return false;
+    }
+
+    QSqlQuery version(m_db);
+    version.exec("PRAGMA user_version");
+    const int userVersion = version.next() ? version.value(0).toInt() : 0;
+    if (userVersion < 1) {
+        bool hasChecksum = false;
+        QSqlQuery info(m_db);
+        info.exec("PRAGMA table_info(backup_files)");
+        while (info.next()) {
+            if (info.value(1).toString() == QLatin1String("checksum")) {
+                hasChecksum = true;
+                break;
+            }
+        }
+        if (!hasChecksum) {
+            QSqlQuery(m_db).exec("ALTER TABLE backup_files ADD COLUMN checksum TEXT DEFAULT ''");
+        }
+        QSqlQuery(m_db).exec("PRAGMA user_version = 1");
     }
 
     // Remove DeletedOnServer status
@@ -63,6 +84,7 @@ bool BackupDatabase::createTables()
        " status INTEGER DEFAULT 0,"
        " last_attempt INTEGER DEFAULT 0,"
        " error_message TEXT DEFAULT '',"
+       " checksum TEXT DEFAULT '',"
        " created_at INTEGER NOT NULL"
        ")"
    );
@@ -86,29 +108,34 @@ QString BackupDatabase::makeDeviceAssetId(const QString &fileName, qint64 lastMo
     return QString("%1-%2").arg(fileName).arg(lastModifiedMs);
 }
 
-bool BackupDatabase::addFile(const QString &filePath, qint64 fileSize, qint64 fileModified)
+bool BackupDatabase::insertFile(const QString &filePath, qint64 fileSize, qint64 fileModified, Status status, const QString &remoteAssetId, bool replace, const QString &checksum)
 {
     QFileInfo fi(filePath);
     QString deviceAssetId = makeDeviceAssetId(fi.fileName(), fileModified);
+    const qint64 now = QDateTime::currentMSecsSinceEpoch();
 
     QSqlQuery query(m_db);
-    query.prepare("INSERT OR IGNORE INTO backup_files"
-       " (file_path, file_name, file_size, file_modified, device_asset_id, status, created_at)"
-       " VALUES (:path, :name, :size, :modified, :deviceId, :status, :created)"
-   );
+    query.prepare(QStringLiteral("%1 INTO backup_files"
+       " (file_path, file_name, file_size, file_modified, device_asset_id,"
+       " remote_asset_id, status, last_attempt, checksum, created_at)"
+       " VALUES (:path, :name, :size, :modified, :deviceId, :remoteId, :status, :attempt, :checksum, :created)")
+       .arg(replace ? QStringLiteral("INSERT OR REPLACE") : QStringLiteral("INSERT OR IGNORE")));
     query.bindValue(":path", filePath);
     query.bindValue(":name", fi.fileName());
     query.bindValue(":size", fileSize);
     query.bindValue(":modified", fileModified);
     query.bindValue(":deviceId", deviceAssetId);
-    query.bindValue(":status", static_cast<int>(Pending));
-    query.bindValue(":created", QDateTime::currentMSecsSinceEpoch());
+    query.bindValue(":remoteId", remoteAssetId.isNull() ? QString("") : remoteAssetId);
+    query.bindValue(":status", static_cast<int>(status));
+    query.bindValue(":attempt", status == BackedUp || replace ? now : 0);
+    query.bindValue(":checksum", checksum.isNull() ? QString("") : checksum);
+    query.bindValue(":created", now);
 
     if (!query.exec()) {
-        qWarning() << "BackupDatabase: Failed to add file:" << query.lastError().text();
+        qWarning() << "BackupDatabase: Failed to insert file:" << query.lastError().text();
         return false;
     }
-    return query.numRowsAffected() > 0;
+    return replace || query.numRowsAffected() > 0;
 }
 
 bool BackupDatabase::hasFile(const QString &filePath) const
@@ -120,16 +147,16 @@ bool BackupDatabase::hasFile(const QString &filePath) const
     return query.next();
 }
 
-bool BackupDatabase::hasFileChanged(const QString &filePath, qint64 fileSize, qint64 fileModified) const
+bool BackupDatabase::isBackedUpUnchanged(const QString &filePath, qint64 fileSize, qint64 fileModified) const
 {
     QSqlQuery query(m_db);
-    query.prepare("SELECT file_size, file_modified FROM backup_files WHERE file_path = :path LIMIT 1");
+    query.prepare("SELECT 1 FROM backup_files WHERE file_path = :path AND status = :status AND file_size = :size AND file_modified = :modified LIMIT 1");
     query.bindValue(":path", filePath);
+    query.bindValue(":status", static_cast<int>(BackedUp));
+    query.bindValue(":size", fileSize);
+    query.bindValue(":modified", fileModified);
     query.exec();
-    if (query.next()) {
-        return query.value(0).toLongLong() != fileSize || query.value(1).toLongLong() != fileModified;
-    }
-    return true; // Not found = treat as changed
+    return query.next();
 }
 
 bool BackupDatabase::removeFile(const QString &filePath)
@@ -148,6 +175,7 @@ static void readRecords(QSqlQuery &query, QHash<QString, BackupDatabase::FileRec
         r.modified = query.value(2).toLongLong();
         r.status = query.value(3).toInt();
         r.remoteAssetId = query.value(4).toString();
+        r.checksum = query.value(5).toString();
         records.insert(query.value(0).toString(), r);
     }
 }
@@ -156,7 +184,7 @@ QHash<QString, BackupDatabase::FileRecord> BackupDatabase::allRecords() const
 {
     QHash<QString, FileRecord> records;
     QSqlQuery query(m_db);
-    query.exec("SELECT file_path, file_size, file_modified, status, remote_asset_id FROM backup_files");
+    query.exec("SELECT file_path, file_size, file_modified, status, remote_asset_id, checksum FROM backup_files");
     readRecords(query, records);
     return records;
 }
@@ -165,7 +193,7 @@ QHash<QString, BackupDatabase::FileRecord> BackupDatabase::recordsWithPrefix(con
 {
     QHash<QString, FileRecord> records;
     QSqlQuery query(m_db);
-    query.prepare("SELECT file_path, file_size, file_modified, status, remote_asset_id FROM backup_files WHERE file_path >= :lo AND file_path < :hi");
+    query.prepare("SELECT file_path, file_size, file_modified, status, remote_asset_id, checksum FROM backup_files WHERE file_path >= :lo AND file_path < :hi");
     query.bindValue(":lo", pathPrefix);
     query.bindValue(":hi", pathPrefix + QLatin1Char('0'));
     query.exec();
@@ -194,6 +222,26 @@ bool BackupDatabase::setStatus(const QString &filePath, Status status, const QSt
         return false;
     }
     return true;
+}
+
+void BackupDatabase::setChecksums(const QVariantList &entries)
+{
+    m_db.transaction();
+    QSqlQuery query(m_db);
+    query.prepare("UPDATE backup_files SET checksum = :checksum WHERE file_path = :path AND file_size = :size AND file_modified = :modified");
+    for (const QVariant &v : entries) {
+        const QVariantMap e = v.toMap();
+        query.bindValue(":checksum", e.value(QStringLiteral("checksum")).toString());
+        query.bindValue(":path", e.value(QStringLiteral("path")).toString());
+        query.bindValue(":size", e.value(QStringLiteral("size")).toLongLong());
+        query.bindValue(":modified", e.value(QStringLiteral("modified")).toLongLong());
+        query.exec();
+        query.finish();
+    }
+    if (!m_db.commit()) {
+        qWarning() << "BackupDatabase: Failed checksum batch commit:" << m_db.lastError().text();
+        m_db.rollback();
+    }
 }
 
 BackupDatabase::Status BackupDatabase::fileStatus(const QString &filePath) const
@@ -235,37 +283,15 @@ QStringList BackupDatabase::failedFiles() const
     return files;
 }
 
-QStringList BackupDatabase::allFilePaths() const
+QHash<int, int> BackupDatabase::countsByStatus() const
 {
-    QStringList files;
+    QHash<int, int> counts;
     QSqlQuery query(m_db);
-    query.exec("SELECT file_path FROM backup_files");
+    query.exec("SELECT status, COUNT(*) FROM backup_files GROUP BY status");
     while (query.next()) {
-        files.append(query.value(0).toString());
+        counts.insert(query.value(0).toInt(), query.value(1).toInt());
     }
-    return files;
-}
-
-int BackupDatabase::countByStatus(Status status) const
-{
-    QSqlQuery query(m_db);
-    query.prepare("SELECT COUNT(*) FROM backup_files WHERE status = :status");
-    query.bindValue(":status", static_cast<int>(status));
-    query.exec();
-    if (query.next()) {
-        return query.value(0).toInt();
-    }
-    return 0;
-}
-
-int BackupDatabase::totalTrackedFiles() const
-{
-    QSqlQuery query(m_db);
-    query.exec("SELECT COUNT(*) FROM backup_files");
-    if (query.next()) {
-        return query.value(0).toInt();
-    }
-    return 0;
+    return counts;
 }
 
 QSet<QString> BackupDatabase::allBackedUpRemoteAssetIds() const
@@ -291,34 +317,6 @@ QString BackupDatabase::remoteAssetIdForFile(const QString &filePath) const
         return query.value(0).toString();
     }
     return QString();
-}
-
-bool BackupDatabase::registerManualUpload(const QString &filePath, qint64 fileSize, qint64 fileModified, const QString &remoteAssetId)
-{
-    QFileInfo fi(filePath);
-    QString deviceAssetId = makeDeviceAssetId(fi.fileName(), fileModified);
-
-    QSqlQuery query(m_db);
-    query.prepare("INSERT OR REPLACE INTO backup_files"
-       " (file_path, file_name, file_size, file_modified, device_asset_id,"
-       " remote_asset_id, status, last_attempt, created_at)"
-       " VALUES (:path, :name, :size, :modified, :deviceId, :remoteId, :status, :attempt, :created)"
-   );
-    query.bindValue(":path", filePath);
-    query.bindValue(":name", fi.fileName());
-    query.bindValue(":size", fileSize);
-    query.bindValue(":modified", fileModified);
-    query.bindValue(":deviceId", deviceAssetId);
-    query.bindValue(":remoteId", remoteAssetId);
-    query.bindValue(":status", static_cast<int>(BackedUp));
-    query.bindValue(":attempt", QDateTime::currentMSecsSinceEpoch());
-    query.bindValue(":created", QDateTime::currentMSecsSinceEpoch());
-
-    if (!query.exec()) {
-        qWarning() << "BackupDatabase: Failed to register manual upload:" << query.lastError().text();
-        return false;
-    }
-    return true;
 }
 
 bool BackupDatabase::removeByRemoteAssetIds(const QStringList &ids)
@@ -366,10 +364,10 @@ int BackupDatabase::removeMissingRemoteAssets(const QSet<QString> &existingIds, 
     return removed;
 }
 
-bool BackupDatabase::resetFile(const QString &filePath)
+bool BackupDatabase::resetFile(const QString &filePath, bool clearChecksum)
 {
     QSqlQuery query(m_db);
-    query.prepare("UPDATE backup_files SET status = :status, error_message = '' WHERE file_path = :path");
+    query.prepare(QStringLiteral("UPDATE backup_files SET status = :status, error_message = ''%1 WHERE file_path = :path").arg(clearChecksum ? QStringLiteral(", checksum = ''") : QString()));
     query.bindValue(":status", static_cast<int>(Pending));
     query.bindValue(":path", filePath);
     return query.exec();
@@ -385,6 +383,21 @@ int BackupDatabase::resetStuckUploads()
     return query.numRowsAffected();
 }
 
+bool BackupDatabase::beginBatch()
+{
+    return m_db.transaction();
+}
+
+bool BackupDatabase::commitBatch()
+{
+    if (!m_db.commit()) {
+        qWarning() << "BackupDatabase: Failed batch commit:" << m_db.lastError().text();
+        m_db.rollback();
+        return false;
+    }
+    return true;
+}
+
 bool BackupDatabase::clearAll()
 {
     QSqlQuery query(m_db);
@@ -394,32 +407,4 @@ bool BackupDatabase::clearAll()
     }
     qInfo() << "BackupDatabase: Database cleared";
     return true;
-}
-
-bool BackupDatabase::addFileAsBackedUp(const QString &filePath, qint64 fileSize, qint64 fileModified, const QString &remoteAssetId)
-{
-    QFileInfo fi(filePath);
-    QString deviceAssetId = makeDeviceAssetId(fi.fileName(), fileModified);
-
-    QSqlQuery query(m_db);
-    query.prepare("INSERT OR IGNORE INTO backup_files"
-       " (file_path, file_name, file_size, file_modified, device_asset_id,"
-       " remote_asset_id, status, last_attempt, created_at)"
-       " VALUES (:path, :name, :size, :modified, :deviceId, :remoteId, :status, :attempt, :created)"
-   );
-    query.bindValue(":path", filePath);
-    query.bindValue(":name", fi.fileName());
-    query.bindValue(":size", fileSize);
-    query.bindValue(":modified", fileModified);
-    query.bindValue(":deviceId", deviceAssetId);
-    query.bindValue(":remoteId", remoteAssetId.isEmpty() ? QString("") : remoteAssetId);
-    query.bindValue(":status", static_cast<int>(BackedUp));
-    query.bindValue(":attempt", QDateTime::currentMSecsSinceEpoch());
-    query.bindValue(":created", QDateTime::currentMSecsSinceEpoch());
-
-    if (!query.exec()) {
-        qWarning() << "BackupDatabase: Failed to add file as backed up:" << query.lastError().text();
-        return false;
-    }
-    return query.numRowsAffected() > 0;
 }

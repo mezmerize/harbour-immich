@@ -1,8 +1,10 @@
 #include "devicefoldermodel.h"
+#include "serverpresencecheck.h"
 #include "backupmanager.h"
 #include "backgroundtasks.h"
 #include "dateutils.h"
 #include "immichapi.h"
+#include "assetdatabase.h"
 #include <QFileInfo>
 #include <QFile>
 #include <QCryptographicHash>
@@ -10,6 +12,8 @@
 #include <QJsonValue>
 #include <QLocale>
 #include <QThreadPool>
+#include <QThread>
+#include <QSqlQuery>
 #include <QTimer>
 #include <QDebug>
 #include <algorithm>
@@ -22,13 +26,7 @@ DeviceFolderModel::DeviceFolderModel(QObject *parent)
     , m_checking(false)
     , m_loading(false)
     , m_columns(4)
-    , m_checkHashToken(0)
-    , m_checkBatchesPending(0)
-    , m_checkBatchesSucceeded(0)
-    , m_checkMatched(0)
-    , m_checkHadFailures(false)
 {
-    m_checkToken = QStringLiteral("devicefolder-%1").arg(reinterpret_cast<quintptr>(this));
 }
 
 int DeviceFolderModel::rowCount(const QModelIndex &parent) const
@@ -84,8 +82,10 @@ void DeviceFolderModel::init(QObject *backupManager, QObject *immichApi)
 
     if (m_immichApi) {
         connect(m_immichApi, &ImmichApi::assetUploaded, this, &DeviceFolderModel::onAssetUploaded, Qt::UniqueConnection);
-        connect(m_immichApi, &ImmichApi::bulkUploadCheckCompleted, this, &DeviceFolderModel::onBulkUploadCheckCompleted, Qt::UniqueConnection);
-        connect(m_immichApi, &ImmichApi::bulkUploadCheckFailed, this, &DeviceFolderModel::onBulkUploadCheckFailed, Qt::UniqueConnection);
+        if (m_backupManager && !m_presenceCheck) {
+            m_presenceCheck = new ServerPresenceCheck(m_immichApi, m_backupManager->database(), this);
+            connect(m_presenceCheck, &ServerPresenceCheck::finished, this, &DeviceFolderModel::onPresenceCheckFinished);
+        }
     }
     if (m_backupManager) {
         connect(m_backupManager, &BackupManager::backupStatusChanged, this, &DeviceFolderModel::onBackupStatusChanged, Qt::UniqueConnection);
@@ -126,7 +126,6 @@ void DeviceFolderModel::refresh()
     if (m_folderPath.isEmpty() || !m_backupManager)
         return;
     setLoading(true);
-    m_backupManager->pruneDeletedFilesInFolder(m_folderPath);
     if (m_backupManager->mediaExtensions().isEmpty()) {
         m_scanPending = true;
         return;
@@ -142,6 +141,11 @@ void DeviceFolderModel::onScanDone(quint64 token, const QVariantList &files)
 {
     if (token != m_scanToken)
         return;
+    QSet<QString> presentPaths;
+    for (const QVariant &v : files) {
+        presentPaths.insert(v.toMap().value(QStringLiteral("path")).toString());
+    }
+    m_backupManager->pruneDeletedFilesInFolder(m_folderPath, presentPaths);
     rebuildEntries(files);
     if (!m_pendingSelection.isEmpty()) {
         const QStringList pending = m_pendingSelection;
@@ -400,7 +404,7 @@ void DeviceFolderModel::startServerCheck(const QStringList &paths)
         qInfo() << "DeviceFolderModel: Check already in progress";
         return;
     }
-    if (!m_immichApi) {
+    if (!m_presenceCheck) {
         return;
     }
     if (paths.isEmpty()) {
@@ -410,118 +414,46 @@ void DeviceFolderModel::startServerCheck(const QStringList &paths)
     }
 
     setChecking(true);
-    m_checkDeviceIdToPath.clear();
-    m_checkSeenIds.clear();
-    m_checkMatched = 0;
-    m_checkBatchesPending = 0;
-    m_checkBatchesSucceeded = 0;
-    m_checkHadFailures = false;
-
-    const quint64 token = ++m_checkHashToken;
-    auto *task = new ChecksumTask(paths, token);
-    connect(task, &ChecksumTask::completed, this, &DeviceFolderModel::onChecksumsDone);
-    QThreadPool::globalInstance()->start(task);
+    m_presenceCheck->start(paths);
 }
 
-void DeviceFolderModel::onChecksumsDone(quint64 token, const QVariantList &entries)
+void DeviceFolderModel::onPresenceCheckFinished()
 {
-    if (token != m_checkHashToken || !m_checking)
+    if (!m_checking)
         return;
 
-    QJsonArray allAssets;
-    for (const QVariant &v : entries) {
-        const QVariantMap e = v.toMap();
-        const QString path = e[QStringLiteral("path")].toString();
-        const QString checksum = e[QStringLiteral("checksum")].toString();
-        if (checksum.isEmpty())
-            continue;
-        const QString deviceAssetId = BackupDatabase::makeDeviceAssetId(QFileInfo(path).fileName(), e[QStringLiteral("modified")].toLongLong());
-        m_checkDeviceIdToPath.insert(deviceAssetId, path);
+    const QHash<QString, QString> &matched = m_presenceCheck->matched();
+    const int succeededBatches = m_presenceCheck->succeededBatches();
+    const int failedBatches = m_presenceCheck->failedBatches();
 
-        QJsonObject asset;
-        asset["id"] = deviceAssetId;
-        asset["checksum"] = checksum;
-        allAssets.append(asset);
-    }
-
-    if (allAssets.isEmpty()) {
+    if (succeededBatches == 0 && failedBatches == 0) {
+        // Nothing to check
         setChecking(false);
         m_backupManager->setDeviceFolderCheckFingerprint(m_folderPath, m_folderFingerprint);
         return;
     }
 
-    static const int BATCH_SIZE = 500;
-    for (int i = 0; i < allAssets.size(); i += BATCH_SIZE) {
-        QJsonArray batch;
-        for (int j = i; j < qMin(i + BATCH_SIZE, allAssets.size()); j++) {
-            batch.append(allAssets[j]);
+    if (!matched.isEmpty()) {
+        if (m_backupManager) {
+            m_backupManager->markDeviceFilesBackedUp(matched);
         }
-        m_checkBatchesPending++;
-        m_immichApi->bulkUploadCheck(batch, m_checkToken);
-    }
-}
-
-void DeviceFolderModel::onBulkUploadCheckCompleted(const QJsonArray &results, const QString &token)
-{
-    if (token != m_checkToken || !m_checking)
-        return;
-
-    for (const QJsonValue &val : results) {
-        QJsonObject result = val.toObject();
-        QString deviceAssetId = result["id"].toString();
-        QString action = result["action"].toString();
-        QString remoteAssetId = result["assetId"].toString();
-        m_checkSeenIds.insert(deviceAssetId);
-
-        if (action == QStringLiteral("reject")) {
-            QString path = m_checkDeviceIdToPath.value(deviceAssetId);
-            if (!path.isEmpty()) {
-                if (m_backupManager) {
-                    m_backupManager->markDeviceFileBackedUp(path, remoteAssetId);
-                    m_backupManager->setDeviceFileStatusOverride(path, StatusBackedUp);
-                }
-                updateStatusForPath(path, StatusBackedUp);
-                m_checkMatched++;
+        for (auto it = matched.constBegin(); it != matched.constEnd(); ++it) {
+            if (m_backupManager) {
+                m_backupManager->setDeviceFileStatusOverride(it.key(), StatusBackedUp);
             }
+            updateStatusForPath(it.key(), StatusBackedUp);
         }
     }
 
-    m_checkBatchesSucceeded++;
-    m_checkBatchesPending--;
-    if (m_checkBatchesPending <= 0) {
-        finishServerCheck();
-    }
-}
-
-void DeviceFolderModel::onBulkUploadCheckFailed(const QString &token)
-{
-    if (token != m_checkToken || !m_checking)
-        return;
-
-    qWarning() << "DeviceFolderModel: Bulk upload check batch failed";
-    m_checkHadFailures = true;
-    m_checkBatchesPending--;
-    if (m_checkBatchesPending <= 0) {
-        finishServerCheck();
-    }
-}
-
-void DeviceFolderModel::finishServerCheck()
-{
-    int notBackedUp = 0;
     QSet<int> changed;
 
-    if (m_checkBatchesSucceeded > 0) {
-        for (auto it = m_checkDeviceIdToPath.constBegin(); it != m_checkDeviceIdToPath.constEnd(); ++it) {
-            if (!m_checkSeenIds.contains(it.key()))
-                continue;
-            const QString &path = it.value();
+    if (succeededBatches > 0) {
+        for (const QString &path : m_presenceCheck->seen()) {
             int idx = indexOfPath(path);
             if (idx < 0)
                 continue;
             if (m_entries.at(idx).status == StatusBackedUp)
                 continue;
-            notBackedUp++;
             if (m_backupManager) m_backupManager->setDeviceFileStatusOverride(path, StatusNotBackedUp);
             if (m_entries[idx].status != StatusNotBackedUp) {
                 m_entries[idx].status = StatusNotBackedUp;
@@ -530,12 +462,10 @@ void DeviceFolderModel::finishServerCheck()
         }
     }
 
-    m_checkDeviceIdToPath.clear();
-    m_checkSeenIds.clear();
     setChecking(false);
 
-    if (m_checkBatchesSucceeded > 0) {
-        if (!m_checkHadFailures) {
+    if (succeededBatches > 0) {
+        if (failedBatches == 0) {
             m_backupManager->setDeviceFolderCheckFingerprint(m_folderPath, m_folderFingerprint);
         }
         if (!changed.isEmpty()) {
