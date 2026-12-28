@@ -26,6 +26,9 @@
 #include "oauthmanager.h"
 #ifndef HARBOUR_BUILD
 #include "appactivationadaptor.h"
+#include "backupservicecontrol.h"
+#include "backupnotifier.h"
+#include "backupservice.h"
 #endif
 #include "immichapi.h"
 #include "albummodel.h"
@@ -46,6 +49,10 @@
 #include "peoplemodel.h"
 #include "videocontroller.h"
 #include "devicefoldermodel.h"
+#include "resyncscheduler.h"
+
+static const qint64 ACTIVATE_SYNC_MIN_INTERVAL_MS = 60 * 1000; // skip sync/scan when the app reactivates right after a finished sync
+static const qint64 RECONCILE_INTERVAL_MS = 24LL * 60 * 60 * 1000; // reconcile backup records with the server at most once a day
 
 #ifndef HARBOUR_BUILD
 static void forwardActivationUrl(const QString &serviceName, const QString &url)
@@ -60,8 +67,85 @@ static void forwardActivationUrl(const QString &serviceName, const QString &url)
 }
 #endif
 
+struct CoreServices {
+    SettingsManager *settings;
+    SecureStorage *secureStorage;
+    ClientCertManager *clientCert;
+    QNetworkAccessManager *network;
+    AuthManager *auth;
+    ImmichApi *api;
+    BackupManager *backup;
+};
+
+static CoreServices createCoreServices(QCoreApplication *app, bool headless)
+{
+    CoreServices s;
+
+    s.settings = new SettingsManager(app);
+
+    const QString language = s.settings->language();
+    const QLocale appLocale = language.isEmpty() ? QLocale::system() : QLocale(language);
+    QLocale::setDefault(appLocale);
+
+    QTranslator *translator = new QTranslator(app);
+    const QString translationsDir = SailfishApp::pathTo("translations").toLocalFile();
+    if (!translator->load(appLocale, "harbour-immich", "-", translationsDir)) {
+        translator->load("harbour-immich-en", translationsDir);
+    }
+    app->installTranslator(translator);
+
+    s.secureStorage = new SecureStorage(app);
+    s.secureStorage->setHeadless(headless);
+    s.clientCert = new ClientCertManager(s.secureStorage, app);
+    ClientCertManager *clientCertManager = s.clientCert;
+
+    QObject::connect(s.secureStorage, &SecureStorage::initialized, s.clientCert, [clientCertManager]() {
+        clientCertManager->applyStoredCertificate();
+    });
+
+    s.network = new TlsNetworkAccessManager(app);
+
+    s.auth = new AuthManager(s.secureStorage, s.network, app);
+    AuthManager *authManager = s.auth;
+    QObject::connect(s.auth, &AuthManager::serverUrlChanged, s.clientCert, [clientCertManager, authManager]() {
+        clientCertManager->setServerUrl(authManager->serverUrl());
+    });
+
+    s.api = new ImmichApi(s.auth, s.network, app);
+    s.api->setSettingsManager(s.settings);
+
+    s.backup = new BackupManager(s.auth, s.settings, s.api, s.network, app);
+    s.backup->setHeadless(headless);
+    s.backup->initialize();
+
+    return s;
+}
+
+#ifndef HARBOUR_BUILD
+static int runBackupService(int argc, char *argv[])
+{
+    QCoreApplication app(argc, argv);
+    app.setOrganizationName(QStringLiteral("mezmerize"));
+    app.setApplicationName(QStringLiteral("harbour-immich"));
+
+    new LogManager(&app, QStringLiteral("backup-service"));
+    qInstallMessageHandler(LogManager::messageHandler);
+
+    CoreServices core = createCoreServices(&app, true);
+
+    BackupNotifier *notifier = new BackupNotifier(core.settings, false, &app);
+    new BackupService(core.settings, core.secureStorage, core.auth, core.backup, notifier, &app);
+
+    return app.exec();
+}
+#endif
+
 int main(int argc, char *argv[])
 {
+#ifndef HARBOUR_BUILD
+    if (qgetenv("HARBOUR_IMMICH_BACKUP_SERVICE") == "1") return runBackupService(argc, argv);
+#endif
+
     // Hacky way to fix video streaming issues on HTTP
     constexpr int gstPlayFlagBuffering = 0x100;
     qputenv("QT_GSTREAMER_PLAYBIN_FLAGS", QByteArray::number(qgetenv("QT_GSTREAMER_PLAYBIN_FLAGS").toInt() | gstPlayFlagBuffering));
@@ -93,32 +177,17 @@ int main(int argc, char *argv[])
 
     QQuickView *view = SailfishApp::createView();
 
-    SettingsManager *settingsManager = new SettingsManager(app);
+    AssetDatabase *assetDatabase = new AssetDatabase(app);
+    assetDatabase->initialize();
 
-    // App locale
-    const QString language = settingsManager->language();
-    const QLocale appLocale = language.isEmpty() ? QLocale::system() : QLocale(language);
-    QLocale::setDefault(appLocale);
+    CoreServices core = createCoreServices(app, false);
+    SettingsManager *settingsManager = core.settings;
+    SecureStorage *secureStorage = core.secureStorage;
+    ClientCertManager *clientCertManager = core.clientCert;
+    AuthManager *authManager = core.auth;
+    ImmichApi *immichApi = core.api;
+    BackupManager *backupManager = core.backup;
 
-    // Translator
-    QTranslator *translator = new QTranslator(app);
-    const QString translationsDir = SailfishApp::pathTo("translations").toLocalFile();
-    if (!translator->load(appLocale, "harbour-immich", "-", translationsDir)) {
-        translator->load("harbour-immich-en", translationsDir);
-    }
-    app->installTranslator(translator);
-
-    SecureStorage *secureStorage = new SecureStorage(app);
-    ClientCertManager *clientCertManager = new ClientCertManager(secureStorage, app);
-
-    QObject::connect(secureStorage, &SecureStorage::initialized, clientCertManager, [clientCertManager]() {
-        clientCertManager->applyStoredCertificate();
-    });
-
-    AuthManager *authManager = new AuthManager(secureStorage, app);
-    QObject::connect(authManager, &AuthManager::serverUrlChanged, clientCertManager, [clientCertManager, authManager]() {
-        clientCertManager->setServerUrl(authManager->serverUrl());
-    });
     OAuthManager *oauthManager = new OAuthManager(authManager, app);
 
 #ifndef HARBOUR_BUILD
@@ -150,17 +219,14 @@ int main(int argc, char *argv[])
     qmlRegisterType<TimelineModel>("harbour.immich.models", 1, 0, "TimelineModel");
     qmlRegisterType<VideoController>("harbour.immich.media", 1, 0, "VideoController");
 
-    AssetDatabase *assetDatabase = new AssetDatabase(app);
-    assetDatabase->initialize();
-
-    ImmichApi *immichApi = new ImmichApi(authManager, app);
     AlbumModel *albumModel = new AlbumModel(authManager, app);
     TimelineModel *timelineModel = new TimelineModel(app);
 
-    immichApi->setSettingsManager(settingsManager);
-
-    BackupManager *backupManager = new BackupManager(authManager, settingsManager, immichApi, app);
-    backupManager->initialize();
+#ifndef HARBOUR_BUILD
+    new BackupServiceControl(settingsManager, authManager, app);
+    BackupNotifier *backupNotifier = new BackupNotifier(settingsManager, true, app);
+    QObject::connect(backupManager, &BackupManager::backupCycleFinished, backupNotifier, &BackupNotifier::notifyCycle);
+#endif
 
     SyncEngine *syncEngine = new SyncEngine(authManager, assetDatabase, app);
     QObject::connect(authManager, &AuthManager::loginSucceeded, syncEngine, &SyncEngine::sync);
@@ -172,19 +238,22 @@ int main(int argc, char *argv[])
     });
 
     LocalMediaIndex *localMediaIndex = new LocalMediaIndex(backupManager, settingsManager, assetDatabase, app);
-    QObject::connect(syncEngine, &SyncEngine::syncFinished, localMediaIndex, [localMediaIndex](bool ok) {
-        if (ok) {
-            localMediaIndex->scan();
+    QObject::connect(syncEngine, &SyncEngine::syncFinished, backupManager, [backupManager, assetDatabase, syncEngine, authManager](bool ok, bool) {
+        if (!ok || !authManager->isAuthenticated()) {
+            return;
         }
-    });
-    QObject::connect(syncEngine, &SyncEngine::syncFinished, backupManager, [backupManager, assetDatabase, syncEngine, authManager](bool ok) {
-        if (ok && authManager->isAuthenticated()) {
+        const qint64 lastReconcile = assetDatabase->metaValue(QStringLiteral("last_reconcile_ms")).toLongLong();
+        const qint64 now = QDateTime::currentMSecsSinceEpoch();
+        if (syncEngine->lastSyncWasFullReset() || now - lastReconcile >= RECONCILE_INTERVAL_MS) {
+            assetDatabase->setMetaValue(QStringLiteral("last_reconcile_ms"), QString::number(now));
             backupManager->reconcileWithServer(assetDatabase->ownRemoteAssetIds(), syncEngine->syncStartedAtMs());
         }
     });
     QObject::connect(settingsManager, &SettingsManager::backupFoldersChanged, localMediaIndex, &LocalMediaIndex::scan);
     QObject::connect(settingsManager, &SettingsManager::showDeviceMediaOnTimelineChanged, localMediaIndex, &LocalMediaIndex::scan);
     QObject::connect(backupManager, &BackupManager::localMediaChanged, localMediaIndex, &LocalMediaIndex::scan);
+    QObject::connect(backupManager, &BackupManager::mediaTypesReadyChanged, localMediaIndex, &LocalMediaIndex::scan);
+    QObject::connect(authManager, &AuthManager::loginSucceeded, localMediaIndex, &LocalMediaIndex::scan);
     QObject::connect(immichApi, &ImmichApi::favoritesToggled, assetDatabase, [assetDatabase](const QStringList &ids, bool fav) {
         assetDatabase->patchRemoteAssets(ids, QStringLiteral("is_favorite"), fav ? 1 : 0);
     });
@@ -223,57 +292,37 @@ int main(int argc, char *argv[])
         assetDatabase->upsertPartner(userId, assetDatabase->metaValue(QStringLiteral("current_user_id")), inTimeline);
     });
 
-    auto *resyncTimer = new QTimer(app);
-    resyncTimer->setSingleShot(true);
-    resyncTimer->setInterval(1500);
-    auto *resyncPendingSince = new QElapsedTimer();
-    QObject::connect(resyncTimer, &QTimer::timeout, syncEngine, [syncEngine, resyncPendingSince]() {
-        resyncPendingSince->invalidate();
-        syncEngine->sync();
-    });
-    auto queueResync = [resyncTimer, resyncPendingSince, syncEngine]() {
-        if (!resyncPendingSince->isValid()) {
-            resyncPendingSince->start();
-        } else if (resyncPendingSince->elapsed() >= 10000) {
-            resyncTimer->stop();
-            resyncPendingSince->invalidate();
-            syncEngine->sync();
-            return;
-        }
-        resyncTimer->start();
+    ResyncScheduler *resyncScheduler = new ResyncScheduler(syncEngine, app);
+    static const char *const resyncSignals[] = {
+        "assetsAddedToAlbum", "assetsRemovedFromAlbum", "albumCreated", "albumUpdated", "albumRemoved", "memoryUpdated", "uploadAllComplete", "favoritesToggled",
+        "assetVisibilityChanged", "assetsDeleted", "trashRestored", "allTrashRestored", "trashEmptied", "assetUpdated", "personUpdated", "partnerCreated",
+        "partnerRemoved", "partnerUpdated", "usersAddedToAlbum", "albumUserRoleUpdated", "albumUserRemoved", "stackCreated", "stackDeleted", "clusterGroupJoined",
+        "clusterGroupLeft", "clusterGroupPeopleRegenerated", "peopleUnshared"
     };
-    QObject::connect(immichApi, &ImmichApi::assetsAddedToAlbum, resyncTimer, queueResync);
-    QObject::connect(immichApi, &ImmichApi::assetsRemovedFromAlbum, resyncTimer, queueResync);
-    QObject::connect(immichApi, &ImmichApi::albumCreated, resyncTimer, queueResync);
-    QObject::connect(immichApi, &ImmichApi::albumUpdated, resyncTimer, queueResync);
-    QObject::connect(immichApi, &ImmichApi::albumRemoved, resyncTimer, queueResync);
-    QObject::connect(immichApi, &ImmichApi::memoryUpdated, resyncTimer, queueResync);
-    QObject::connect(immichApi, &ImmichApi::uploadAllComplete, resyncTimer, queueResync);
-    QObject::connect(immichApi, &ImmichApi::favoritesToggled, resyncTimer, queueResync);
-    QObject::connect(immichApi, &ImmichApi::assetVisibilityChanged, resyncTimer, queueResync);
-    QObject::connect(immichApi, &ImmichApi::assetsDeleted, resyncTimer, queueResync);
-    QObject::connect(immichApi, &ImmichApi::trashRestored, resyncTimer, queueResync);
-    QObject::connect(immichApi, &ImmichApi::allTrashRestored, resyncTimer, queueResync);
-    QObject::connect(immichApi, &ImmichApi::trashEmptied, resyncTimer, queueResync);
-    QObject::connect(immichApi, &ImmichApi::assetUpdated, resyncTimer, queueResync);
-    QObject::connect(immichApi, &ImmichApi::personUpdated, resyncTimer, queueResync);
-    QObject::connect(immichApi, &ImmichApi::partnerCreated, resyncTimer, queueResync);
-    QObject::connect(immichApi, &ImmichApi::partnerRemoved, resyncTimer, queueResync);
-    QObject::connect(immichApi, &ImmichApi::partnerUpdated, resyncTimer, queueResync);
-    QObject::connect(immichApi, &ImmichApi::usersAddedToAlbum, resyncTimer, queueResync);
-    QObject::connect(immichApi, &ImmichApi::albumUserRoleUpdated, resyncTimer, queueResync);
-    QObject::connect(immichApi, &ImmichApi::albumUserRemoved, resyncTimer, queueResync);
-    QObject::connect(immichApi, &ImmichApi::stackCreated, resyncTimer, queueResync);
-    QObject::connect(immichApi, &ImmichApi::stackDeleted, resyncTimer, queueResync);
-    QObject::connect(immichApi, &ImmichApi::clusterGroupJoined, resyncTimer, queueResync);
-    QObject::connect(immichApi, &ImmichApi::clusterGroupLeft, resyncTimer, queueResync);
-    QObject::connect(immichApi, &ImmichApi::clusterGroupPeopleRegenerated, resyncTimer, queueResync);
-    QObject::connect(immichApi, &ImmichApi::peopleUnshared, resyncTimer, queueResync);
-    QObject::connect(backupManager, &BackupManager::fileBackedUp, resyncTimer, queueResync);
+    const QMetaMethod queueSlot = resyncScheduler->metaObject()->method(
+        resyncScheduler->metaObject()->indexOfSlot("queue()"));
+    const QMetaObject *apiMeta = immichApi->metaObject();
+    for (const char *name : resyncSignals) {
+        bool found = false;
+        for (int i = 0; i < apiMeta->methodCount(); ++i) {
+            const QMetaMethod m = apiMeta->method(i);
+            if (m.methodType() == QMetaMethod::Signal && m.name() == name) {
+                QObject::connect(immichApi, m, resyncScheduler, queueSlot);
+                found = true;
+                break;
+            }
+        }
+        if (!found) {
+            qWarning() << "Resync signal not found:" << name;
+        }
+    }
+    QObject::connect(backupManager, &BackupManager::fileBackedUp, resyncScheduler, &ResyncScheduler::queue);
     QObject::connect(immichApi, &ImmichApi::stackCreated, assetDatabase, &AssetDatabase::applyStack);
     QObject::connect(immichApi, &ImmichApi::stackDeleted, assetDatabase, &AssetDatabase::removeStack);
     QObject::connect(app, &QGuiApplication::applicationStateChanged, syncEngine, [syncEngine, localMediaIndex](Qt::ApplicationState state) {
-        if (state == Qt::ApplicationActive) {
+        if (state == Qt::ApplicationActive
+            && !syncEngine->syncing()
+            && QDateTime::currentMSecsSinceEpoch() - syncEngine->lastFinishedMs() >= ACTIVATE_SYNC_MIN_INTERVAL_MS) {
             syncEngine->sync();
             localMediaIndex->scan();
         }
@@ -310,6 +359,11 @@ int main(int argc, char *argv[])
     view->rootContext()->setContextProperty("backupManager", backupManager);
     view->rootContext()->setContextProperty("syncEngine", syncEngine);
     view->rootContext()->setContextProperty("assetDatabase", assetDatabase);
+#ifndef HARBOUR_BUILD
+    view->rootContext()->setContextProperty("backupServiceAvailable", true);
+#else
+    view->rootContext()->setContextProperty("backupServiceAvailable", false);
+#endif
 
     view->setSource(SailfishApp::pathTo("qml/harbour-immich.qml"));
     view->show();

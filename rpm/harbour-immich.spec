@@ -80,9 +80,29 @@ desktop-file-install --delete-original       \
   --dir %{buildroot}%{_datadir}/applications             \
    %{buildroot}%{_datadir}/applications/*.desktop
 
+%if %{without harbour}
+mkdir -p %{buildroot}/usr/lib/systemd/user/post-user-session.target.wants
+ln -s ../harbour-immich-backup.path %{buildroot}/usr/lib/systemd/user/post-user-session.target.wants/harbour-immich-backup.path
+
+%post
+systemctl-user daemon-reload || :
+systemctl-user try-restart harbour-immich-backup.service || :
+
+%preun
+if [ $1 -eq 0 ]; then
+    systemctl-user stop harbour-immich-backup.path harbour-immich-backup.service || :
+fi
+%endif
+
 %files
 %defattr(-,root,root,-)
 %{_bindir}/%{name}
 %{_datadir}/%{name}
 %{_datadir}/applications/%{name}.desktop
 %{_datadir}/icons/hicolor/*/apps/%{name}.png
+%if %{without harbour}
+%{_datadir}/dbus-1/services/mezmerize.harbour-immich.service
+/usr/lib/systemd/user/harbour-immich-backup.service
+/usr/lib/systemd/user/harbour-immich-backup.path
+/usr/lib/systemd/user/post-user-session.target.wants/harbour-immich-backup.path
+%endif
