@@ -346,6 +346,39 @@ void SettingsManager::setBackupShowStatusIcon(bool show)
     }
 }
 
+QString SettingsManager::backupMode() const
+{
+    QString mode = m_settings.value("backup/mode", "app").toString();
+    return (mode == "service") ? mode : QStringLiteral("app");
+}
+
+void SettingsManager::setBackupMode(const QString &mode)
+{
+    const QString normalized = (mode == QStringLiteral("service")) ? QStringLiteral("service") : QStringLiteral("app");
+    if (backupMode() != normalized) {
+        m_settings.setValue("backup/mode", normalized);
+        emit backupModeChanged();
+    }
+}
+
+bool SettingsManager::backupNotifications() const
+{
+    return m_settings.value("backup/notifications", true).toBool();
+}
+
+void SettingsManager::setBackupNotifications(bool enabled)
+{
+    if (backupNotifications() != enabled) {
+        m_settings.setValue("backup/notifications", enabled);
+        emit backupNotificationsChanged();
+    }
+}
+
+void SettingsManager::reload()
+{
+    m_settings.sync();
+}
+
 bool SettingsManager::showDeviceMediaOnTimeline() const
 {
     return m_settings.value("backup/showDeviceMediaOnTimeline", true).toBool();

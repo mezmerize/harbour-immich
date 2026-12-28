@@ -30,6 +30,8 @@ class SettingsManager : public QObject
     Q_PROPERTY(bool backupAutoDisable READ backupAutoDisable WRITE setBackupAutoDisable NOTIFY backupAutoDisableChanged)
     Q_PROPERTY(bool backupSkipVerification READ backupSkipVerification WRITE setBackupSkipVerification NOTIFY backupSkipVerificationChanged)
     Q_PROPERTY(bool backupShowStatusIcon READ backupShowStatusIcon WRITE setBackupShowStatusIcon NOTIFY backupShowStatusIconChanged)
+    Q_PROPERTY(QString backupMode READ backupMode WRITE setBackupMode NOTIFY backupModeChanged)
+    Q_PROPERTY(bool backupNotifications READ backupNotifications WRITE setBackupNotifications NOTIFY backupNotificationsChanged)
     Q_PROPERTY(bool showDeviceMediaOnTimeline READ showDeviceMediaOnTimeline WRITE setShowDeviceMediaOnTimeline NOTIFY showDeviceMediaOnTimelineChanged)
     Q_PROPERTY(bool coverShowAssets READ coverShowAssets WRITE setCoverShowAssets NOTIFY coverShowAssetsChanged)
     Q_PROPERTY(bool coverSlideshow READ coverSlideshow WRITE setCoverSlideshow NOTIFY coverSlideshowChanged)
@@ -113,6 +115,14 @@ public:
     bool backupShowStatusIcon() const;
     void setBackupShowStatusIcon(bool show);
 
+    QString backupMode() const;
+    void setBackupMode(const QString &mode);
+
+    bool backupNotifications() const;
+    void setBackupNotifications(bool enabled);
+
+    void reload();
+
     bool showDeviceMediaOnTimeline() const;
     void setShowDeviceMediaOnTimeline(bool show);
 
@@ -168,6 +178,8 @@ signals:
     void backupAutoDisableChanged();
     void backupSkipVerificationChanged();
     void backupShowStatusIconChanged();
+    void backupModeChanged();
+    void backupNotificationsChanged();
     void showDeviceMediaOnTimelineChanged();
     void coverShowAssetsChanged();
     void coverSlideshowChanged();

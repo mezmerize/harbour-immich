@@ -792,6 +792,39 @@ Page {
                 }
             }
 
+            ComboBox {
+                visible: backupServiceAvailable && settingsManager.backupEnabled
+                //% "Background backup"
+                label: qsTrId("settingsPage.backupMode")
+                //% "System service keeps backing up when the app is closed, waking the device only when battery charge is above 15% and respecting the backup settings. Manual only interval disables it."
+                description: qsTrId("settingsPage.backupModeInfo")
+                currentIndex: settingsManager.backupMode === "service" ? 1 : 0
+                menu: ContextMenu {
+                    MenuItem {
+                        //% "Only while app is running"
+                        text: qsTrId("settingsPage.backupModeApp")
+                        onClicked: settingsManager.backupMode = "app"
+                    }
+                    MenuItem {
+                        //% "System service (also when app is closed)"
+                        text: qsTrId("settingsPage.backupModeService")
+                        onClicked: settingsManager.backupMode = "service"
+                    }
+                }
+            }
+
+            TextSwitch {
+                visible: backupServiceAvailable && settingsManager.backupEnabled
+                //% "Notify when backup finishes"
+                text: qsTrId("settingsPage.backupNotifications")
+                //% "Show a notification when backup finishes when app is in the background or closed."
+                description: qsTrId("settingsPage.backupNotificationsInfo")
+                checked: settingsManager.backupNotifications
+                onCheckedChanged: {
+                    settingsManager.backupNotifications = checked
+                }
+            }
+
             // Backup from date
             ValueButton {
                 visible: settingsManager.backupEnabled
@@ -1073,7 +1106,7 @@ Page {
             DetailItem {
                 //% "Version"
                 label: qsTrId("settingsPage.version")
-                value: "0.9.0"
+                value: "0.10.0"
             }
 
             BackgroundItem {
