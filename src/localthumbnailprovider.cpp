@@ -1,11 +1,8 @@
 #include "localthumbnailprovider.h"
-#include <QStandardPaths>
+#include "diskcache.h"
 #include <QDir>
-#include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
-#include <QDateTime>
-#include <QCryptographicHash>
 #include <QImageReader>
 #include <QImageIOHandler>
 #include <QMimeDatabase>
@@ -16,12 +13,9 @@
 #include <QDebug>
 #include <QUrl>
 #include <QMetaObject>
-#include <algorithm>
+#include <QDateTime>
 
 namespace {
-
-const qint64 DiskCacheMaxBytes = 150LL * 1024 * 1024;
-const int DiskCacheMaxAgeDays = 30;
 
 QThreadPool *thumbnailPool()
 {
@@ -33,14 +27,10 @@ QThreadPool *thumbnailPool()
     return pool;
 }
 
-QString thumbnailCacheDir()
+DiskCache &thumbnailCache()
 {
-    static QString dir;
-    if (dir.isEmpty()) {
-        dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/local-thumbnails");
-        QDir().mkpath(dir);
-    }
-    return dir;
+    static DiskCache cache(QStringLiteral("local-thumbnails"), QStringLiteral(".jpg"), 150LL * 1024 * 1024, 30);
+    return cache;
 }
 
 int bucketFor(const QSize &requestedSize)
@@ -58,46 +48,10 @@ int bucketFor(const QSize &requestedSize)
 QString cachePathFor(const QString &path, qint64 mtimeMs, qint64 fileSize, int bucket, bool crop)
 {
     const QString key = path + QLatin1Char('|') + QString::number(mtimeMs) + QLatin1Char('|') + QString::number(fileSize) + QLatin1Char('|') + QString::number(bucket) + QLatin1Char('|') + (crop ? QStringLiteral("crop") : QStringLiteral("fit"));
-    const QByteArray hex = QCryptographicHash::hash(key.toUtf8(), QCryptographicHash::Sha1).toHex();
-    return thumbnailCacheDir() + QLatin1Char('/') + QString::fromLatin1(hex) + QStringLiteral(".jpg");
+    return thumbnailCache().pathForKey(key);
 }
 
-QAtomicInt g_pruned(0);
 QAtomicInt g_tmpCounter(0);
-
-void pruneOnce()
-{
-    if (g_pruned.fetchAndStoreRelaxed(1))
-        return;
-
-    qint64 total = 0;
-    QList<QFileInfo> files;
-    const QDateTime staleBefore = QDateTime::currentDateTime().addDays(-DiskCacheMaxAgeDays);
-    QDirIterator it(thumbnailCacheDir(), QStringList() << QStringLiteral("*.jpg"), QDir::Files, QDirIterator::NoIteratorFlags);
-    while (it.hasNext()) {
-        it.next();
-        const QFileInfo fi = it.fileInfo();
-        if (fi.lastModified() < staleBefore) {
-            QFile::remove(fi.absoluteFilePath());
-            continue;
-        }
-        total += fi.size();
-        files.append(fi);
-    }
-
-    if (total <= DiskCacheMaxBytes)
-        return;
-
-    std::sort(files.begin(), files.end(), [](const QFileInfo &a, const QFileInfo &b) {
-        return a.lastModified() < b.lastModified();
-    });
-    for (const QFileInfo &fi : files) {
-        if (total <= DiskCacheMaxBytes)
-            break;
-        total -= fi.size();
-        QFile::remove(fi.absoluteFilePath());
-    }
-}
 
 bool isVideoFile(const QString &path)
 {
@@ -190,10 +144,10 @@ public:
             if (QFile::exists(cachePath) && image.load(cachePath) && !image.isNull()) {
                 // cache hit
             } else {
-                pruneOnce();
-                const QString tmpPath = cachePath + QStringLiteral(".tmp-") + QString::number(QCoreApplication::applicationPid()) + QLatin1Char('-') + QString::number(g_tmpCounter.fetchAndAddRelaxed(1));
+                thumbnailCache().pruneOnce();
 
                 if (isVideoFile(m_path)) {
+                    const QString tmpPath = cachePath + QStringLiteral(".tmp-") + QString::number(QCoreApplication::applicationPid()) + QLatin1Char('-') + QString::number(g_tmpCounter.fetchAndAddRelaxed(1));
                     image = makeVideoThumbnail(m_path, m_bucket, m_crop, tmpPath, &error);
                     if (!image.isNull()) {
                         QFile::remove(cachePath);
@@ -203,11 +157,8 @@ public:
                     image = makeImageThumbnail(m_path, m_bucket, m_crop);
                     if (image.isNull()) {
                         error = QStringLiteral("Failed to load image");
-                    } else if (image.save(tmpPath, "JPG", 85)) {
-                        QFile::remove(cachePath);
-                        QFile::rename(tmpPath, cachePath);
                     } else {
-                        QFile::remove(tmpPath);
+                        thumbnailCache().storeImage(cachePath, image, "JPG", 85);
                     }
                 }
             }

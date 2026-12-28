@@ -2,6 +2,14 @@
 #include <QtMath>
 #include <QDebug>
 #include <QVector>
+#include <QCache>
+#include <QMutex>
+#include <QMutexLocker>
+
+namespace {
+QCache<QString, QImage> s_decodedCache(4000);
+QMutex s_decodedCacheMutex;
+}
 
 // Decodes a ThumbHash byte array into a QImage (RGBA).
 // Based on the reference implementation: https://github.com/evanw/thumbhash
@@ -139,8 +147,21 @@ ThumbhashProvider::ThumbhashProvider()
 QImage ThumbhashProvider::requestImage(const QString &id, QSize *size, const QSize &requestedSize)
 {
     // The id is a base64-encoded thumbhash string
-    QByteArray hashBytes = QByteArray::fromBase64(id.toLatin1());
-    QImage image = thumbHashToQImage(hashBytes);
+    QImage image;
+    {
+        QMutexLocker locker(&s_decodedCacheMutex);
+        if (QImage *cached = s_decodedCache.object(id)) {
+            image = *cached;
+        }
+    }
+    if (image.isNull()) {
+        QByteArray hashBytes = QByteArray::fromBase64(id.toLatin1());
+        image = thumbHashToQImage(hashBytes);
+        if (!image.isNull()) {
+            QMutexLocker locker(&s_decodedCacheMutex);
+            s_decodedCache.insert(id, new QImage(image), 1);
+        }
+    }
 
     if (image.isNull()) {
         if (size) *size = QSize(0, 0);

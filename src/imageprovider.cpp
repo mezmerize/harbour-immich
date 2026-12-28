@@ -2,19 +2,17 @@
 #include "authmanager.h"
 #include "clientcertmanager.h"
 #include "settingsmanager.h"
+#include "diskcache.h"
+#include "networkutils.h"
 #include <QNetworkRequest>
 #include <QNetworkReply>
 #include <QDebug>
 #include <QThread>
 #include <QThreadStorage>
-#include <QStandardPaths>
 #include <QDir>
 #include <QDirIterator>
 #include <QFile>
-#include <QDateTime>
 #include <QFileInfo>
-#include <QCryptographicHash>
-#include <algorithm>
 
 static QNetworkAccessManager *sharedNetworkManager()
 {
@@ -26,59 +24,10 @@ static QNetworkAccessManager *sharedNetworkManager()
 }
 
 namespace {
-const qint64 DiskCacheMaxBytes = 300LL * 1024 * 1024;
-const int DiskCacheMaxAgeDays = 30;
-
-QString diskCacheDir()
+DiskCache &diskCache()
 {
-    static QString dir;
-    if (dir.isEmpty()) {
-        dir = QStandardPaths::writableLocation(QStandardPaths::CacheLocation) + QStringLiteral("/immich-images");
-        QDir().mkpath(dir);
-    }
-    return dir;
-}
-
-QString diskCachePath(const QString &url)
-{
-    const QByteArray key = QCryptographicHash::hash(url.toUtf8(), QCryptographicHash::Sha1).toHex();
-    return diskCacheDir() + QLatin1Char('/') + QString::fromLatin1(key) + QStringLiteral(".img");
-}
-
-QAtomicInt g_diskCachePruned(0);
-
-void pruneDiskCacheOnce()
-{
-    if (g_diskCachePruned.fetchAndStoreRelaxed(1))
-        return;
-
-    qint64 total = 0;
-    QList<QFileInfo> files;
-    const QDateTime staleBefore = QDateTime::currentDateTime().addDays(-DiskCacheMaxAgeDays);
-    QDirIterator it(diskCacheDir(), QStringList() << QStringLiteral("*.img"), QDir::Files, QDirIterator::NoIteratorFlags);
-    while (it.hasNext()) {
-        it.next();
-        QFileInfo fi = it.fileInfo();
-        if (fi.lastModified() < staleBefore) {
-            QFile::remove(fi.absoluteFilePath());
-            continue;
-        }
-        total += fi.size();
-        files.append(fi);
-    }
-
-    if (total <= DiskCacheMaxBytes)
-        return;
-
-    std::sort(files.begin(), files.end(), [](const QFileInfo &a, const QFileInfo &b) {
-        return a.lastModified() < b.lastModified();
-    });
-    for (const QFileInfo &fi : files) {
-        if (total <= DiskCacheMaxBytes)
-            break;
-        total -= fi.size();
-        QFile::remove(fi.absoluteFilePath());
-    }
+    static DiskCache cache(QStringLiteral("immich-images"), QStringLiteral(".img"), 300LL * 1024 * 1024, 30);
+    return cache;
 }
 }
 
@@ -144,10 +93,13 @@ void ImmichImageResponse::startRequest()
         return;
     }
 
+    m_target = m_requestedSize.isValid() ? m_requestedSize : QSize(1920, 1920);
+    m_cacheKey = m_url + QLatin1Char('|') + QString::number(m_target.width()) + QLatin1Char('x') + QString::number(m_target.height());
+
     // Check in-memory cache first (no network needed)
     {
         QMutexLocker locker(&s_cacheMutex);
-        QImage *cached = s_imageCache.object(m_url);
+        QImage *cached = s_imageCache.object(m_cacheKey);
         if (cached) {
             m_image = *cached;
             m_started = true;
@@ -158,13 +110,13 @@ void ImmichImageResponse::startRequest()
         }
     }
 
-    pruneDiskCacheOnce();
+    diskCache().pruneOnce();
 
     // Disk cache
     {
-        const QString cachePath = diskCachePath(m_url);
+        const QString cachePath = diskCache().pathForKey(m_url);
         const QFileInfo fi(cachePath);
-        if (fi.exists() && fi.lastModified().addDays(DiskCacheMaxAgeDays) < QDateTime::currentDateTime()) {
+        if (fi.exists() && diskCache().isStale(fi)) {
             // Entry is stale
             QFile::remove(cachePath);
         }
@@ -172,12 +124,19 @@ void ImmichImageResponse::startRequest()
         if (file.exists() && file.open(QIODevice::ReadOnly)) {
             const QByteArray data = file.readAll();
             file.close();
-            if (!data.isEmpty() && m_image.loadFromData(data)) {
+            if (!data.isEmpty()) {
+                try {
+                    m_image = decodeScaled(data, m_target);
+                } catch (const std::bad_alloc &) {
+                    m_image = QImage();
+                }
+            }
+            if (!m_image.isNull()) {
                 m_started = true;
                 m_finished = true;
                 {
                     QMutexLocker locker(&s_cacheMutex);
-                    s_imageCache.insert(m_url, new QImage(m_image), m_image.byteCount());
+                    s_imageCache.insert(m_cacheKey, new QImage(m_image), m_image.byteCount());
                 }
                 QMetaObject::invokeMethod(this, "finished", Qt::QueuedConnection);
                 return;
@@ -193,9 +152,7 @@ void ImmichImageResponse::startRequest()
 
     m_networkManager = sharedNetworkManager();
 
-    QNetworkRequest request(m_url);
-    request.setRawHeader("Authorization", QString("Bearer %1").arg(m_authToken).toUtf8());
-    request.setAttribute(QNetworkRequest::CacheLoadControlAttribute, QNetworkRequest::PreferCache);
+    QNetworkRequest request = authorizedRequest(QUrl(m_url), m_authToken, false);
     request.setAttribute(QNetworkRequest::FollowRedirectsAttribute, true);
 
     m_reply = m_networkManager->get(request);
@@ -273,34 +230,17 @@ void ImmichImageResponse::onFinished()
         if (data.isEmpty()) {
             m_errorString = QStringLiteral("Empty response data");
         } else {
-            const QString cachePath = diskCachePath(m_url);
-            const QString tmpPath = cachePath + QStringLiteral(".") + QString::number(reinterpret_cast<quintptr>(m_reply.data()), 16) + QStringLiteral(".tmp");
-            QFile tmpFile(tmpPath);
-            if (tmpFile.open(QIODevice::WriteOnly)) {
-                tmpFile.write(data);
-                tmpFile.close();
-                QFile::remove(cachePath);
-                QFile::rename(tmpPath, cachePath);
-            }
+            diskCache().store(diskCache().pathForKey(m_url), data);
 
             // Try to load image with error handling for memory issues
             try {
-                if (!m_image.loadFromData(data)) {
+                m_image = decodeScaled(data, m_target);
+                if (m_image.isNull()) {
                     m_errorString = QStringLiteral("Failed to load image data");
                     qWarning() << "ImmichImageProvider: Failed to parse image, size:" << data.size();
                 } else {
-                    if (!m_image.isNull()) {
-                        QSize targetSize = m_requestedSize;
-                        if (!targetSize.isValid()) {
-                            targetSize = QSize(1920, 1920);
-                        }
-                        if (m_image.width() > targetSize.width() || m_image.height() > targetSize.height()) {
-                            m_image = m_image.scaled(targetSize, Qt::KeepAspectRatio, Qt::FastTransformation);
-                        }
-
-                        QMutexLocker locker(&s_cacheMutex);
-                        s_imageCache.insert(m_url, new QImage(m_image), m_image.byteCount());
-                    }
+                    QMutexLocker locker(&s_cacheMutex);
+                    s_imageCache.insert(m_cacheKey, new QImage(m_image), m_image.byteCount());
                 }
             } catch (const std::bad_alloc &) {
                 m_errorString = QStringLiteral("Out of memory loading image");
@@ -353,7 +293,7 @@ ImmichImageProvider::ImmichImageProvider(AuthManager *authManager, SettingsManag
 
 void ImmichImageProvider::clearImageDiskCache()
 {
-    QDirIterator it(diskCacheDir(), QStringList() << QStringLiteral("*.img"), QDir::Files, QDirIterator::NoIteratorFlags);
+    QDirIterator it(diskCache().dir(), QStringList() << QStringLiteral("*.img"), QDir::Files, QDirIterator::NoIteratorFlags);
     while (it.hasNext()) {
         QFile::remove(it.next());
     }

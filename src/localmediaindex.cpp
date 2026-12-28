@@ -42,6 +42,10 @@ void LocalMediaIndex::scan()
         }
         return;
     }
+    if (m_backup->mediaExtensions().isEmpty()) {
+        m_backup->ensureMediaTypesFetched();
+        return;
+    }
 
     m_scanning = true;
     emit scanningChanged();
@@ -80,7 +84,6 @@ void LocalMediaIndex::applyScan(const QVariantList &files)
     {
         QSqlQuery insert(db);
         insert.prepare(QStringLiteral("INSERT OR REPLACE INTO local_asset (id, path, name, type, checksum, size, mtime, created_at) VALUES (?,?,?,?,NULL,?,?,?)"));
-        QSqlQuery update(db);
 
         for (const QVariant &v : files) {
             const QVariantMap f = v.toMap();
@@ -112,15 +115,14 @@ void LocalMediaIndex::applyScan(const QVariantList &files)
         }
 
         // Remove rows for files that are no longer in watched folders
-        update.prepare(QStringLiteral("DELETE FROM local_asset WHERE path = ?"));
+        QStringList missing;
         for (auto it = existing.constBegin(); it != existing.constEnd(); ++it) {
             if (!seen.contains(it.key())) {
-                update.addBindValue(it.key());
-                update.exec();
-                update.finish();
+                missing.append(it.key());
                 m_indexDirty = true;
             }
         }
+        m_db->execForEach(db, QStringLiteral("DELETE FROM local_asset WHERE path = ?"), missing);
     }
     db.commit();
 }

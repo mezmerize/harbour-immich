@@ -41,7 +41,8 @@ SOURCES += src/harbour-immich.cpp \
     src/localthumbnailprovider.cpp \
     src/thumbhashprovider.cpp \
     src/timelinemodel.cpp \
-    src/videocontroller.cpp
+    src/videocontroller.cpp \
+    src/diskcache.cpp
 
 HEADERS += \
     src/albumfiltermodel.h \
@@ -70,7 +71,8 @@ HEADERS += \
     src/thumbhashprovider.h \
     src/timelinemodel.h \
     src/videocontroller.h \
-    src/networkutils.h
+    src/diskcache.h \
+    src/networkutils.h \
 
 icons.files = \
     icons/cover-icon.png \

@@ -38,6 +38,8 @@ private:
     QPointer<QNetworkReply> m_reply;
     QImage m_image;
     QSize m_requestedSize;
+    QSize m_target;
+    QString m_cacheKey;
     QString m_errorString;
     bool m_cancelled;
     bool m_started;

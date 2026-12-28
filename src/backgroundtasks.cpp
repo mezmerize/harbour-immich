@@ -7,10 +7,11 @@
 #include <QVariantMap>
 #include <QDateTime>
 
-ChecksumTask::ChecksumTask(const QStringList &paths, quint64 token, QObject *parent)
+ChecksumTask::ChecksumTask(const QStringList &paths, quint64 token, const QHash<QString, QString> &known, QObject *parent)
     : QObject(parent)
     , m_paths(paths)
     , m_token(token)
+    , m_known(known)
 {
     setAutoDelete(false);
 }
@@ -22,6 +23,17 @@ void ChecksumTask::run()
         QFileInfo fi(path);
         if (!fi.exists())
             continue;
+
+        const QString knownChecksum = m_known.value(path);
+        if (!knownChecksum.isEmpty()) {
+            QVariantMap entry;
+            entry[QStringLiteral("path")] = path;
+            entry[QStringLiteral("checksum")] = knownChecksum;
+            entry[QStringLiteral("size")] = fi.size();
+            entry[QStringLiteral("modified")] = fi.lastModified().toMSecsSinceEpoch();
+            entries.append(entry);
+            continue;
+        }
 
         QFile file(path);
         if (!file.open(QIODevice::ReadOnly))
@@ -44,12 +56,13 @@ void ChecksumTask::run()
     deleteLater();
 }
 
-MediaScanTask::MediaScanTask(const QStringList &folders, const QSet<QString> &extensions, qint64 fromDateMs, quint64 token, QObject *parent)
+MediaScanTask::MediaScanTask(const QStringList &folders, const QSet<QString> &extensions, qint64 fromDateMs, quint64 token, bool countOnly, QObject *parent)
     : QObject(parent)
     , m_folders(folders)
     , m_extensions(extensions)
     , m_fromDateMs(fromDateMs)
     , m_token(token)
+    , m_countOnly(countOnly)
 {
     setAutoDelete(false);
 }
@@ -57,6 +70,7 @@ MediaScanTask::MediaScanTask(const QStringList &folders, const QSet<QString> &ex
 void MediaScanTask::run()
 {
     QVariantList files;
+    int count = 0;
     QSet<QString> seen;
     for (const QString &folder : m_folders) {
         QDir dir(folder);
@@ -77,13 +91,21 @@ void MediaScanTask::run()
             if (m_fromDateMs > 0 && fileMod < m_fromDateMs)
                 continue;
 
-            QVariantMap entry;
-            entry[QStringLiteral("path")] = fi.absoluteFilePath();
-            entry[QStringLiteral("size")] = fi.size();
-            entry[QStringLiteral("modified")] = fileMod;
-            files.append(entry);
+            if (m_countOnly) {
+                ++count;
+            } else {
+                QVariantMap entry;
+                entry[QStringLiteral("path")] = fi.absoluteFilePath();
+                entry[QStringLiteral("size")] = fi.size();
+                entry[QStringLiteral("modified")] = fileMod;
+                files.append(entry);
+            }
         }
     }
-    emit completed(m_token, files);
+    if (m_countOnly) {
+        emit counted(m_token, count);
+    } else {
+        emit completed(m_token, files);
+    }
     deleteLater();
 }
