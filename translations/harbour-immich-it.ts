@@ -119,141 +119,135 @@
         <translation>Nessuna corrispondenza trovata</translation>
     </message>
     <message id="coverPage.yearAgo">
-        <location filename="../qml/cover/CoverPage.qml" line="170"/>
+        <location filename="../qml/cover/CoverPage.qml" line="174"/>
         <source>A year ago</source>
         <translation>Un anno fa</translation>
     </message>
     <message id="coverPage.yearsAgo">
-        <location filename="../qml/cover/CoverPage.qml" line="172"/>
+        <location filename="../qml/cover/CoverPage.qml" line="176"/>
         <source>%1 years ago</source>
         <oldsource>%1 year(s) ago</oldsource>
         <translation>%1 anni fa</translation>
     </message>
     <message id="coverPage.assetCount">
-        <location filename="../qml/cover/CoverPage.qml" line="188"/>
+        <location filename="../qml/cover/CoverPage.qml" line="192"/>
         <source>%1 assets</source>
         <translation>%1 asset</translation>
     </message>
     <message id="coverPage.backingUp">
-        <location filename="../qml/cover/CoverPage.qml" line="216"/>
+        <location filename="../qml/cover/CoverPage.qml" line="220"/>
         <source>Backing up...</source>
         <translation>Backup in corso...</translation>
     </message>
     <message id="coverPage.pending">
-        <location filename="../qml/cover/CoverPage.qml" line="218"/>
+        <location filename="../qml/cover/CoverPage.qml" line="222"/>
         <source>%1 pending</source>
         <translation>%1 rimanente</translation>
     </message>
     <message id="coverPage.allBackedUp">
-        <location filename="../qml/cover/CoverPage.qml" line="220"/>
+        <location filename="../qml/cover/CoverPage.qml" line="224"/>
         <source>All backed up</source>
         <translation>Backup finito</translation>
     </message>
     <message id="albumDetailPage.asset">
-        <location filename="../qml/pages/AlbumDetailPage.qml" line="145"/>
-        <location filename="../qml/pages/AlbumDetailPage.qml" line="194"/>
+        <location filename="../qml/pages/AlbumDetailPage.qml" line="113"/>
+        <location filename="../qml/pages/AlbumDetailPage.qml" line="157"/>
         <source>1 asset</source>
         <translation>1 asset</translation>
     </message>
     <message id="pullDownMenu.refresh">
-        <location filename="../qml/pages/AlbumDetailPage.qml" line="72"/>
-        <location filename="../qml/pages/AlbumShareDetailPage.qml" line="75"/>
+        <location filename="../qml/components/TimelineAssetPage.qml" line="226"/>
+        <location filename="../qml/pages/AlbumDetailPage.qml" line="51"/>
         <location filename="../qml/pages/AlbumsPage.qml" line="97"/>
-        <location filename="../qml/pages/ArchivedPage.qml" line="51"/>
         <location filename="../qml/pages/ClusterGroupPage.qml" line="36"/>
         <location filename="../qml/pages/DeviceFolderPage.qml" line="69"/>
-        <location filename="../qml/pages/FavoritesPage.qml" line="47"/>
         <location filename="../qml/pages/FoldersPage.qml" line="89"/>
-        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="153"/>
-        <location filename="../qml/pages/LockedFolderPage.qml" line="167"/>
         <location filename="../qml/pages/MemoriesPage.qml" line="63"/>
-        <location filename="../qml/pages/OnThisDevicePage.qml" line="67"/>
-        <location filename="../qml/pages/PartnerAssetsPage.qml" line="51"/>
+        <location filename="../qml/pages/OnThisDevicePage.qml" line="73"/>
+        <location filename="../qml/pages/PartnerAssetsPage.qml" line="37"/>
         <location filename="../qml/pages/PartnersPage.qml" line="27"/>
         <location filename="../qml/pages/PeoplePage.qml" line="41"/>
-        <location filename="../qml/pages/PersonDetailPage.qml" line="61"/>
-        <location filename="../qml/pages/PlaceDetailPage.qml" line="148"/>
+        <location filename="../qml/pages/PersonDetailPage.qml" line="37"/>
         <location filename="../qml/pages/PlacesPage.qml" line="36"/>
-        <location filename="../qml/pages/SearchResultsPage.qml" line="153"/>
         <location filename="../qml/pages/SharedLinksPage.qml" line="52"/>
         <location filename="../qml/pages/TimelinePage.qml" line="80"/>
-        <location filename="../qml/pages/TrashPage.qml" line="50"/>
+        <location filename="../qml/pages/TrashPage.qml" line="38"/>
         <source>Refresh</source>
         <translation>Ricarica</translation>
     </message>
     <message id="pullDownMenu.removeAlbum">
-        <location filename="../qml/pages/AlbumDetailPage.qml" line="63"/>
+        <location filename="../qml/pages/AlbumDetailPage.qml" line="42"/>
         <source>Remove album</source>
         <translation>Rimuovi album</translation>
     </message>
     <message id="notification.removingAlbum">
-        <location filename="../qml/pages/AlbumDetailPage.qml" line="65"/>
+        <location filename="../qml/pages/AlbumDetailPage.qml" line="44"/>
         <source>Removing album</source>
         <translation>Sto rimuovendo l&apos;album</translation>
     </message>
     <message id="pullDownMenu.information">
-        <location filename="../qml/pages/AlbumDetailPage.qml" line="78"/>
+        <location filename="../qml/pages/AlbumDetailPage.qml" line="57"/>
         <source>Information</source>
         <translation>Informazione</translation>
     </message>
     <message id="pullDownMenu.shareAlbum">
-        <location filename="../qml/pages/AlbumDetailPage.qml" line="88"/>
+        <location filename="../qml/pages/AlbumDetailPage.qml" line="67"/>
         <source>Share album</source>
         <translation>Condividi album</translation>
     </message>
     <message id="albumDetailPage.assets">
-        <location filename="../qml/pages/AlbumDetailPage.qml" line="147"/>
-        <location filename="../qml/pages/AlbumDetailPage.qml" line="194"/>
+        <location filename="../qml/pages/AlbumDetailPage.qml" line="115"/>
+        <location filename="../qml/pages/AlbumDetailPage.qml" line="157"/>
         <source>%1 assets</source>
         <oldsource>%1 asset(s)</oldsource>
         <translation>%1 asset</translation>
     </message>
     <message id="albumDetailPage.loading">
-        <location filename="../qml/pages/AlbumDetailPage.qml" line="268"/>
+        <location filename="../qml/pages/AlbumDetailPage.qml" line="24"/>
         <source>Loading album assets...</source>
         <translation>Caricamento asset album</translation>
     </message>
     <message id="albumDetailPage.noFavorites">
-        <location filename="../qml/pages/AlbumDetailPage.qml" line="284"/>
+        <location filename="../qml/pages/AlbumDetailPage.qml" line="27"/>
         <source>No favorite assets in this album</source>
         <translation>Nessun asset preferito in questo album</translation>
     </message>
     <message id="albumDetailPage.noAssets">
-        <location filename="../qml/pages/AlbumDetailPage.qml" line="286"/>
+        <location filename="../qml/pages/AlbumDetailPage.qml" line="29"/>
         <source>No assets in this album</source>
         <translation>Nessun assets in questo album</translation>
     </message>
     <message id="notification.addedAssetToFavorites">
         <location filename="../qml/components/TimelineHelper.js" line="29"/>
-        <location filename="../qml/pages/AssetDetailPage.qml" line="629"/>
-        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="443"/>
-        <location filename="../qml/pages/PlaceDetailPage.qml" line="410"/>
-        <location filename="../qml/pages/SearchResultsPage.qml" line="384"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="630"/>
+        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="203"/>
+        <location filename="../qml/pages/PlaceDetailPage.qml" line="161"/>
+        <location filename="../qml/pages/SearchResultsPage.qml" line="130"/>
         <source>Added asset to favorites</source>
         <translation>Aggiunto asset ai preferiti</translation>
     </message>
     <message id="notification.addedAssetsToFavorites">
         <location filename="../qml/components/TimelineHelper.js" line="31"/>
-        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="445"/>
-        <location filename="../qml/pages/PlaceDetailPage.qml" line="412"/>
-        <location filename="../qml/pages/SearchResultsPage.qml" line="386"/>
+        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="205"/>
+        <location filename="../qml/pages/PlaceDetailPage.qml" line="163"/>
+        <location filename="../qml/pages/SearchResultsPage.qml" line="132"/>
         <source>Added %1 assets to favorites</source>
         <translation>Aggiunti %1 asset ai preferiti</translation>
     </message>
     <message id="notification.removedAssetFromFavorites">
         <location filename="../qml/components/TimelineHelper.js" line="35"/>
-        <location filename="../qml/pages/AssetDetailPage.qml" line="631"/>
-        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="447"/>
-        <location filename="../qml/pages/PlaceDetailPage.qml" line="414"/>
-        <location filename="../qml/pages/SearchResultsPage.qml" line="388"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="632"/>
+        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="207"/>
+        <location filename="../qml/pages/PlaceDetailPage.qml" line="165"/>
+        <location filename="../qml/pages/SearchResultsPage.qml" line="134"/>
         <source>Removed asset from favorites</source>
         <translation>Rimosso asset dai preferiti</translation>
     </message>
     <message id="notification.removedAssetsFromFavorites">
         <location filename="../qml/components/TimelineHelper.js" line="37"/>
-        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="449"/>
-        <location filename="../qml/pages/PlaceDetailPage.qml" line="416"/>
-        <location filename="../qml/pages/SearchResultsPage.qml" line="390"/>
+        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="209"/>
+        <location filename="../qml/pages/PlaceDetailPage.qml" line="167"/>
+        <location filename="../qml/pages/SearchResultsPage.qml" line="136"/>
         <source>Removed %1 assets from favorites</source>
         <translation>Rimossi %1 asset dai preferiti</translation>
     </message>
@@ -268,88 +262,44 @@
         <translation>%1 Asset eliminato</translation>
     </message>
     <message id="notification.movedToArchive">
-        <location filename="../qml/pages/AlbumDetailPage.qml" line="313"/>
-        <location filename="../qml/pages/FavoritesPage.qml" line="273"/>
-        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="454"/>
-        <location filename="../qml/pages/LockedFolderPage.qml" line="427"/>
-        <location filename="../qml/pages/PersonDetailPage.qml" line="422"/>
-        <location filename="../qml/pages/PlaceDetailPage.qml" line="421"/>
-        <location filename="../qml/pages/SearchResultsPage.qml" line="395"/>
-        <location filename="../qml/pages/TimelinePage.qml" line="522"/>
+        <location filename="../qml/components/TimelineAssetPage.qml" line="103"/>
+        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="214"/>
+        <location filename="../qml/pages/LockedFolderPage.qml" line="238"/>
+        <location filename="../qml/pages/PlaceDetailPage.qml" line="172"/>
+        <location filename="../qml/pages/SearchResultsPage.qml" line="141"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="514"/>
         <source>Moved to archive</source>
         <translation>Spostato in archivio</translation>
     </message>
     <message id="notification.movedToLockedFolder">
-        <location filename="../qml/pages/AlbumDetailPage.qml" line="316"/>
-        <location filename="../qml/pages/ArchivedPage.qml" line="283"/>
-        <location filename="../qml/pages/FavoritesPage.qml" line="276"/>
-        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="457"/>
-        <location filename="../qml/pages/PersonDetailPage.qml" line="425"/>
-        <location filename="../qml/pages/PlaceDetailPage.qml" line="424"/>
-        <location filename="../qml/pages/SearchResultsPage.qml" line="398"/>
-        <location filename="../qml/pages/TimelinePage.qml" line="525"/>
+        <location filename="../qml/components/TimelineAssetPage.qml" line="107"/>
+        <location filename="../qml/pages/ArchivedPage.qml" line="30"/>
+        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="217"/>
+        <location filename="../qml/pages/PlaceDetailPage.qml" line="175"/>
+        <location filename="../qml/pages/SearchResultsPage.qml" line="144"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="517"/>
         <source>Moved to locked folder</source>
         <translation>Spostato nella cartella bloccata</translation>
     </message>
     <message id="notification.downloadingAsset">
-        <location filename="../qml/pages/AlbumDetailPage.qml" line="360"/>
-        <location filename="../qml/pages/AlbumShareDetailPage.qml" line="307"/>
-        <location filename="../qml/pages/ArchivedPage.qml" line="223"/>
-        <location filename="../qml/pages/FavoritesPage.qml" line="213"/>
-        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="383"/>
-        <location filename="../qml/pages/LockedFolderPage.qml" line="336"/>
-        <location filename="../qml/pages/PartnerAssetsPage.qml" line="222"/>
-        <location filename="../qml/pages/PersonDetailPage.qml" line="341"/>
-        <location filename="../qml/pages/PlaceDetailPage.qml" line="354"/>
-        <location filename="../qml/pages/SearchResultsPage.qml" line="328"/>
-        <location filename="../qml/pages/TimelinePage.qml" line="415"/>
+        <location filename="../qml/components/TimelineHelper.js" line="51"/>
         <source>Downloading asset</source>
         <oldsource>Downloading asset...</oldsource>
         <translation>Scaricamento asset...</translation>
     </message>
     <message id="notification.downloadingAssets">
-        <location filename="../qml/pages/AlbumDetailPage.qml" line="362"/>
-        <location filename="../qml/pages/AlbumShareDetailPage.qml" line="309"/>
-        <location filename="../qml/pages/ArchivedPage.qml" line="225"/>
-        <location filename="../qml/pages/FavoritesPage.qml" line="215"/>
-        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="385"/>
-        <location filename="../qml/pages/LockedFolderPage.qml" line="338"/>
-        <location filename="../qml/pages/PartnerAssetsPage.qml" line="224"/>
-        <location filename="../qml/pages/PersonDetailPage.qml" line="343"/>
-        <location filename="../qml/pages/PlaceDetailPage.qml" line="356"/>
-        <location filename="../qml/pages/SearchResultsPage.qml" line="330"/>
-        <location filename="../qml/pages/TimelinePage.qml" line="417"/>
+        <location filename="../qml/components/TimelineHelper.js" line="53"/>
         <source>Downloading %1 assets</source>
         <oldsource>Downloading %1 assets...</oldsource>
         <translation>Scaricamento %1 asset...</translation>
     </message>
     <message id="notification.deletingAssets">
-        <location filename="../qml/pages/AlbumDetailPage.qml" line="368"/>
-        <location filename="../qml/pages/AlbumShareDetailPage.qml" line="317"/>
-        <location filename="../qml/pages/ArchivedPage.qml" line="231"/>
-        <location filename="../qml/pages/FavoritesPage.qml" line="221"/>
-        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="391"/>
-        <location filename="../qml/pages/LockedFolderPage.qml" line="344"/>
-        <location filename="../qml/pages/PersonDetailPage.qml" line="349"/>
-        <location filename="../qml/pages/PlaceDetailPage.qml" line="362"/>
-        <location filename="../qml/pages/SearchResultsPage.qml" line="336"/>
-        <location filename="../qml/pages/TimelinePage.qml" line="428"/>
-        <location filename="../qml/pages/TrashPage.qml" line="214"/>
+        <location filename="../qml/components/TimelineHelper.js" line="61"/>
         <source>Deleting %1 assets</source>
         <translation>Eliminazione %1 asset</translation>
     </message>
     <message id="notification.deletingAsset">
-        <location filename="../qml/pages/AlbumDetailPage.qml" line="370"/>
-        <location filename="../qml/pages/AlbumShareDetailPage.qml" line="315"/>
-        <location filename="../qml/pages/ArchivedPage.qml" line="233"/>
-        <location filename="../qml/pages/FavoritesPage.qml" line="223"/>
-        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="393"/>
-        <location filename="../qml/pages/LockedFolderPage.qml" line="346"/>
-        <location filename="../qml/pages/PersonDetailPage.qml" line="351"/>
-        <location filename="../qml/pages/PlaceDetailPage.qml" line="364"/>
-        <location filename="../qml/pages/SearchResultsPage.qml" line="338"/>
-        <location filename="../qml/pages/TimelinePage.qml" line="426"/>
-        <location filename="../qml/pages/TrashPage.qml" line="216"/>
+        <location filename="../qml/components/TimelineHelper.js" line="59"/>
         <source>Deleting asset</source>
         <oldsource>Removing album</oldsource>
         <translation>Eliminazione asset</translation>
@@ -679,70 +629,71 @@
         <translation>Crea un album in Immich per vederlo qui</translation>
     </message>
     <message id="assetDetailPage.failed">
-        <location filename="../qml/pages/AssetDetailPage.qml" line="241"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="242"/>
         <source>Failed to load image</source>
         <translation>Caricamento immagine fallito</translation>
     </message>
     <message id="assetDetailPage.releaseToClose">
-        <location filename="../qml/pages/AssetDetailPage.qml" line="149"/>
-        <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="103"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="150"/>
+        <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="84"/>
         <source>Release to close</source>
         <translation>Rilascia per chiudere</translation>
     </message>
     <message id="assetDetailPage.dragToClose">
-        <location filename="../qml/pages/AssetDetailPage.qml" line="151"/>
-        <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="105"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="152"/>
+        <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="86"/>
         <source>Drag to close</source>
         <translation>Trascina per chiudere</translation>
     </message>
     <message id="notification.downloading">
-        <location filename="../qml/pages/AssetDetailPage.qml" line="456"/>
-        <location filename="../qml/pages/StackDetailPage.qml" line="535"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="457"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="380"/>
         <source>Downloading</source>
         <oldsource>Downloading...</oldsource>
         <translation>Scaricamento...</translation>
     </message>
     <message id="actionBar.similar">
-        <location filename="../qml/pages/AssetDetailPage.qml" line="478"/>
-        <location filename="../qml/pages/MemoryDetailPage.qml" line="566"/>
-        <location filename="../qml/pages/StackDetailPage.qml" line="562"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="479"/>
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="547"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="407"/>
         <source>Similar</source>
         <translation type="unfinished"></translation>
     </message>
     <message id="actionBar.motion">
-        <location filename="../qml/pages/AssetDetailPage.qml" line="492"/>
-        <location filename="../qml/pages/MemoryDetailPage.qml" line="583"/>
-        <location filename="../qml/pages/StackDetailPage.qml" line="579"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="493"/>
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="564"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="424"/>
         <source>Motion</source>
         <translation type="unfinished"></translation>
     </message>
     <message id="actionBar.timeline">
-        <location filename="../qml/pages/AssetDetailPage.qml" line="507"/>
-        <location filename="../qml/pages/MemoryDetailPage.qml" line="599"/>
-        <location filename="../qml/pages/StackDetailPage.qml" line="595"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="508"/>
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="580"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="440"/>
         <source>Timeline</source>
         <translation type="unfinished">Linea temporale</translation>
     </message>
     <message id="actionBar.removeFromAlbum">
-        <location filename="../qml/pages/AssetDetailPage.qml" line="521"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="522"/>
         <source>Remove</source>
         <translation type="unfinished">Rimuovi</translation>
     </message>
     <message id="notification.removingFromAlbum">
-        <location filename="../qml/pages/AssetDetailPage.qml" line="526"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="527"/>
         <source>Removing from album</source>
         <translation>Sto rimuovendo dall&apos;album</translation>
     </message>
     <message id="actionBar.upload">
-        <location filename="../qml/pages/AssetDetailPage.qml" line="536"/>
-        <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="337"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="537"/>
+        <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="141"/>
         <source>Upload</source>
         <translation type="unfinished">Caricamento</translation>
     </message>
     <message id="notification.downloaded">
-        <location filename="../qml/pages/AssetDetailPage.qml" line="637"/>
-        <location filename="../qml/pages/StackDetailPage.qml" line="712"/>
-        <location filename="../qml/pages/TimelinePage.qml" line="495"/>
+        <location filename="../qml/components/TimelineAssetPage.qml" line="427"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="638"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="552"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="487"/>
         <source>Downloaded to: %1</source>
         <translation>Scaricato in :%1</translation>
     </message>
@@ -963,34 +914,34 @@
         <translation>Accesso fallito</translation>
     </message>
     <message id="memoryDetailPage.releaseToClose">
-        <location filename="../qml/pages/MemoryDetailPage.qml" line="135"/>
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="89"/>
         <source>Release to close</source>
         <translation>Rilascia per chiudere</translation>
     </message>
     <message id="memoryDetailPage.dragToClose">
-        <location filename="../qml/pages/MemoryDetailPage.qml" line="137"/>
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="91"/>
         <source>Drag to close</source>
         <translation>Trascina per chiudere</translation>
     </message>
     <message id="memoryDetailPage.birthdayAge">
-        <location filename="../qml/pages/MemoryDetailPage.qml" line="399"/>
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="381"/>
         <source>%1 years old</source>
         <translation>Vecchia di %1 anno(i)</translation>
     </message>
     <message id="actionBar.pause">
-        <location filename="../qml/pages/MemoryDetailPage.qml" line="541"/>
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="522"/>
         <source>Pause</source>
         <translation type="unfinished"></translation>
     </message>
     <message id="actionBar.play">
-        <location filename="../qml/pages/MemoryDetailPage.qml" line="543"/>
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="524"/>
         <source>Play</source>
         <translation type="unfinished"></translation>
     </message>
     <message id="notification.motionPhotoFailed">
-        <location filename="../qml/pages/AssetDetailPage.qml" line="333"/>
-        <location filename="../qml/pages/MemoryDetailPage.qml" line="345"/>
-        <location filename="../qml/pages/StackDetailPage.qml" line="314"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="334"/>
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="117"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="180"/>
         <source>Failed to play motion photo</source>
         <translation>Non posso riprodurre foto in movimento</translation>
     </message>
@@ -1318,40 +1269,40 @@
         <translation>Sconosciuto</translation>
     </message>
     <message id="searchResultsPage.searchResults">
-        <location filename="../qml/pages/SearchResultsPage.qml" line="181"/>
-        <location filename="../qml/pages/SearchResultsPage.qml" line="210"/>
+        <location filename="../qml/pages/SearchResultsPage.qml" line="29"/>
         <source>Search Results</source>
         <translation>Risultati ricerca</translation>
     </message>
     <message id="searchResultsPage.asset">
-        <location filename="../qml/pages/SearchResultsPage.qml" line="194"/>
-        <location filename="../qml/pages/SearchResultsPage.qml" line="218"/>
+        <location filename="../qml/pages/SearchResultsPage.qml" line="90"/>
+        <location filename="../qml/pages/SearchResultsPage.qml" line="109"/>
         <source>1 asset</source>
         <translation>1 asset</translation>
     </message>
     <message id="searchResultsPage.assets">
-        <location filename="../qml/pages/SearchResultsPage.qml" line="196"/>
-        <location filename="../qml/pages/SearchResultsPage.qml" line="218"/>
+        <location filename="../qml/pages/SearchResultsPage.qml" line="92"/>
+        <location filename="../qml/pages/SearchResultsPage.qml" line="109"/>
         <source>%1 assets</source>
         <translation>%1 asset</translation>
     </message>
     <message id="searchResultsPage.loading">
-        <location filename="../qml/pages/SearchResultsPage.qml" line="286"/>
+        <location filename="../qml/pages/SearchResultsPage.qml" line="31"/>
         <source>Loading search results...</source>
         <translation>Caricamento risultati di ricerca...</translation>
     </message>
     <message id="searchResultsPage.noAssets">
-        <location filename="../qml/pages/SearchResultsPage.qml" line="301"/>
+        <location filename="../qml/pages/SearchResultsPage.qml" line="33"/>
         <source>No assets</source>
         <translation>Nessun asset</translation>
     </message>
     <message id="notification.addedToFavorites">
-        <location filename="../qml/pages/StackDetailPage.qml" line="703"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="543"/>
         <source>Added to favorites</source>
         <translation>Aggiungi ai preferiti</translation>
     </message>
     <message id="notification.removedFromFavorites">
-        <location filename="../qml/pages/StackDetailPage.qml" line="705"/>
+        <location filename="../qml/pages/FavoritesPage.qml" line="29"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="545"/>
         <source>Removed from favorites</source>
         <translation>Rimuovi dai preferiti</translation>
     </message>
@@ -1877,128 +1828,158 @@
         <source>8 hours</source>
         <translation>8 ore</translation>
     </message>
+    <message id="settingsPage.backupMode">
+        <location filename="../qml/pages/SettingsPage.qml" line="798"/>
+        <source>Background backup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="settingsPage.backupModeInfo">
+        <location filename="../qml/pages/SettingsPage.qml" line="800"/>
+        <source>System service keeps backing up when the app is closed, waking the device only when battery charge is above 15% and respecting the backup settings. Manual only interval disables it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="settingsPage.backupModeApp">
+        <location filename="../qml/pages/SettingsPage.qml" line="805"/>
+        <source>Only while app is running</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="settingsPage.backupModeService">
+        <location filename="../qml/pages/SettingsPage.qml" line="810"/>
+        <source>System service (also when app is closed)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="settingsPage.backupNotifications">
+        <location filename="../qml/pages/SettingsPage.qml" line="819"/>
+        <source>Notify when backup finishes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="settingsPage.backupNotificationsInfo">
+        <location filename="../qml/pages/SettingsPage.qml" line="821"/>
+        <source>Show a notification when backup finishes when app is in the background or closed.</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message id="settingsPage.backupFromDate">
-        <location filename="../qml/pages/SettingsPage.qml" line="799"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="832"/>
         <source>Back up files from</source>
         <translation>Backup dei file da</translation>
     </message>
     <message id="settingsPage.backupFromDateAll">
-        <location filename="../qml/pages/SettingsPage.qml" line="801"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="834"/>
         <source>All files (no limit)</source>
         <translation>Tutti i file (senza limiti)</translation>
     </message>
     <message id="settingsPage.backupFromDateInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="821"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="854"/>
         <source>Only back up files modified after this date. Long press to clear.</source>
         <translation>Effettua solo il backup dei file modificati dopo questa data. premi a lungo per pulire.</translation>
     </message>
     <message id="settingsPage.cancelBackup">
-        <location filename="../qml/pages/SettingsPage.qml" line="832"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="865"/>
         <source>Cancel backup</source>
         <translation>Cancella backup</translation>
     </message>
     <message id="settingsPage.scanNow">
-        <location filename="../qml/pages/SettingsPage.qml" line="834"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="867"/>
         <source>Backup now</source>
         <oldsource>Scan and backup now</oldsource>
         <translation>Effettua un backup adesso</translation>
     </message>
     <message id="notification.backupClearDbRemorse">
-        <location filename="../qml/pages/SettingsPage.qml" line="863"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="896"/>
         <source>Clearing backup database</source>
         <translation>Pulizia database backup</translation>
     </message>
     <message id="notification.loggingOut">
-        <location filename="../qml/pages/SettingsPage.qml" line="892"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="925"/>
         <source>Logging out</source>
         <translation>Disconnessione</translation>
     </message>
     <message id="settingsPage.catalog">
-        <location filename="../qml/pages/SettingsPage.qml" line="902"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="935"/>
         <source>Catalog Synchronization</source>
         <translation>Sincronizzazione catalogo</translation>
     </message>
     <message id="settingsPage.syncLastTime">
-        <location filename="../qml/pages/SettingsPage.qml" line="907"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="940"/>
         <source>Last synchronization</source>
         <translation>Ultima sincronizzazione</translation>
     </message>
     <message id="settingsPage.syncInProgress">
-        <location filename="../qml/pages/SettingsPage.qml" line="913"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="924"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="931"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="938"/>
-        <location filename="../qml/pages/SettingsPage.qml" line="945"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="946"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="957"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="964"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="971"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="978"/>
         <source>Sync in progress...</source>
         <translation>Sincronizzazione in corso...</translation>
     </message>
     <message id="settingsPage.notSynced">
-        <location filename="../qml/pages/SettingsPage.qml" line="916"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="949"/>
         <source>Not synced yet</source>
         <translation>Ancora non sincronizzato</translation>
     </message>
     <message id="settingsPage.syncAssets">
-        <location filename="../qml/pages/SettingsPage.qml" line="922"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="955"/>
         <source>Assets</source>
         <translation>Asset</translation>
     </message>
     <message id="settingsPage.syncAlbums">
-        <location filename="../qml/pages/SettingsPage.qml" line="929"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="962"/>
         <source>Albums</source>
         <translation>Album</translation>
     </message>
     <message id="settingsPage.syncPeople">
-        <location filename="../qml/pages/SettingsPage.qml" line="936"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="969"/>
         <source>People</source>
         <translation>Persone</translation>
     </message>
     <message id="settingsPage.syncLocalFiles">
-        <location filename="../qml/pages/SettingsPage.qml" line="943"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="976"/>
         <source>Local files</source>
         <translation>File locali</translation>
     </message>
     <message id="settingsPage.syncNow">
-        <location filename="../qml/pages/SettingsPage.qml" line="951"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="984"/>
         <source>Sync now</source>
         <translation>Sincronizza adesso</translation>
     </message>
     <message id="settingsPage.rebuildCatalog">
-        <location filename="../qml/pages/SettingsPage.qml" line="959"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="992"/>
         <source>Rebuild catalog</source>
         <translation>Ricostruisci catalogo</translation>
     </message>
     <message id="notification.rebuildingCatalog">
-        <location filename="../qml/pages/SettingsPage.qml" line="964"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="997"/>
         <source>Rebuilding catalog</source>
         <translation>Ricostruzione catalogo</translation>
     </message>
     <message id="settingsPage.clearImageCache">
-        <location filename="../qml/pages/SettingsPage.qml" line="1115"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1148"/>
         <source>Clear image cache</source>
         <translation>Pulisci cache immagini</translation>
     </message>
     <message id="notification.clearingImageCache">
-        <location filename="../qml/pages/SettingsPage.qml" line="1119"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1152"/>
         <source>Clearing image cache</source>
         <translation>Sto pulendo la cache immagini</translation>
     </message>
     <message id="notification.imageCacheCleared">
-        <location filename="../qml/pages/SettingsPage.qml" line="1122"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1155"/>
         <source>Image cache cleared</source>
         <translation>Cache immagini pulita</translation>
     </message>
     <message id="notification.serverSyncResult">
-        <location filename="../qml/pages/SettingsPage.qml" line="1155"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1188"/>
         <source>Verified: %1 already on server, %2 new to upload</source>
         <translation>Verificato %1 già sul server, %2 da caricare</translation>
     </message>
     <message id="notification.dbCleared">
-        <location filename="../qml/pages/SettingsPage.qml" line="1159"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1192"/>
         <source>Backup database cleared</source>
         <translation>Database backup pulito</translation>
     </message>
     <message id="notification.mediaTypesFetchFailed">
-        <location filename="../qml/pages/SettingsPage.qml" line="1163"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1196"/>
         <source>Could not fetch supported media types from server - backup disabled</source>
         <oldsource>Could not fetch supported media types from server. Backup disabled.</oldsource>
         <translation>Impossibile determinare formati supportati dal server. Backup disabilitato.</translation>
@@ -2064,137 +2045,137 @@
         <translation>Salta controllo asset / server. Scansione più veloce, ma i duplicati saranno riconosciuti dal server solamente durante il caricamento.</translation>
     </message>
     <message id="settingsPage.backupRetryFailed">
-        <location filename="../qml/pages/SettingsPage.qml" line="848"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="881"/>
         <source>Retry failed</source>
         <translation>Operazione fallita</translation>
     </message>
     <message id="settingsPage.backupClearDb">
-        <location filename="../qml/pages/SettingsPage.qml" line="859"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="892"/>
         <source>Clear backup database</source>
         <translation>Pulisci database backup</translation>
     </message>
     <message id="settingsPage.account">
-        <location filename="../qml/pages/SettingsPage.qml" line="871"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="904"/>
         <source>Account</source>
         <translation>Account</translation>
     </message>
     <message id="settingsPage.server">
-        <location filename="../qml/pages/SettingsPage.qml" line="876"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="909"/>
         <source>Server</source>
         <translation>Server</translation>
     </message>
     <message id="settingsPage.email">
-        <location filename="../qml/pages/SettingsPage.qml" line="882"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="915"/>
         <source>Email</source>
         <translation>Mail</translation>
     </message>
     <message id="settingsPage.logout">
-        <location filename="../qml/pages/SettingsPage.qml" line="889"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="922"/>
         <source>Logout</source>
         <translation>Esci</translation>
     </message>
     <message id="settingsPage.serverStatistics">
-        <location filename="../qml/pages/SettingsPage.qml" line="972"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1005"/>
         <source>Server Statistics</source>
         <translation>Statistiche server</translation>
     </message>
     <message id="settingsPage.serverStatisticsNotAvailable">
-        <location filename="../qml/pages/SettingsPage.qml" line="980"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1013"/>
         <source>Server statistics are not available at the moment.</source>
         <translation>Le statistiche del server non sono disponibili in questo momento.</translation>
     </message>
     <message id="settingsPage.totalPhotos">
-        <location filename="../qml/pages/SettingsPage.qml" line="990"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1023"/>
         <source>Total photos</source>
         <translation>Foto totali</translation>
     </message>
     <message id="settingsPage.totalPhotosLoading">
-        <location filename="../qml/pages/SettingsPage.qml" line="992"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1025"/>
         <source>Loading...</source>
         <translation>Caricamento...</translation>
     </message>
     <message id="settingsPage.totalVideos">
-        <location filename="../qml/pages/SettingsPage.qml" line="998"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1031"/>
         <source>Total videos</source>
         <translation>Video totali</translation>
     </message>
     <message id="settingsPage.totalVideosLoading">
-        <location filename="../qml/pages/SettingsPage.qml" line="1000"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1033"/>
         <source>Loading...</source>
         <translation>Caricamento...</translation>
     </message>
     <message id="settingsPage.storageUsed">
-        <location filename="../qml/pages/SettingsPage.qml" line="1006"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1039"/>
         <source>Storage used</source>
         <translation>Spazio di archiviazione usato</translation>
     </message>
     <message id="settingsPage.storageUsedLoading">
-        <location filename="../qml/pages/SettingsPage.qml" line="1008"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1041"/>
         <source>Loading...</source>
         <translation>Caricamento...</translation>
     </message>
     <message id="settingsPage.totalAssets">
-        <location filename="../qml/pages/SettingsPage.qml" line="1014"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1047"/>
         <source>Total assets</source>
         <translation>Asset totali</translation>
     </message>
     <message id="settingsPage.totalAssetsLoading">
-        <location filename="../qml/pages/SettingsPage.qml" line="1016"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1049"/>
         <source>Loading...</source>
         <translation>Caricamento...</translation>
     </message>
     <message id="settingsPage.refreshStatistics">
-        <location filename="../qml/pages/SettingsPage.qml" line="1022"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1055"/>
         <source>Refresh statistics</source>
         <translation>Ricarica statistiche</translation>
     </message>
     <message id="settingsPage.aboutServer">
-        <location filename="../qml/pages/SettingsPage.qml" line="1033"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1066"/>
         <source>About Server</source>
         <translation>Info sul server</translation>
     </message>
     <message id="settingsPage.aboutServerNotAvailable">
-        <location filename="../qml/pages/SettingsPage.qml" line="1041"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1074"/>
         <source>Server version info is not available at the moment.</source>
         <translation>Le informazioni sulla versione del server non sono disponibili al momento.</translation>
     </message>
     <message id="settingsPage.serverVersion">
-        <location filename="../qml/pages/SettingsPage.qml" line="1062"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1095"/>
         <source>Server version</source>
         <translation>Versione server</translation>
     </message>
     <message id="settingsPage.serverVersionLoading">
-        <location filename="../qml/pages/SettingsPage.qml" line="1064"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1097"/>
         <source>Loading...</source>
         <translation>Caricamento...</translation>
     </message>
     <message id="settingsPage.aboutApplication">
-        <location filename="../qml/pages/SettingsPage.qml" line="1070"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1103"/>
         <source>About Application</source>
         <translation>Info Applicazione</translation>
     </message>
     <message id="settingsPage.version">
-        <location filename="../qml/pages/SettingsPage.qml" line="1075"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1108"/>
         <source>Version</source>
         <translation>Versione</translation>
     </message>
     <message id="settingsPage.sourceCode">
-        <location filename="../qml/pages/SettingsPage.qml" line="1087"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1120"/>
         <source>Source code</source>
         <translation>Codice sorgente</translation>
     </message>
     <message id="settingsPage.translations">
-        <location filename="../qml/pages/SettingsPage.qml" line="1100"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1133"/>
         <source>Translations</source>
         <translation>Traduzioni</translation>
     </message>
     <message id="settingsPage.viewLogs">
-        <location filename="../qml/pages/SettingsPage.qml" line="1108"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1141"/>
         <source>View application logs</source>
         <translation>Visualizza log applicazione</translation>
     </message>
     <message id="settingsPage.applicationInfo">
-        <location filename="../qml/pages/SettingsPage.qml" line="1135"/>
+        <location filename="../qml/pages/SettingsPage.qml" line="1168"/>
         <source>Harbour Immich - A native Immich client for Sailfish OS</source>
         <translation>Harbour Immich - Un client nativo Immich per Sailfish OS</translation>
     </message>
@@ -2555,22 +2536,23 @@
         <translation>Caricamento %1 file</translation>
     </message>
     <message id="notification.addedToAlbum">
-        <location filename="../qml/pages/TimelinePage.qml" line="500"/>
+        <location filename="../qml/components/TimelineAssetPage.qml" line="434"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="492"/>
         <source>Added asset(s) to album</source>
         <translation>Aggiungi asset all&apos;album</translation>
     </message>
     <message id="notification.createdAlbum">
-        <location filename="../qml/pages/TimelinePage.qml" line="508"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="500"/>
         <source>Created album: %1</source>
         <translation>Album creato: %1</translation>
     </message>
     <message id="notification.stackCreated">
-        <location filename="../qml/pages/TimelinePage.qml" line="513"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="505"/>
         <source>Stack created</source>
         <translation>Pila creata</translation>
     </message>
     <message id="notification.stackDeleted">
-        <location filename="../qml/pages/TimelinePage.qml" line="517"/>
+        <location filename="../qml/pages/TimelinePage.qml" line="509"/>
         <source>Stack removed</source>
         <translation>Pila rimossa</translation>
     </message>
@@ -2767,22 +2749,22 @@
         <translation>Cartelle selezionate</translation>
     </message>
     <message id="stackDetailPage.releaseToClose">
-        <location filename="../qml/pages/StackDetailPage.qml" line="159"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="140"/>
         <source>Release to close</source>
         <translation>Rilascia per chiudere</translation>
     </message>
     <message id="stackDetailPage.dragToClose">
-        <location filename="../qml/pages/StackDetailPage.qml" line="161"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="142"/>
         <source>Drag to close</source>
         <translation>Trascina per chiudere</translation>
     </message>
     <message id="actionBar.unstack">
-        <location filename="../qml/pages/StackDetailPage.qml" line="612"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="457"/>
         <source>Unstack</source>
         <translation type="unfinished"></translation>
     </message>
     <message id="notification.unstacking">
-        <location filename="../qml/pages/StackDetailPage.qml" line="616"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="461"/>
         <source>Unstacking</source>
         <translation>Togli dalla pila</translation>
     </message>
@@ -2826,40 +2808,39 @@
         <translation>Selezione corrente:</translation>
     </message>
     <message id="archivedPage.archived">
-        <location filename="../qml/pages/ArchivedPage.qml" line="81"/>
-        <location filename="../qml/pages/ArchivedPage.qml" line="105"/>
+        <location filename="../qml/pages/ArchivedPage.qml" line="17"/>
         <source>Archived</source>
         <translation>Archiviato</translation>
     </message>
     <message id="archivedPage.asset">
-        <location filename="../qml/pages/ArchivedPage.qml" line="91"/>
-        <location filename="../qml/pages/ArchivedPage.qml" line="112"/>
+        <location filename="../qml/pages/ArchivedPage.qml" line="56"/>
+        <location filename="../qml/pages/ArchivedPage.qml" line="70"/>
         <source>1 asset</source>
         <translation>1 asset</translation>
     </message>
     <message id="archivedPage.assets">
-        <location filename="../qml/pages/ArchivedPage.qml" line="93"/>
-        <location filename="../qml/pages/ArchivedPage.qml" line="112"/>
+        <location filename="../qml/pages/ArchivedPage.qml" line="58"/>
+        <location filename="../qml/pages/ArchivedPage.qml" line="70"/>
         <source>%1 assets</source>
         <translation>%1 asset</translation>
     </message>
     <message id="archivedPage.loading">
-        <location filename="../qml/pages/ArchivedPage.qml" line="170"/>
+        <location filename="../qml/pages/ArchivedPage.qml" line="19"/>
         <source>Loading archived assets...</source>
         <translation>Caricamento asset archiviati...</translation>
     </message>
     <message id="archivedPage.noAssets">
-        <location filename="../qml/pages/ArchivedPage.qml" line="185"/>
+        <location filename="../qml/pages/ArchivedPage.qml" line="21"/>
         <source>No archived assets</source>
         <translation>Nessun asset archiviato</translation>
     </message>
     <message id="archivedPage.noAssetsInfo">
-        <location filename="../qml/pages/ArchivedPage.qml" line="187"/>
+        <location filename="../qml/pages/ArchivedPage.qml" line="23"/>
         <source>Archive photos and videos to hide them from your view</source>
         <translation>Archivia foto e video per nasconderli dalla tua vista</translation>
     </message>
     <message id="notification.removedFromArchive">
-        <location filename="../qml/pages/ArchivedPage.qml" line="280"/>
+        <location filename="../qml/pages/ArchivedPage.qml" line="28"/>
         <source>Removed from archive</source>
         <translation>Rimosso dagli archivi</translation>
     </message>
@@ -2932,167 +2913,164 @@
         <translation>Compagni</translation>
     </message>
     <message id="pullDownMenu.restoreAll">
-        <location filename="../qml/pages/TrashPage.qml" line="56"/>
+        <location filename="../qml/pages/TrashPage.qml" line="44"/>
         <source>Restore all</source>
         <translation>Ripristina tutto</translation>
     </message>
     <message id="notification.restoringAll">
-        <location filename="../qml/pages/TrashPage.qml" line="61"/>
+        <location filename="../qml/pages/TrashPage.qml" line="49"/>
         <source>Restoring all items from trash</source>
         <translation>Ripristina tutti gli oggetti dal cestino</translation>
     </message>
     <message id="pullDownMenu.emptyTrash">
-        <location filename="../qml/pages/TrashPage.qml" line="69"/>
+        <location filename="../qml/pages/TrashPage.qml" line="57"/>
         <source>Empty trash</source>
         <translation>Svuota cestino</translation>
     </message>
     <message id="notification.emptyingTrash">
-        <location filename="../qml/pages/TrashPage.qml" line="74"/>
+        <location filename="../qml/pages/TrashPage.qml" line="62"/>
         <source>Permanently deleting all trashed items</source>
         <translation>Elimina definitivamente tutti gli oggetti nel cestino</translation>
     </message>
     <message id="trashPage.trash">
-        <location filename="../qml/pages/TrashPage.qml" line="87"/>
+        <location filename="../qml/pages/TrashPage.qml" line="23"/>
         <source>Trash</source>
         <translation>Cestino</translation>
     </message>
     <message id="trashPage.autoDeleteInfo">
-        <location filename="../qml/pages/TrashPage.qml" line="121"/>
+        <location filename="../qml/pages/TrashPage.qml" line="104"/>
         <source>Trashed items will be permanently deleted after 30 days</source>
         <translation>Gli oggetti nel cestino verranno eliminati automaticamente dopo 30 giorni</translation>
     </message>
     <message id="trashPage.loading">
-        <location filename="../qml/pages/TrashPage.qml" line="184"/>
+        <location filename="../qml/pages/TrashPage.qml" line="25"/>
         <source>Loading trashed assets...</source>
         <translation>Caricamento asset eliminati...</translation>
     </message>
     <message id="trashPage.noAssets">
-        <location filename="../qml/pages/TrashPage.qml" line="193"/>
+        <location filename="../qml/pages/TrashPage.qml" line="27"/>
         <source>Trash is empty</source>
         <translation>Il cestino è vuoto</translation>
     </message>
     <message id="trashPage.noAssetsInfo">
-        <location filename="../qml/pages/TrashPage.qml" line="195"/>
+        <location filename="../qml/pages/TrashPage.qml" line="29"/>
         <source>Trashed photos and videos will show up here</source>
         <translation>Foto e video cestinati appariranno qui</translation>
     </message>
     <message id="notification.restored">
-        <location filename="../qml/pages/TrashPage.qml" line="254"/>
+        <location filename="../qml/pages/TrashPage.qml" line="126"/>
         <source>Restored from trash</source>
         <translation>Ripristinato dal cestino</translation>
     </message>
     <message id="notification.emptied">
-        <location filename="../qml/pages/TrashPage.qml" line="259"/>
+        <location filename="../qml/pages/TrashPage.qml" line="131"/>
         <source>Trash emptied</source>
         <translation>Cestino svuotato</translation>
     </message>
     <message id="notification.allRestored">
-        <location filename="../qml/pages/TrashPage.qml" line="263"/>
+        <location filename="../qml/pages/TrashPage.qml" line="135"/>
         <source>All items restored</source>
         <translation>Tutti gli oggetti ripristinati</translation>
     </message>
     <message id="favoritesPage.favorites">
-        <location filename="../qml/pages/FavoritesPage.qml" line="77"/>
-        <location filename="../qml/pages/FavoritesPage.qml" line="101"/>
+        <location filename="../qml/pages/FavoritesPage.qml" line="15"/>
         <source>Favorites</source>
         <translation>Preferiti</translation>
     </message>
     <message id="favoritesPage.asset">
-        <location filename="../qml/pages/FavoritesPage.qml" line="87"/>
-        <location filename="../qml/pages/FavoritesPage.qml" line="108"/>
+        <location filename="../qml/pages/FavoritesPage.qml" line="56"/>
+        <location filename="../qml/pages/FavoritesPage.qml" line="70"/>
         <source>1 asset</source>
         <translation>1 asset</translation>
     </message>
     <message id="favoritesPage.assets">
-        <location filename="../qml/pages/FavoritesPage.qml" line="89"/>
-        <location filename="../qml/pages/FavoritesPage.qml" line="108"/>
+        <location filename="../qml/pages/FavoritesPage.qml" line="58"/>
+        <location filename="../qml/pages/FavoritesPage.qml" line="70"/>
         <source>%1 assets</source>
         <translation>%1 asset</translation>
     </message>
     <message id="favoritesPage.loading">
-        <location filename="../qml/pages/FavoritesPage.qml" line="162"/>
+        <location filename="../qml/pages/FavoritesPage.qml" line="17"/>
         <source>Loading favorites...</source>
         <translation>Caricamento preferiti...</translation>
     </message>
     <message id="favoritesPage.noAssets">
-        <location filename="../qml/pages/FavoritesPage.qml" line="177"/>
+        <location filename="../qml/pages/FavoritesPage.qml" line="19"/>
         <source>No favorite assets</source>
         <translation>Nessun asset preferito</translation>
     </message>
     <message id="favoritesPage.noAssetsInfo">
-        <location filename="../qml/pages/FavoritesPage.qml" line="179"/>
+        <location filename="../qml/pages/FavoritesPage.qml" line="21"/>
         <source>Add favorites to quickly find your best pictures and videos</source>
         <translation>Aggiungi dei preferiti per cercare velocemente le tue foto ed i tuoi video migliori</translation>
     </message>
     <message id="lockedFolderPage.confirmPin">
-        <location filename="../qml/pages/LockedFolderPage.qml" line="50"/>
+        <location filename="../qml/pages/LockedFolderPage.qml" line="46"/>
         <source>Re-enter your 6-digit PIN to confirm</source>
         <translation>Inserisci nuovamente il tuo PIN a sei cifre per confermare</translation>
     </message>
     <message id="lockedFolderPage.createNewPin">
-        <location filename="../qml/pages/LockedFolderPage.qml" line="53"/>
+        <location filename="../qml/pages/LockedFolderPage.qml" line="49"/>
         <source>Create a 6-digit PIN for your locked folder</source>
         <translation>Crea un PIN a 6 cifre per la tua cartella protetta</translation>
     </message>
     <message id="lockedFolderPage.enterPin">
-        <location filename="../qml/pages/LockedFolderPage.qml" line="56"/>
+        <location filename="../qml/pages/LockedFolderPage.qml" line="52"/>
         <source>Enter your 6-digit PIN to access the locked folder</source>
         <translation>Inserisci il tuo PIN a 6 cifre per accedere alla cartella protetta</translation>
     </message>
     <message id="lockedFolderPage.lockedFolder">
-        <location filename="../qml/pages/LockedFolderPage.qml" line="72"/>
-        <location filename="../qml/pages/LockedFolderPage.qml" line="197"/>
-        <location filename="../qml/pages/LockedFolderPage.qml" line="221"/>
+        <location filename="../qml/pages/LockedFolderPage.qml" line="32"/>
         <source>Locked Folder</source>
         <translation>Cartella protetta</translation>
     </message>
     <message id="notification.pinMismatch">
-        <location filename="../qml/pages/LockedFolderPage.qml" line="136"/>
+        <location filename="../qml/pages/LockedFolderPage.qml" line="179"/>
         <location filename="../qml/pages/PinCodePage.qml" line="81"/>
         <location filename="../qml/pages/PinCodePage.qml" line="100"/>
         <source>PINs to do not match, try again</source>
         <translation>I PIN non combaciano, prova di nuovo</translation>
     </message>
     <message id="lockedFolderPage.asset">
-        <location filename="../qml/pages/LockedFolderPage.qml" line="207"/>
-        <location filename="../qml/pages/LockedFolderPage.qml" line="228"/>
+        <location filename="../qml/pages/LockedFolderPage.qml" line="79"/>
+        <location filename="../qml/pages/LockedFolderPage.qml" line="96"/>
         <source>1 asset</source>
         <translation>1 asset</translation>
     </message>
     <message id="lockedFolderPage.assets">
-        <location filename="../qml/pages/LockedFolderPage.qml" line="209"/>
-        <location filename="../qml/pages/LockedFolderPage.qml" line="228"/>
+        <location filename="../qml/pages/LockedFolderPage.qml" line="81"/>
+        <location filename="../qml/pages/LockedFolderPage.qml" line="96"/>
         <source>%1 assets</source>
         <translation>%1 asset</translation>
     </message>
     <message id="lockedFolderPage.loading">
-        <location filename="../qml/pages/LockedFolderPage.qml" line="288"/>
+        <location filename="../qml/pages/LockedFolderPage.qml" line="34"/>
         <source>Loading locked folder assets...</source>
         <translation>Caricamento asset cartella protetta...</translation>
     </message>
     <message id="lockedFolderPage.noAssets">
-        <location filename="../qml/pages/LockedFolderPage.qml" line="303"/>
+        <location filename="../qml/pages/LockedFolderPage.qml" line="36"/>
         <source>Locked folder is empty</source>
         <translation>La cartella protetta è vuota</translation>
     </message>
     <message id="lockedFolderPage.noAssetsInfo">
-        <location filename="../qml/pages/LockedFolderPage.qml" line="305"/>
+        <location filename="../qml/pages/LockedFolderPage.qml" line="38"/>
         <source>Photos and videos in the locked folder are hidden and won&apos;t show up as you browse or search your library</source>
         <translation>Foto e video nella cartella protetta sono nascosti e non verranno mostrati se sfogli o cerchi nella tua libreria</translation>
     </message>
     <message id="notification.invalidPin">
-        <location filename="../qml/pages/LockedFolderPage.qml" line="400"/>
+        <location filename="../qml/pages/LockedFolderPage.qml" line="211"/>
         <source>Invalid PIN</source>
         <translation>PIN invalido</translation>
     </message>
     <message id="notification.pinCreated">
-        <location filename="../qml/pages/LockedFolderPage.qml" line="411"/>
+        <location filename="../qml/pages/LockedFolderPage.qml" line="222"/>
         <location filename="../qml/pages/PinCodePage.qml" line="279"/>
         <source>PIN created successfully</source>
         <translation>PIN creato con successo</translation>
     </message>
     <message id="notification.removedFromLockedFolder">
-        <location filename="../qml/pages/LockedFolderPage.qml" line="424"/>
+        <location filename="../qml/pages/LockedFolderPage.qml" line="235"/>
         <source>Removed from locked folder</source>
         <translation>Rimosso dalla cartella protetta</translation>
     </message>
@@ -3122,24 +3100,24 @@
         <translation>Nessun oggetto in questa cartella</translation>
     </message>
     <message id="placeDetailPage.asset">
-        <location filename="../qml/pages/PlaceDetailPage.qml" line="188"/>
-        <location filename="../qml/pages/PlaceDetailPage.qml" line="226"/>
+        <location filename="../qml/pages/PlaceDetailPage.qml" line="93"/>
+        <location filename="../qml/pages/PlaceDetailPage.qml" line="126"/>
         <source>1 asset</source>
         <translation>1 asset</translation>
     </message>
     <message id="placeDetailPage.assets">
-        <location filename="../qml/pages/PlaceDetailPage.qml" line="190"/>
-        <location filename="../qml/pages/PlaceDetailPage.qml" line="226"/>
+        <location filename="../qml/pages/PlaceDetailPage.qml" line="95"/>
+        <location filename="../qml/pages/PlaceDetailPage.qml" line="126"/>
         <source>%1 assets</source>
         <translation>%1 asset</translation>
     </message>
     <message id="placeDetailPage.loading">
-        <location filename="../qml/pages/PlaceDetailPage.qml" line="312"/>
+        <location filename="../qml/pages/PlaceDetailPage.qml" line="30"/>
         <source>Loading assets...</source>
         <translation>Caricamento asset...</translation>
     </message>
     <message id="placeDetailPage.noAssets">
-        <location filename="../qml/pages/PlaceDetailPage.qml" line="327"/>
+        <location filename="../qml/pages/PlaceDetailPage.qml" line="32"/>
         <source>No assets</source>
         <translation>Nessun asset</translation>
     </message>
@@ -3225,7 +3203,7 @@
     </message>
     <message id="peoplePage.manageAccess">
         <location filename="../qml/pages/PeoplePage.qml" line="211"/>
-        <location filename="../qml/pages/PersonDetailPage.qml" line="67"/>
+        <location filename="../qml/pages/PersonDetailPage.qml" line="43"/>
         <source>Manage access</source>
         <translation>Gestisci accesso</translation>
     </message>
@@ -3296,57 +3274,56 @@
         <translation>Solo io</translation>
     </message>
     <message id="pullDownMenu.editPerson">
-        <location filename="../qml/pages/PersonDetailPage.qml" line="78"/>
+        <location filename="../qml/pages/PersonDetailPage.qml" line="54"/>
         <source>Edit person</source>
         <translation>Modifica persona</translation>
     </message>
     <message id="personDetailPage.unknown">
-        <location filename="../qml/pages/PersonDetailPage.qml" line="148"/>
-        <location filename="../qml/pages/PersonDetailPage.qml" line="202"/>
+        <location filename="../qml/pages/PersonDetailPage.qml" line="22"/>
         <source>Unknown</source>
         <translation>Sconosciuto</translation>
     </message>
     <message id="personDetailPage.sharedWith">
-        <location filename="../qml/pages/PersonDetailPage.qml" line="166"/>
-        <location filename="../qml/pages/PersonDetailPage.qml" line="218"/>
+        <location filename="../qml/pages/PersonDetailPage.qml" line="134"/>
+        <location filename="../qml/pages/PersonDetailPage.qml" line="182"/>
         <source>Shared with %1</source>
         <translation>Condiviso con %1</translation>
     </message>
     <message id="personDetailPage.sharedBy">
-        <location filename="../qml/pages/PersonDetailPage.qml" line="175"/>
-        <location filename="../qml/pages/PersonDetailPage.qml" line="227"/>
+        <location filename="../qml/pages/PersonDetailPage.qml" line="143"/>
+        <location filename="../qml/pages/PersonDetailPage.qml" line="191"/>
         <source>Shared by %1</source>
         <translation>Condiviso da %1</translation>
     </message>
     <message id="personDetailPage.asset">
-        <location filename="../qml/pages/PersonDetailPage.qml" line="186"/>
-        <location filename="../qml/pages/PersonDetailPage.qml" line="236"/>
+        <location filename="../qml/pages/PersonDetailPage.qml" line="154"/>
+        <location filename="../qml/pages/PersonDetailPage.qml" line="200"/>
         <source>1 asset</source>
         <translation>1 asset</translation>
     </message>
     <message id="personDetailPage.assets">
-        <location filename="../qml/pages/PersonDetailPage.qml" line="188"/>
-        <location filename="../qml/pages/PersonDetailPage.qml" line="236"/>
+        <location filename="../qml/pages/PersonDetailPage.qml" line="156"/>
+        <location filename="../qml/pages/PersonDetailPage.qml" line="200"/>
         <source>%1 assets</source>
         <translation>%1 asset</translation>
     </message>
     <message id="personDetailPage.loading">
-        <location filename="../qml/pages/PersonDetailPage.qml" line="294"/>
+        <location filename="../qml/pages/PersonDetailPage.qml" line="24"/>
         <source>Loading assets...</source>
         <translation>Caricamento asset...</translation>
     </message>
     <message id="personDetailPage.noAssets">
-        <location filename="../qml/pages/PersonDetailPage.qml" line="309"/>
+        <location filename="../qml/pages/PersonDetailPage.qml" line="26"/>
         <source>No assets</source>
         <translation>Nessun asset</translation>
     </message>
     <message id="personDetailPage.sharedEmptyHint">
-        <location filename="../qml/pages/PersonDetailPage.qml" line="311"/>
+        <location filename="../qml/pages/PersonDetailPage.qml" line="28"/>
         <source>Only photos from partners and shared albums are shown</source>
         <translation>Saranno mostrate solo foto da partner e album condivisi</translation>
     </message>
     <message id="notification.personUpdated">
-        <location filename="../qml/pages/PersonDetailPage.qml" line="417"/>
+        <location filename="../qml/pages/PersonDetailPage.qml" line="234"/>
         <source>Person updated</source>
         <translation>Persona aggiornata</translation>
     </message>
@@ -3377,42 +3354,48 @@
         <translation>Preferiti</translation>
     </message>
     <message id="pullDownMenu.hideFromTimeline">
-        <location filename="../qml/pages/PartnerAssetsPage.qml" line="58"/>
+        <location filename="../qml/pages/PartnerAssetsPage.qml" line="44"/>
         <source>Hide from timeline</source>
         <translation>Nascondi dalla linea temporale</translation>
     </message>
     <message id="pullDownMenu.showOnTimeline">
-        <location filename="../qml/pages/PartnerAssetsPage.qml" line="60"/>
+        <location filename="../qml/pages/PartnerAssetsPage.qml" line="46"/>
         <source>Show in timeline</source>
         <translation>Mostra nella linea temporale</translation>
     </message>
     <message id="partnerAssetsPage.title">
-        <location filename="../qml/pages/PartnerAssetsPage.qml" line="93"/>
-        <location filename="../qml/pages/PartnerAssetsPage.qml" line="117"/>
+        <location filename="../qml/pages/PartnerAssetsPage.qml" line="21"/>
         <source>%1&apos;s assets</source>
         <translation>%1&apos;s asset</translation>
     </message>
+    <message id="partnerAssetsPage.noAssetsInfo">
+        <location filename="../qml/pages/PartnerAssetsPage.qml" line="27"/>
+        <source>Your sharing partner hasn&apos;t shared any assets yet</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message id="partnerAssetsPage.asset">
-        <location filename="../qml/pages/PartnerAssetsPage.qml" line="103"/>
-        <location filename="../qml/pages/PartnerAssetsPage.qml" line="124"/>
+        <location filename="../qml/pages/PartnerAssetsPage.qml" line="79"/>
+        <location filename="../qml/pages/PartnerAssetsPage.qml" line="93"/>
         <source>1 asset</source>
         <translation>1 asset</translation>
     </message>
     <message id="partnerAssetsPage.assets">
-        <location filename="../qml/pages/PartnerAssetsPage.qml" line="105"/>
-        <location filename="../qml/pages/PartnerAssetsPage.qml" line="124"/>
+        <location filename="../qml/pages/PartnerAssetsPage.qml" line="81"/>
+        <location filename="../qml/pages/PartnerAssetsPage.qml" line="93"/>
         <source>%1 assets</source>
         <translation>%1 asset</translation>
     </message>
     <message id="partnerAssetsPage.loading">
-        <location filename="../qml/pages/PartnerAssetsPage.qml" line="180"/>
-        <source>Loading assets...</source>
-        <translation>Caricamento asset...</translation>
+        <location filename="../qml/pages/PartnerAssetsPage.qml" line="23"/>
+        <source>Loading partner assets...</source>
+        <oldsource>Loading assets...</oldsource>
+        <translation type="unfinished">Caricamento asset...</translation>
     </message>
     <message id="partnerAssetsPage.noAssets">
-        <location filename="../qml/pages/PartnerAssetsPage.qml" line="194"/>
-        <source>No assets</source>
-        <translation>Nessun asset</translation>
+        <location filename="../qml/pages/PartnerAssetsPage.qml" line="25"/>
+        <source>No shared assets</source>
+        <oldsource>No assets</oldsource>
+        <translation type="unfinished">Nessun asset</translation>
     </message>
     <message id="pullDownMenu.addPartner">
         <location filename="../qml/pages/PartnersPage.qml" line="33"/>
@@ -3715,47 +3698,47 @@
         <translation>I destinatari possono caricare album/asset a questa condivisione</translation>
     </message>
     <message id="albumShareDetailPage.title">
-        <location filename="../qml/pages/AlbumShareDetailPage.qml" line="30"/>
+        <location filename="../qml/pages/AlbumShareDetailPage.qml" line="46"/>
         <source>Individual share</source>
         <oldsource>Album</oldsource>
         <translation>Condivisione individuale</translation>
     </message>
     <message id="albumShareDetailPage.asset">
-        <location filename="../qml/pages/AlbumShareDetailPage.qml" line="124"/>
-        <location filename="../qml/pages/AlbumShareDetailPage.qml" line="172"/>
+        <location filename="../qml/pages/AlbumShareDetailPage.qml" line="91"/>
+        <location filename="../qml/pages/AlbumShareDetailPage.qml" line="135"/>
         <source>1 asset</source>
         <translation>1 asset</translation>
     </message>
     <message id="albumShareDetailPage.assets">
-        <location filename="../qml/pages/AlbumShareDetailPage.qml" line="126"/>
-        <location filename="../qml/pages/AlbumShareDetailPage.qml" line="172"/>
+        <location filename="../qml/pages/AlbumShareDetailPage.qml" line="93"/>
+        <location filename="../qml/pages/AlbumShareDetailPage.qml" line="135"/>
         <source>%1 assets</source>
         <translation>%1 asset</translation>
     </message>
     <message id="albumShareDetailPage.noAssets">
-        <location filename="../qml/pages/AlbumShareDetailPage.qml" line="257"/>
+        <location filename="../qml/pages/AlbumShareDetailPage.qml" line="36"/>
         <source>No assets in this share</source>
         <translation>Nessun asset in questa condivisione</translation>
     </message>
     <message id="individualShareDetailPage.title">
-        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="110"/>
+        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="45"/>
         <source>Individual share</source>
         <translation>Condivisione individuale</translation>
     </message>
     <message id="individualShareDetailPage.asset">
-        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="201"/>
-        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="259"/>
+        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="110"/>
+        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="164"/>
         <source>1 asset</source>
         <translation>1 asset</translation>
     </message>
     <message id="individualShareDetailPage.assets">
-        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="203"/>
-        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="259"/>
+        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="112"/>
+        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="164"/>
         <source>%1 assets</source>
         <translation>%1 asset</translation>
     </message>
     <message id="individualShareDetailPage.noAssets">
-        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="356"/>
+        <location filename="../qml/pages/IndividualShareDetailPage.qml" line="33"/>
         <source>No assets in this share</source>
         <translation>Nessun asset in questa condivisione</translation>
     </message>
@@ -3975,13 +3958,13 @@
         <translation>Nessun ricordo trovato</translation>
     </message>
     <message id="deviceAssetDetailPage.failed">
-        <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="178"/>
+        <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="99"/>
         <source>Failed to load image</source>
         <translation>Caricamento immagine fallito</translation>
     </message>
     <message id="notification.uploadingFile">
-        <location filename="../qml/pages/AssetDetailPage.qml" line="542"/>
-        <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="344"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="543"/>
+        <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="148"/>
         <location filename="../qml/pages/DeviceFolderPage.qml" line="42"/>
         <location filename="../qml/pages/TimelinePage.qml" line="402"/>
         <source>Uploading file</source>
@@ -3989,26 +3972,26 @@
         <translation>Caricamento file</translation>
     </message>
     <message id="notification.deletingFile">
-        <location filename="../qml/pages/AssetDetailPage.qml" line="556"/>
-        <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="357"/>
-        <location filename="../qml/pages/DeviceFolderPage.qml" line="339"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="557"/>
+        <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="161"/>
+        <location filename="../qml/pages/DeviceFolderPage.qml" line="340"/>
         <source>Deleting file from device</source>
         <translation>Eliminazione file dal dispositivo</translation>
     </message>
     <message id="notification.uploadedFile">
-        <location filename="../qml/pages/AssetDetailPage.qml" line="648"/>
-        <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="390"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="649"/>
+        <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="186"/>
         <source>Uploaded</source>
         <translation>Caricato</translation>
     </message>
     <message id="notification.uploadFileFailed">
-        <location filename="../qml/pages/AssetDetailPage.qml" line="654"/>
-        <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="396"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="655"/>
+        <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="192"/>
         <source>Upload failed</source>
         <translation>Caricamento fallito</translation>
     </message>
     <message id="deviceAssetDetailPage.backedUp">
-        <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="293"/>
+        <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="129"/>
         <source>Backed up</source>
         <translation>Salvato</translation>
     </message>
@@ -4074,44 +4057,44 @@
         <translation>Mostra più nuovo prima</translation>
     </message>
     <message id="deviceFolderPage.asset">
-        <location filename="../qml/pages/DeviceFolderPage.qml" line="129"/>
-        <location filename="../qml/pages/DeviceFolderPage.qml" line="142"/>
+        <location filename="../qml/pages/DeviceFolderPage.qml" line="130"/>
+        <location filename="../qml/pages/DeviceFolderPage.qml" line="143"/>
         <source>1 asset</source>
         <translation>1 asset</translation>
     </message>
     <message id="deviceFolderPage.assets">
-        <location filename="../qml/pages/DeviceFolderPage.qml" line="131"/>
-        <location filename="../qml/pages/DeviceFolderPage.qml" line="142"/>
+        <location filename="../qml/pages/DeviceFolderPage.qml" line="132"/>
+        <location filename="../qml/pages/DeviceFolderPage.qml" line="143"/>
         <source>%1 assets</source>
         <translation>%1 asset</translation>
     </message>
     <message id="deviceFolderPage.checking">
-        <location filename="../qml/pages/DeviceFolderPage.qml" line="309"/>
+        <location filename="../qml/pages/DeviceFolderPage.qml" line="310"/>
         <source>Checking against server...</source>
         <translation>Controllo in relazione al server...</translation>
     </message>
     <message id="deviceFolderPage.empty">
-        <location filename="../qml/pages/DeviceFolderPage.qml" line="317"/>
+        <location filename="../qml/pages/DeviceFolderPage.qml" line="318"/>
         <source>No media files in this folder</source>
         <translation>Nessun file media in questa cartella</translation>
     </message>
     <message id="notification.deletingFiles">
-        <location filename="../qml/pages/DeviceFolderPage.qml" line="341"/>
+        <location filename="../qml/pages/DeviceFolderPage.qml" line="342"/>
         <source>Deleting %1 files from device</source>
         <translation>Eliminazione %1 file dal dispositivo</translation>
     </message>
     <message id="notification.removedFile">
-        <location filename="../qml/pages/DeviceFolderPage.qml" line="377"/>
+        <location filename="../qml/pages/DeviceFolderPage.qml" line="378"/>
         <source>Removed file from device</source>
         <translation>File eliminato dal dispositivo</translation>
     </message>
     <message id="notification.removedFiles">
-        <location filename="../qml/pages/DeviceFolderPage.qml" line="379"/>
+        <location filename="../qml/pages/DeviceFolderPage.qml" line="380"/>
         <source>Removed %1 files from device</source>
         <translation>%1 eliminato(i) dal dispositivo</translation>
     </message>
     <message id="notification.checkFailed">
-        <location filename="../qml/pages/DeviceFolderPage.qml" line="372"/>
+        <location filename="../qml/pages/DeviceFolderPage.qml" line="373"/>
         <source>Server check failed</source>
         <translation>Controllo server fallito</translation>
     </message>
@@ -4193,62 +4176,62 @@
         <translation>Ricondiviso</translation>
     </message>
     <message id="pullDownMenu.addCustomFolder">
-        <location filename="../qml/pages/OnThisDevicePage.qml" line="73"/>
+        <location filename="../qml/pages/OnThisDevicePage.qml" line="79"/>
         <source>Add custom folder</source>
         <translation>Aggiungi cartella personalizzata</translation>
     </message>
     <message id="onThisDevicePage.title">
-        <location filename="../qml/pages/OnThisDevicePage.qml" line="88"/>
+        <location filename="../qml/pages/OnThisDevicePage.qml" line="94"/>
         <source>On This Device</source>
         <translation>Su questo dispositivo</translation>
     </message>
     <message id="notification.removeCustomFolder">
-        <location filename="../qml/pages/OnThisDevicePage.qml" line="120"/>
+        <location filename="../qml/pages/OnThisDevicePage.qml" line="126"/>
         <source>Removing folder</source>
         <translation>Rimuovi cartella</translation>
     </message>
     <message id="onThisDevicePage.asset">
-        <location filename="../qml/pages/OnThisDevicePage.qml" line="162"/>
+        <location filename="../qml/pages/OnThisDevicePage.qml" line="168"/>
         <source>1 asset</source>
         <translation>1 asset</translation>
     </message>
     <message id="onThisDevicePage.assets">
-        <location filename="../qml/pages/OnThisDevicePage.qml" line="164"/>
+        <location filename="../qml/pages/OnThisDevicePage.qml" line="170"/>
         <source>%1 assets</source>
         <translation>%1 asset</translation>
     </message>
     <message id="onThisDevicePage.removeCustomFolder">
-        <location filename="../qml/pages/OnThisDevicePage.qml" line="179"/>
+        <location filename="../qml/pages/OnThisDevicePage.qml" line="185"/>
         <source>Remove folder</source>
         <translation>Rimuovi cartella</translation>
     </message>
     <message id="onThisDevicePage.noFolders">
-        <location filename="../qml/pages/OnThisDevicePage.qml" line="202"/>
+        <location filename="../qml/pages/OnThisDevicePage.qml" line="209"/>
         <source>No folders</source>
         <translation>Nessuna cartella</translation>
     </message>
     <message id="onThisDevicePage.noFoldersHint">
-        <location filename="../qml/pages/OnThisDevicePage.qml" line="204"/>
+        <location filename="../qml/pages/OnThisDevicePage.qml" line="211"/>
         <source>Pull down to add a custom folder</source>
         <translation>Trascina in basso per aggiungere una cartella personalizzata</translation>
     </message>
     <message id="onThisDevicePage.addFolderAccept">
-        <location filename="../qml/pages/OnThisDevicePage.qml" line="219"/>
+        <location filename="../qml/pages/OnThisDevicePage.qml" line="226"/>
         <source>Add Folder</source>
         <translation>Aggiungi cartella</translation>
     </message>
     <message id="onThisDevicePage.folderPathPlaceholder">
-        <location filename="../qml/pages/OnThisDevicePage.qml" line="225"/>
+        <location filename="../qml/pages/OnThisDevicePage.qml" line="232"/>
         <source>Enter folder path</source>
         <translation>Inserisci percorso cartella</translation>
     </message>
     <message id="onThisDevicePage.folderPath">
-        <location filename="../qml/pages/OnThisDevicePage.qml" line="227"/>
+        <location filename="../qml/pages/OnThisDevicePage.qml" line="234"/>
         <source>Folder path</source>
         <translation>Percorso cartella</translation>
     </message>
     <message id="onThisDevicePage.addFolderDescription">
-        <location filename="../qml/pages/OnThisDevicePage.qml" line="240"/>
+        <location filename="../qml/pages/OnThisDevicePage.qml" line="247"/>
         <source>Enter the full path to a folder on your device. The folder must exist.</source>
         <translation>Inserisci il percorso completo ad una cartella sul tuo dispositivo. La cartella deve esistere.</translation>
     </message>
@@ -4545,24 +4528,24 @@
     </message>
     <message id="actionBar.unfavorite">
         <location filename="../qml/components/SelectionActionBar.qml" line="52"/>
-        <location filename="../qml/pages/AssetDetailPage.qml" line="436"/>
-        <location filename="../qml/pages/MemoryDetailPage.qml" line="553"/>
-        <location filename="../qml/pages/StackDetailPage.qml" line="514"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="437"/>
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="534"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="359"/>
         <source>Unfavorite</source>
         <translation type="unfinished"></translation>
     </message>
     <message id="actionBar.favorite">
         <location filename="../qml/components/SelectionActionBar.qml" line="55"/>
-        <location filename="../qml/pages/AssetDetailPage.qml" line="438"/>
-        <location filename="../qml/pages/MemoryDetailPage.qml" line="555"/>
-        <location filename="../qml/pages/StackDetailPage.qml" line="516"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="439"/>
+        <location filename="../qml/pages/MemoryDetailPage.qml" line="536"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="361"/>
         <source>Favorite</source>
         <translation type="unfinished">Preferito</translation>
     </message>
     <message id="actionBar.share">
         <location filename="../qml/components/SelectionActionBar.qml" line="58"/>
-        <location filename="../qml/pages/AssetDetailPage.qml" line="464"/>
-        <location filename="../qml/pages/StackDetailPage.qml" line="545"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="465"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="390"/>
         <source>Share</source>
         <translation type="unfinished">Condividi</translation>
     </message>
@@ -4603,15 +4586,15 @@
     </message>
     <message id="actionBar.download">
         <location filename="../qml/components/SelectionActionBar.qml" line="82"/>
-        <location filename="../qml/pages/AssetDetailPage.qml" line="450"/>
-        <location filename="../qml/pages/StackDetailPage.qml" line="528"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="451"/>
+        <location filename="../qml/pages/StackDetailPage.qml" line="373"/>
         <source>Download</source>
         <translation type="unfinished">Scarica</translation>
     </message>
     <message id="actionBar.delete">
         <location filename="../qml/components/SelectionActionBar.qml" line="85"/>
-        <location filename="../qml/pages/AssetDetailPage.qml" line="550"/>
-        <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="352"/>
+        <location filename="../qml/pages/AssetDetailPage.qml" line="551"/>
+        <location filename="../qml/pages/DeviceAssetDetailPage.qml" line="156"/>
         <source>Delete</source>
         <translation type="unfinished">Elimina</translation>
     </message>
@@ -4628,6 +4611,26 @@
     <message id="actionBar.more">
         <location filename="../qml/components/SelectionActionBar.qml" line="153"/>
         <source>More</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="backupNotifier.backupFinished">
+        <location filename="../src/backupnotifier.cpp" line="27"/>
+        <source>Backup finished</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="backupNotifier.backupFinishedBody">
+        <location filename="../src/backupnotifier.cpp" line="29"/>
+        <source>%1 uploaded, %2 failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="backupNotifier.authRequired">
+        <location filename="../src/backupnotifier.cpp" line="39"/>
+        <source>Backup paused</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message id="backupNotifier.authRequiredBody">
+        <location filename="../src/backupnotifier.cpp" line="41"/>
+        <source>Sign in to Immich to resume background backup</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
