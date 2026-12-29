@@ -327,7 +327,7 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: Theme.paddingMedium
+            anchors.bottomMargin: Theme.paddingSmall
             spacing: Theme.paddingSmall
 
             // Time row

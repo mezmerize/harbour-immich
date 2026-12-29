@@ -43,10 +43,16 @@ Page {
 
     signal refreshCounts()
 
+    property string pendingRefreshPath: ""
+
     Component.onCompleted: backupManager.ensureMediaTypesFetched()
 
     onStatusChanged: {
-        if (status === PageStatus.Active) refreshCounts()
+        if (status === PageStatus.Active && pendingRefreshPath !== "") {
+            var path = pendingRefreshPath
+            pendingRefreshPath = ""
+            backupManager.requestMediaCount(path)
+        }
     }
 
     Connections {
@@ -183,6 +189,7 @@ Page {
             }
 
             onClicked: {
+                page.pendingRefreshPath = listItem.folderPath
                 var deviceFolderPage = pageStack.push(Qt.resolvedUrl("DeviceFolderPage.qml"), {
                     folderPath: listItem.folderPath,
                     displayName: listItem.folder ? listItem.folder.name : ""

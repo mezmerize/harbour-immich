@@ -27,6 +27,7 @@ Page {
     property string currentThumbhash: assetInfo && assetInfo.thumbhash ? assetInfo.thumbhash : thumbhash
     property int pendingNavigationIndex: -1
     property bool isLockedAsset: false
+    property bool isTrashedAsset: false
     property bool isOwnedByOther: assetInfo ? (assetInfo.ownerId !== undefined && assetInfo.ownerId !== authManager.userId) : false
     property bool partnerShowInTimeline: false
     property string livePhotoVideoId: ""
@@ -505,7 +506,7 @@ Page {
                     color: Theme.lightPrimaryColor
                     //% "Timeline"
                     text: qsTrId("actionBar.timeline")
-                    visible: ((!isLockedAsset && !isOwnedByOther) || (isOwnedByOther && partnerShowInTimeline)) && !page.isLocal
+                    visible: ((!isLockedAsset && !isTrashedAsset && !isOwnedByOther) || (isOwnedByOther && partnerShowInTimeline)) && !page.isLocal
                     onClicked: {
                         pageStack.pop(pageStack.find(function(p) {
                             return p.objectName === "timelinePage"
