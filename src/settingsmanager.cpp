@@ -533,6 +533,19 @@ void SettingsManager::setActionBarLabels(const QString &mode)
     }
 }
 
+QString SettingsManager::albumHeroMode() const
+{
+    return m_settings.value("album/heroMode", "rotation").toString();
+}
+
+void SettingsManager::setAlbumHeroMode(const QString &mode)
+{
+    if (albumHeroMode() != mode) {
+        m_settings.setValue("album/heroMode", mode);
+        emit albumHeroModeChanged();
+    }
+}
+
 QVariantList SettingsManager::availableLanguages() const
 {
     QVariantList result;

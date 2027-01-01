@@ -247,6 +247,30 @@ Page {
             }
 
             ComboBox {
+                //% "Album hero image"
+                label: qsTrId("settingsPage.albumHeroMode")
+                //% "Controls which image is shown at the top of the album detail page."
+                description: qsTrId("settingsPage.albumHeroModeInfo")
+                currentIndex: settingsManager.albumHeroMode === "thumbnail" ? 1 : 0
+                menu: ContextMenu {
+                    //% "Rotating album assets"
+                    MenuItem {
+                        text: qsTrId("settingsPage.albumHeroModeRotation")
+                    }
+                    //% "Album thumbnail"
+                    MenuItem {
+                        text: qsTrId("settingsPage.albumHeroModeThumbnail")
+                    }
+                }
+                onCurrentIndexChanged: {
+                    var mode = ["rotation", "thumbnail"][currentIndex]
+                    if (mode !== settingsManager.albumHeroMode) {
+                        settingsManager.albumHeroMode = mode
+                    }
+                }
+            }
+
+            ComboBox {
                 //% "Scroll to top button position"
                 label: qsTrId("settingsPage.scrollToTopPosition")
                 //% "Controls position of the scroll to top button on the pages which display assets in lists exceeding the viewport height."
@@ -1103,10 +1127,17 @@ Page {
                 text: qsTrId("settingsPage.aboutApplication")
             }
 
-            DetailItem {
-                //% "Version"
-                label: qsTrId("settingsPage.version")
-                value: "0.10.0"
+            BackgroundItem {
+                width: parent.width
+                height: versionItem.height
+                onClicked: Qt.openUrlExternally("https://github.com/mezmerize/harbour-immich/releases/tag/" + versionItem.value)
+
+                DetailItem {
+                    id: versionItem
+                    //% "Version"
+                    label: qsTrId("settingsPage.version")
+                    value: "0.10.0"
+                }
             }
 
             BackgroundItem {

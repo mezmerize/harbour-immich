@@ -463,7 +463,7 @@ Page {
                     color: Theme.lightPrimaryColor
                     //% "Share"
                     text: qsTrId("actionBar.share")
-                    visible: !isLockedAsset && !page.isLocal
+                    visible: !isLockedAsset && !isTrashedAsset && !page.isLocal
                     onClicked: {
                         pageStack.push(Qt.resolvedUrl("SharePage.qml"), {
                             shareType: "INDIVIDUAL",

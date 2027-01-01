@@ -355,6 +355,7 @@ Page {
                             albumId: modelData.id,
                             albumName: modelData.albumName || "",
                             albumDescription: modelData.description || "",
+                            albumThumbnailAssetId: model.albumThumbnailAssetId || "",
                             albumStartDate: modelData.startDate || "",
                             albumEndDate: modelData.endDate || ""
                         })

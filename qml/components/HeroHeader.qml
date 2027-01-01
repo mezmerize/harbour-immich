@@ -30,7 +30,7 @@ Column {
         width: parent.width
         height: header.heroAssetIds.length > 0 ? header.heroHeight : 0
         assetIds: header.heroAssetIds
-        active: header.running && header.heroAssetIds.length > 0
+        active: header.running && header.heroAssetIds.length > 1
         visible: header.heroAssetIds.length > 0
     }
 

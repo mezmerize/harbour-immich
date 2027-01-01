@@ -39,6 +39,7 @@ class SettingsManager : public QObject
     Q_PROPERTY(QStringList customBrowseFolders READ customBrowseFolders WRITE setCustomBrowseFolders NOTIFY customBrowseFoldersChanged)
     Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY languageChanged)
     Q_PROPERTY(QString actionBarLabels READ actionBarLabels WRITE setActionBarLabels NOTIFY actionBarLabelsChanged)
+    Q_PROPERTY(QString albumHeroMode READ albumHeroMode WRITE setAlbumHeroMode NOTIFY albumHeroModeChanged)
 
 public:
     explicit SettingsManager(QObject *parent = nullptr);
@@ -155,6 +156,9 @@ public:
     QString actionBarLabels() const;
     void setActionBarLabels(const QString &mode);
 
+    QString albumHeroMode() const;
+    void setAlbumHeroMode(const QString &mode);
+
 signals:
     void detailQualityChanged();
     void assetsPerRowChanged();
@@ -187,6 +191,7 @@ signals:
     void customBrowseFoldersChanged();
     void languageChanged();
     void actionBarLabelsChanged();
+    void albumHeroModeChanged();
 
 private:
     QSettings m_settings;

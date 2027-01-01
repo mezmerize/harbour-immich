@@ -93,9 +93,11 @@ Item {
     function buildActions() {
         var actions = []
         if (isTrashPage) {
+            actions.push(makeAction("favorite", ""))
             actions.push(makeAction("restore", ""))
             actions.push(makeAction("delete", ""))
         } else if (isLockedFolderPage) {
+            actions.push(makeAction("favorite", ""))
             actions.push(makeAction("download", ""))
             actions.push(makeAction("delete", ""))
             actions.push(makeAction("removeFromLockedFolder", ""))

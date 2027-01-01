@@ -320,9 +320,7 @@ int main(int argc, char *argv[])
     QObject::connect(immichApi, &ImmichApi::stackCreated, assetDatabase, &AssetDatabase::applyStack);
     QObject::connect(immichApi, &ImmichApi::stackDeleted, assetDatabase, &AssetDatabase::removeStack);
     QObject::connect(app, &QGuiApplication::applicationStateChanged, syncEngine, [syncEngine, localMediaIndex](Qt::ApplicationState state) {
-        if (state == Qt::ApplicationActive
-            && !syncEngine->syncing()
-            && QDateTime::currentMSecsSinceEpoch() - syncEngine->lastFinishedMs() >= ACTIVATE_SYNC_MIN_INTERVAL_MS) {
+        if (state == Qt::ApplicationActive && !syncEngine->syncing() && QDateTime::currentMSecsSinceEpoch() - syncEngine->lastFinishedMs() >= ACTIVATE_SYNC_MIN_INTERVAL_MS) {
             syncEngine->sync();
             localMediaIndex->scan();
         }

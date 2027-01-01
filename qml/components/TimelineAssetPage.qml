@@ -13,7 +13,7 @@ Page {
     property var refreshHook: null
     property bool externalLoading: false
     readonly property bool effectiveLoading: externalLoading || model.loading
-    readonly property var heroAssetIds: model.heroAssetIds
+    property var heroAssetIds: model.heroAssetIds
     property bool autoRefresh: true
 
     // Aliases
@@ -156,7 +156,7 @@ Page {
                 HeroHeader {
                     width: parent.width
                     flickable: bucketsList
-                    heroAssetIds: page.heroEnabled ? model.heroAssetIds : []
+                    heroAssetIds: page.heroEnabled ? page.heroAssetIds : []
                     heroHeight: page.height / 2
                     title: page.pageTitle
                     running: page.status === PageStatus.Active

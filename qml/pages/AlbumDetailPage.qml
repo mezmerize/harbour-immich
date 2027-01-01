@@ -9,6 +9,7 @@ TimelineAssetPage {
     property string albumId
     property string albumName
     property string albumDescription: ""
+    property string albumThumbnailAssetId: ""
     property string albumStartDate: ""
     property string albumEndDate: ""
     property string dateRange: ""
@@ -18,6 +19,7 @@ TimelineAssetPage {
     baseQueryParams: { "albumId": page.albumId }
     showArchive: true
     assetDetailExtraProps: { "albumId": page.albumId }
+    heroAssetIds: settingsManager.albumHeroMode === "thumbnail" && albumThumbnailAssetId !== "" ? [albumThumbnailAssetId] : model.heroAssetIds
 
     pageTitle: albumName
     //% "Loading album assets..."
@@ -182,6 +184,7 @@ TimelineAssetPage {
             if (albumId === page.albumId) {
                 page.albumName = albumName
                 page.albumDescription = description
+                if (albumThumbnailAssetId) page.albumThumbnailAssetId = albumThumbnailAssetId
             }
         }
         onAlbumRemoved: if (albumId === page.albumId) pageStack.pop()

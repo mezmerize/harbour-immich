@@ -71,6 +71,7 @@ Page {
             }
 
             MenuItem {
+                visible: folderModel.count !== 0
                 text: folderModel.sortOrder === "desc"
                     //% "Show oldest first"
                     ? qsTrId("pullDownMenu.showOldestFirst")

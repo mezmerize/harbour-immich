@@ -313,6 +313,7 @@ Page {
                     albumId: albumId,
                     albumName: albumName,
                     albumDescription: albumDescription || "",
+                    albumThumbnailAssetId: albumThumbnailAssetId || "",
                     albumStartDate: startDate || "",
                     albumEndDate: endDate || ""
                 })
@@ -365,7 +366,6 @@ Page {
             if (page.status !== PageStatus.Active) return
             page.loading = false
             page.loadedAlbums = albums
-            page.updateFilteredCount()
         }
         onAlbumUpdated: albumModel.updateAlbumMetadata(albumId, albumName, albumThumbnailAssetId)
         onErrorOccurred: if (page.status === PageStatus.Active) page.loading = false
